@@ -1,0 +1,12 @@
+import { chromium } from "playwright";
+const B = "http://localhost:3000/academias", S = process.env.CAPTURAS ?? "capturas";
+const b = await chromium.launch({ channel: "chrome" });
+const p = await (await b.newContext({ viewport: { width: 1280, height: 860 } })).newPage();
+const foto = async (n) => { await p.waitForLoadState("networkidle"); await p.screenshot({ path: `${S}/${n}.png`, fullPage: true }); console.log("ok", n); };
+await p.goto(`${B}/ingresar`); await p.fill("input[name=email]", "admin@demo.com"); await p.fill("input[name=clave]", "demo12345"); await p.click("button[type=submit]"); await p.waitForURL((u) => !u.pathname.includes("/ingresar"));
+await p.goto(`${B}/admin`); await foto("24-admin-metricas");
+await p.goto(`${B}/admin/cursos`); await foto("25-admin-cursos");
+if (await p.locator("text=Aprobar y publicar").count()) { await p.click("text=Aprobar y publicar"); await p.waitForURL(/ok=1|error=/); } await foto("26-admin-curso-aprobado");
+await p.goto(`${B}/admin/academias`); await foto("27-admin-academias");
+await p.goto(`${B}/admin/liquidaciones`); await p.fill("input[name=referencia]", "TRF-889102"); await p.click("text=Marcar pagada"); await p.waitForURL(/ok=1|error=/); await foto("28-admin-liquidacion-pagada");
+await b.close();

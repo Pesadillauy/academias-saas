@@ -14,6 +14,6 @@
 ## Pendiente
 - Crear proyecto Supabase y aplicar `supabase/migrations/*` + `seed.sql`.
 - Probar en sandbox Mercado Pago / Stripe / Mux / Daily (adaptadores escritos, sin validar contra las APIs reales).
-- Panel de admin (moderación, verificación de academias, liquidaciones).
+- (hecho) Panel de admin: métricas, moderación de cursos, verificación/suspensión de academias y liquidaciones.
 - Badges automáticos por criterio, webhooks de video y vivo.
 - Deploy en noxory.com/academias.

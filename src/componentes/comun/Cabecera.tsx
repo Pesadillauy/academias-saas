@@ -19,6 +19,7 @@ export async function Cabecera() {
           <Link href="/planes" className="hover:text-texto">Planes</Link>
           {perfil && <Link href="/mi-aprendizaje" className="hover:text-texto">Mi aprendizaje</Link>}
           {perfil && <Link href="/panel" className="hover:text-texto">Enseñar</Link>}
+          {perfil?.rol === "admin" && <Link href="/admin" className="text-red-700 hover:text-red-900">Admin</Link>}
         </nav>
         <div className="ml-auto flex items-center gap-3 text-sm">
           {perfil ? (
