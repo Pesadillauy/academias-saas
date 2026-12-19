@@ -11,7 +11,13 @@ if (!url) {
   process.exit(0);
 }
 const cliente = new pg.Client({ connectionString: url, ssl: url.includes("localhost") || url.includes("127.0.0.1") ? false : { rejectUnauthorized: false } });
-await cliente.connect();
+try {
+  await cliente.connect();
+} catch (e) {
+  // No frena el deploy: las tablas también pueden llegar por la integración GitHub de Supabase.
+  console.warn(`[migrar] No se pudo conectar a la base (${e.message}). Revisá DATABASE_URL. Sigo sin migrar.`);
+  process.exit(0);
+}
 await cliente.query(`create schema if not exists supabase_migrations;
   create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text)`);
 const { rows } = await cliente.query("select version from supabase_migrations.schema_migrations");

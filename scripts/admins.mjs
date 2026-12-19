@@ -1,10 +1,12 @@
-// Da rol admin a los emails de ADMIN_EMAILS (separados por coma). Corre en pre-deploy.
-import pg from "pg";
-const url = process.env.DATABASE_URL;
+// Da rol admin a los emails de ADMIN_EMAILS (separados por coma). Corre en pre-deploy, vía API de Supabase (service role).
+import { createClient } from "@supabase/supabase-js";
 const emails = (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
-if (!url || !emails.length) process.exit(0);
-const c = new pg.Client({ connectionString: url, ssl: url.includes("127.0.0.1") || url.includes("localhost") ? false : { rejectUnauthorized: false } });
-await c.connect();
-const r = await c.query("update public.perfiles p set rol = 'admin' from auth.users u where u.id = p.id and lower(u.email) = any($1) and p.rol <> 'admin'", [emails]);
-console.log(`[admins] ${r.rowCount} perfil(es) promovidos`);
-await c.end();
+if (!emails.length || !process.env.SUPABASE_SERVICE_ROLE_KEY) process.exit(0);
+const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+const { data, error } = await db.auth.admin.listUsers({ perPage: 1000 });
+if (error) { console.warn(`[admins] ${error.message}`); process.exit(0); }
+const ids = data.users.filter((u) => emails.includes((u.email ?? "").toLowerCase())).map((u) => u.id);
+if (ids.length) {
+  const r = await db.from("perfiles").update({ rol: "admin" }).in("id", ids);
+  console.log(r.error ? `[admins] ${r.error.message}` : `[admins] ${ids.length} perfil(es) con rol admin`);
+} else console.log("[admins] Ningún usuario registrado con esos emails todavía.");
