@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Fraunces, Geist } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { Cabecera } from "@/componentes/comun/Cabecera";
+import { OcultarEnInicio } from "@/componentes/comun/OcultarEnInicio";
 import { supabaseConfigurado } from "@/lib/env";
 import "./globals.css";
 
-const sans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const display = Fraunces({ variable: "--font-display", subsets: ["latin"] });
+const sans = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const display = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], weight: ["500", "600", "700", "800"] });
 
 export const metadata: Metadata = {
   title: { default: "Academias · Aprendé oficios con quienes los dominan", template: "%s · Academias" },
@@ -18,7 +19,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-sans">
         {supabaseConfigurado ? (
           <>
-            <Cabecera />
+            <OcultarEnInicio>
+              <Cabecera />
+            </OcultarEnInicio>
             <main className="flex-1">{children}</main>
           </>
         ) : (
