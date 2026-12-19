@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BotonesSociales } from "@/componentes/comun/BotonesSociales";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { Campo, Input, MensajeError, Tarjeta } from "@/componentes/ui/basicos";
 
@@ -11,9 +12,15 @@ export function FormAuth({ modo, accion, error, ok, siguiente }: {
       <h1 className="font-display text-3xl font-semibold">{registro ? "Creá tu cuenta" : "Ingresá"}</h1>
       <p className="mt-1 text-sm text-suave">{registro ? "Aprendé o enseñá con la misma cuenta." : "Seguí donde lo dejaste."}</p>
       <Tarjeta className="mt-6 p-6">
-        <form action={accion} className="space-y-4">
+        {(error || ok) && (<div className="mb-4 space-y-2">
           <MensajeError mensaje={error} />
           {ok && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{ok}</p>}
+        </div>)}
+        <BotonesSociales origen={modo} siguiente={siguiente} />
+        <div className="my-5 flex items-center gap-3 text-xs text-suave">
+          <span className="h-px flex-1 bg-borde" />o con tu email<span className="h-px flex-1 bg-borde" />
+        </div>
+        <form action={accion} className="space-y-4">
           <input type="hidden" name="siguiente" value={siguiente ?? ""} />
           {registro && <Campo etiqueta="Nombre"><Input name="nombre" required autoComplete="name" /></Campo>}
           <Campo etiqueta="Email"><Input name="email" type="email" required autoComplete="email" /></Campo>
