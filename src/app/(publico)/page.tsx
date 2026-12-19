@@ -6,6 +6,7 @@ import { Hero } from "@/componentes/landing/Hero";
 import { ProveedorMoneda } from "@/componentes/landing/Moneda";
 import { Navbar } from "@/componentes/landing/Navbar";
 import { Planes } from "@/componentes/landing/Planes";
+import { PorDentro } from "@/componentes/landing/PorDentro";
 import { cargarDatosLanding } from "@/componentes/landing/datos";
 
 export default async function Inicio() {
@@ -17,6 +18,7 @@ export default async function Inicio() {
         <Hero rubros={datos.rubros} />
         <ExploradorRubros datos={datos} />
         <ComoFunciona />
+        <PorDentro />
         <Planes />
         <BloqueCreadores />
       </div>

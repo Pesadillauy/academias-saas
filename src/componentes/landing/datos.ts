@@ -6,11 +6,11 @@ import type { CursoLanding, DatosLanding, RubroLanding } from "./tipos";
 
 /** Rubros de respaldo si la base no responde. Los reales salen de la tabla `rubros`. */
 const RUBROS_EJEMPLO: RubroLanding[] = [
-  { slug: "barberia", nombre: "Barbería", icono: "tijera", descripcion: "Fades, barba y perfilado" },
-  { slug: "colorimetria", nombre: "Colorimetría", icono: "gota", descripcion: "Balayage y teoría del color" },
-  { slug: "unas", nombre: "Uñas", icono: "esmalte", descripcion: "Esculpidas y nail art" },
-  { slug: "estetica", nombre: "Estética", icono: "brillo", descripcion: "Facial y cuidado de la piel" },
-  { slug: "peluqueria-femenina", nombre: "Peluquería", icono: "peine", descripcion: "Cortes y peinados" },
+  { slug: "barberia", nombre: "Barbería", icono: "tijera", descripcion: "Fades, barba y perfilado", imagen: "/landing/rubros/barberia.jpg" },
+  { slug: "colorimetria", nombre: "Colorimetría", icono: "gota", descripcion: "Balayage y teoría del color", imagen: "/landing/rubros/colorimetria.jpg" },
+  { slug: "unas", nombre: "Uñas", icono: "esmalte", descripcion: "Esculpidas y nail art", imagen: "/landing/rubros/unas.jpg" },
+  { slug: "estetica", nombre: "Estética", icono: "brillo", descripcion: "Facial y cuidado de la piel", imagen: "/landing/rubros/estetica.jpg" },
+  { slug: "peluqueria-femenina", nombre: "Peluquería", icono: "peine", descripcion: "Cortes y peinados", imagen: "/landing/rubros/peluqueria-femenina.jpg" },
 ];
 
 type Ej = [rubro: string, titulo: string, academia: string, nivel: string, precio: string, insignia?: CursoLanding["insignia"]];
@@ -34,8 +34,11 @@ const CURSOS_EJEMPLO: Ej[] = [
 
 function ejemplo(rubros: RubroLanding[]): DatosLanding {
   const slugs = new Set(rubros.map((r) => r.slug));
+  const n: Record<string, number> = {};
   const cursos = CURSOS_EJEMPLO.filter(([r]) => slugs.has(r)).map(([rubroSlug, titulo, academia, nivel, precio, insignia], i) => ({
-    id: `ej-${i}`, href: `/explorar?rubro=${rubroSlug}`, titulo, academia, verificada: i % 2 === 0, nivel, precio, rubroSlug, portada: null, insignia,
+    id: `ej-${i}`, href: `/explorar?rubro=${rubroSlug}`, titulo, academia, verificada: i % 2 === 0, nivel, precio, rubroSlug, insignia,
+    // Fotos de ejemplo (Unsplash) guardadas en public/landing/cursos.
+    portada: `/landing/cursos/${rubroSlug}-${(n[rubroSlug] = (n[rubroSlug] ?? 0) + 1)}.jpg`,
   }));
   return { rubros, cursos, ejemplo: true };
 }
@@ -45,7 +48,7 @@ export async function cargarDatosLanding(): Promise<DatosLanding> {
   try {
     const [rubrosDb, cursosDb] = await Promise.all([listarRubros(), buscarCursos({ limite: 60 })]);
     const rubros: RubroLanding[] = rubrosDb.length
-      ? rubrosDb.map((r) => ({ slug: r.slug, nombre: r.nombre, icono: r.icono, descripcion: r.descripcion }))
+      ? rubrosDb.map((r) => ({ slug: r.slug, nombre: r.nombre, icono: r.icono, descripcion: r.descripcion, imagen: r.imagen_url ?? null }))
       : RUBROS_EJEMPLO;
     if (!cursosDb.length) return ejemplo(rubros);
     const cursos: CursoLanding[] = cursosDb.map((c) => ({

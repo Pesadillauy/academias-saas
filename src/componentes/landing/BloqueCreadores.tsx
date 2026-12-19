@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { conBase } from "@/lib/rutas";
 import { IconoFlecha } from "./Iconos";
 import { precioMensual, useMoneda } from "./Moneda";
 
@@ -27,6 +28,12 @@ export function BloqueCreadores() {
           </div>
         </div>
 
+        <div className="space-y-3">
+        <div className="relative overflow-hidden rounded-2xl">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={conBase("/landing/vivo/docentes.jpg")} alt="Equipo de docentes de una academia" loading="lazy" className="aspect-[16/7] w-full object-cover object-[center_30%]" />
+          <span className="absolute bottom-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-semibold text-tinta">Tu academia, tu marca</span>
+        </div>
         <ul className="space-y-3">
           {NIVELES.map((n) => {
             const quedas = 100 - n.comisionBps / 100;
@@ -49,6 +56,7 @@ export function BloqueCreadores() {
           })}
           <li className="px-1 text-xs text-white/50">Comisión de la plataforma por venta: 30 %, 15 % y 8 % según el plan.</li>
         </ul>
+        </div>
       </div>
     </section>
   );

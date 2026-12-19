@@ -30,3 +30,7 @@ export function IconoRubro({ icono, slug, ...p }: P & { icono?: string | null; s
   const I = (icono && PorNombre[icono]) || PorNombre[slug] || IconoPincel;
   return <I {...p} />;
 }
+export const IconoCandado = (p: P) => (<svg {...base(p)}><rect x="5" y="11" width="14" height="10" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>);
+export const IconoMic = (p: P) => (<svg {...base(p)}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>);
+export const IconoMano = (p: P) => (<svg {...base(p)}><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-8a1.5 1.5 0 0 1 3 0v8M14 11.5V5a1.5 1.5 0 0 1 3 0v9c0 4-2.5 7-6.5 7S5 18.5 4 16l-1.2-3a1.5 1.5 0 0 1 2.7-1.3L8 15" /></svg>);
+export const IconoChat = (p: P) => (<svg {...base(p)}><path d="M4 5h16v11H9l-5 4z" /></svg>);
