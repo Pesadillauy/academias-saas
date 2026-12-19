@@ -9,6 +9,7 @@ import { SubirEntrega } from "@/componentes/meritos/SubirEntrega";
 import { AreaTexto, BotonLink, Etiqueta, Tarjeta } from "@/componentes/ui/basicos";
 import { estadoRequisito } from "@/dominio/meritos/motor";
 import { cargarAula } from "@/lib/aula";
+import { crearClienteAdmin } from "@/lib/supabase/admin";
 
 const TABS = [["requisitos", "Requisitos"], ["contenido", "Contenido"], ["comentarios", "Comentarios"], ["notas", "Mis notas"], ["vivo", "En vivo"]] as const;
 const NOMBRE_REQ = { quiz: "Quiz", entrega_multimedia: "Entrega de práctica", asistencia_vivo: "Asistencia a vivo", revision_docente: "Revisión docente" } as const;
@@ -37,8 +38,11 @@ export default async function PaginaModulo({ params, searchParams }: PageProps<"
     );
   }
 
-  const { data: detalle } = await supabase.from("modulos").select("descripcion, contenido_md, recursos, video_assets(playback_id, id_externo, estado)").eq("id", moduloId).single();
-  const asset = detalle?.video_assets as unknown as { playback_id: string | null; id_externo: string | null; estado: string } | null;
+  const { data: detalle } = await supabase.from("modulos").select("descripcion, contenido_md, recursos, video_asset_id").eq("id", moduloId).single();
+  // video_assets solo es legible por el staff: el acceso del alumno ya se validó arriba (estado del módulo).
+  const asset = detalle?.video_asset_id
+    ? ((await crearClienteAdmin().from("video_assets").select("playback_id, id_externo, estado").eq("id", detalle.video_asset_id).single()).data as { playback_id: string | null; id_externo: string | null; estado: string } | null)
+    : null;
   let repro: Reproduccion | null = null;
   if (asset?.estado === "listo") repro = await adaptadorVideo().reproduccion(asset).catch(() => null);
 
