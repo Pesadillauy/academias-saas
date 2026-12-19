@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { conBase } from "@/lib/rutas";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 export async function GET(request: NextRequest) {
@@ -10,5 +11,5 @@ export async function GET(request: NextRequest) {
     const supabase = await crearClienteServidor();
     await supabase.auth.exchangeCodeForSession(code);
   }
-  return NextResponse.redirect(new URL(siguiente, url.origin));
+  return NextResponse.redirect(new URL(conBase(siguiente), url.origin));
 }

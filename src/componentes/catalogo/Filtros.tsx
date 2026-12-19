@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { claseInput } from "@/componentes/ui/basicos";
 import type { Rubro } from "@/lib/tipos";
+import { conBase } from "@/lib/rutas";
 
 type SP = Record<string, string | undefined>;
 const conParam = (sp: SP, k: string, v?: string) => {
@@ -11,7 +12,7 @@ const conParam = (sp: SP, k: string, v?: string) => {
 export function Filtros({ rubros, sp }: { rubros: Rubro[]; sp: SP }) {
   return (
     <div className="space-y-4">
-      <form action="/explorar" className="flex gap-2">
+      <form action={conBase("/explorar")} className="flex gap-2">
         {sp.rubro && <input type="hidden" name="rubro" value={sp.rubro} />}
         <input name="q" defaultValue={sp.q} placeholder="Buscar: fade, balayage, kapping…" className={claseInput} />
         <button className="rounded-lg bg-primario px-4 text-sm font-medium text-white">Buscar</button>

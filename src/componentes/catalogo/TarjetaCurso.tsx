@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatearMonto } from "@/dominio/dinero";
 import { NIVELES, type CursoTarjeta } from "@/lib/tipos";
+import { conBase } from "@/lib/rutas";
 
 export function precioTexto(c: Pick<CursoTarjeta, "modelo_acceso" | "precio_centavos" | "moneda">) {
   if (c.modelo_acceso === "gratis") return "Gratis";
@@ -15,7 +16,7 @@ export function TarjetaCurso({ curso }: { curso: CursoTarjeta }) {
       <div className="relative aspect-video overflow-hidden" style={{ background: `linear-gradient(135deg, ${primario}, ${curso.rubros?.color ?? primario}aa)` }}>
         {curso.portada_url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={curso.portada_url} alt="" className="h-full w-full object-cover transition group-hover:scale-105" />
+          <img src={conBase(curso.portada_url)} alt="" className="h-full w-full object-cover transition group-hover:scale-105" />
         )}
         <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-medium">{curso.rubros?.nombre}</span>
         {curso.destacado && <span className="absolute right-3 top-3 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-semibold">Destacado</span>}

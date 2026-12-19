@@ -3,7 +3,7 @@ const B = "http://localhost:3000", S = "/tmp/shots";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const nuevo = async () => (await browser.newContext({ viewport: { width: 1280, height: 860 }, locale: "es-UY" })).newPage();
 const foto = async (p, n, full = true) => { await p.waitForLoadState("networkidle"); await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300); await p.screenshot({ path: `${S}/${n}.png`, fullPage: full }); console.log("ok", n); };
-const login = async (p, email) => { await p.goto(`${B}/ingresar`); await p.fill("input[name=email]", email); await p.fill("input[name=clave]", "demo12345"); await p.click("button[type=submit]"); await p.waitForURL((u) => !u.pathname.startsWith("/ingresar")); };
+const login = async (p, email) => { await p.goto(`${B}/ingresar`); await p.fill("input[name=email]", email); await p.fill("input[name=clave]", "demo12345"); await p.click("button[type=submit]"); await p.waitForURL((u) => !u.pathname.includes("/ingresar")); };
 
 const p = await nuevo();
 await p.goto(B); await foto(p, "01-inicio");

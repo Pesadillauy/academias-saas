@@ -7,6 +7,7 @@ import { BotonLink, Etiqueta, MensajeError, Tarjeta } from "@/componentes/ui/bas
 import { accionDeAcceso, type ModeloAcceso } from "@/dominio/acceso/puede-acceder";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { NIVELES } from "@/lib/tipos";
+import { conBase } from "@/lib/rutas";
 
 const ETIQUETA_REQ: Record<string, string> = { quiz: "Quiz", entrega_multimedia: "Entrega de práctica", asistencia_vivo: "Clase en vivo", revision_docente: "Revisión docente" };
 
@@ -52,7 +53,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
       <section className="bg-primario text-white">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1fr_340px]">
           <div>
-            <p className="text-sm opacity-80"><a href={`/a/${ac.slug}`} className="underline">{ac.nombre}</a> · {(c.rubros as unknown as { nombre: string } | null)?.nombre} · {NIVELES[c.nivel as keyof typeof NIVELES]}</p>
+            <p className="text-sm opacity-80"><a href={conBase(`/a/${ac.slug}`)} className="underline">{ac.nombre}</a> · {(c.rubros as unknown as { nombre: string } | null)?.nombre} · {NIVELES[c.nivel as keyof typeof NIVELES]}</p>
             <h1 className="mt-2 font-display text-4xl font-semibold leading-tight">{c.titulo}</h1>
             {c.subtitulo && <p className="mt-3 text-lg opacity-90">{c.subtitulo}</p>}
             {instructor && <p className="mt-4 text-sm opacity-80">Con {instructor.nombre} · ★ {instructor.puntos_reputacion}</p>}

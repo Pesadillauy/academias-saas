@@ -4,6 +4,7 @@ import { ProveedorTema, type Tema } from "@/componentes/tema/ProveedorTema";
 import { Vacio } from "@/componentes/ui/basicos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { SELECT_TARJETA, type CursoTarjeta } from "@/lib/tipos";
+import { conBase } from "@/lib/rutas";
 
 export default async function Academia({ params }: PageProps<"/a/[academia]">) {
   const { academia: slug } = await params;
@@ -22,12 +23,12 @@ export default async function Academia({ params }: PageProps<"/a/[academia]">) {
       <section className="relative overflow-hidden bg-primario text-white">
         {a.portada_url && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={a.portada_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+          <img src={conBase(a.portada_url)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
         )}
         <div className="relative mx-auto flex max-w-6xl items-end gap-5 px-4 py-16">
           {a.logo_url && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={a.logo_url} alt="" className="h-20 w-20 rounded-2xl border-4 border-white/80 object-cover" />
+            <img src={conBase(a.logo_url)} alt="" className="h-20 w-20 rounded-2xl border-4 border-white/80 object-cover" />
           )}
           <div>
             <p className="text-sm opacity-80">{rubros.join(" · ")}</p>
