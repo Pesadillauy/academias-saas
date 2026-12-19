@@ -6,3 +6,13 @@ export function conBase(ruta: string | null | undefined): string {
   if (!ruta) return "";
   return ruta.startsWith("/") && !ruta.startsWith("//") ? `${BASE_PATH}${ruta}` : ruta;
 }
+
+/**
+ * URL absoluta pública para una ruta de la app (callbacks de Supabase Auth, emails).
+ * Usa NEXT_PUBLIC_SITIO_URL y agrega el basePath si el sitio no lo trae ya.
+ */
+export function urlSitio(ruta: string, sitio: string): string {
+  const base = sitio.replace(/\/+$/, "");
+  const conPrefijo = BASE_PATH && !base.endsWith(BASE_PATH) ? `${base}${BASE_PATH}` : base;
+  return `${conPrefijo}${ruta}`;
+}

@@ -1,15 +1,28 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { conBase } from "@/lib/rutas";
+import { env } from "@/lib/env";
+import { urlSitio } from "@/lib/rutas";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
+/** Vuelta de Supabase Auth: confirmación de email y OAuth (Google / Apple). */
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const code = url.searchParams.get("code");
   const sig = url.searchParams.get("siguiente") ?? "/mi-aprendizaje";
   const siguiente = sig.startsWith("/") && !sig.startsWith("//") ? sig : "/mi-aprendizaje";
+  // Detrás del proxy de noxpory.com el origin interno no es el público: usamos la URL del sitio si está configurada.
+  const sitio = env.NEXT_PUBLIC_SITIO_URL.includes("localhost") ? url.origin : env.NEXT_PUBLIC_SITIO_URL;
+  const a = (ruta: string) => NextResponse.redirect(urlSitio(ruta, sitio));
+
+  const errorProveedor = url.searchParams.get("error_description") ?? url.searchParams.get("error");
+  if (errorProveedor) {
+    return a(`/ingresar?error=${encodeURIComponent("No se completó el ingreso. Probá de nuevo.")}&siguiente=${encodeURIComponent(siguiente)}`);
+  }
   if (code) {
     const supabase = await crearClienteServidor();
-    await supabase.auth.exchangeCodeForSession(code);
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) {
+      return a(`/ingresar?error=${encodeURIComponent("El enlace venció o ya se usó. Ingresá de nuevo.")}&siguiente=${encodeURIComponent(siguiente)}`);
+    }
   }
-  return NextResponse.redirect(new URL(conBase(siguiente), url.origin));
+  return a(siguiente);
 }
