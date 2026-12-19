@@ -11,21 +11,26 @@ export default async function Academia({ params }: PageProps<"/a/[academia]">) {
   const supabase = await crearClienteServidor();
   const { data: a } = await supabase
     .from("academias")
-    .select("id, nombre, descripcion, logo_url, portada_url, tema, verificada, tipo, academias_rubros(rubros(nombre, slug))")
+    .select("id, nombre, descripcion, logo_url, portada_url, tema, verificada, tipo, academias_rubros(rubros(*))")
     .eq("slug", slug)
     .maybeSingle();
   if (!a) notFound();
   const { data: cursos } = await supabase.from("cursos").select(SELECT_TARJETA).eq("academia_id", a.id).eq("estado", "publicado").order("publicado_en", { ascending: false });
   const tema = (a.tema ?? {}) as Tema;
-  const rubros = ((a.academias_rubros ?? []) as unknown as { rubros: { nombre: string } }[]).map((r) => r.rubros.nombre);
+  const listaRubros = ((a.academias_rubros ?? []) as unknown as { rubros: { nombre: string; imagen_url?: string | null } }[]).map((r) => r.rubros);
+  const rubros = listaRubros.map((r) => r.nombre);
+  const portada = a.portada_url || listaRubros.find((r) => r.imagen_url)?.imagen_url;
   return (
     <ProveedorTema tema={tema}>
       <section className="relative overflow-hidden bg-primario text-white">
-        {a.portada_url && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={conBase(a.portada_url)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-30" />
+        {portada && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={conBase(portada)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(11_13_18/0.85),rgb(11_13_18/0.25))]" />
+          </>
         )}
-        <div className="relative mx-auto flex max-w-6xl items-end gap-5 px-4 py-16">
+        <div className="relative mx-auto flex min-h-72 max-w-6xl items-end gap-5 px-4 py-14 md:min-h-96">
           {a.logo_url && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={conBase(a.logo_url)} alt="" className="h-20 w-20 rounded-2xl border-4 border-white/80 object-cover" />

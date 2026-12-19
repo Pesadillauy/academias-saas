@@ -10,16 +10,17 @@ export function precioTexto(c: Pick<CursoTarjeta, "modelo_acceso" | "precio_cent
 }
 
 export function TarjetaCurso({ curso }: { curso: CursoTarjeta }) {
-  const primario = curso.academias?.tema?.primario ?? curso.rubros?.color ?? "#1c1917";
+  // Sin portada propia, usa la foto del rubro (dato de la tabla rubros).
+  const foto = curso.portada_url || curso.rubros?.imagen_url;
   return (
     <Link href={`/a/${curso.academias?.slug}/${curso.slug}`} className="group overflow-hidden rounded-xl border border-borde bg-tarjeta transition hover:-translate-y-0.5 hover:shadow-lg">
-      <div className="relative aspect-video overflow-hidden" style={{ background: `linear-gradient(135deg, ${primario}, ${curso.rubros?.color ?? primario}aa)` }}>
-        {curso.portada_url && (
+      <div className="relative aspect-video overflow-hidden bg-tinta">
+        {foto && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={conBase(curso.portada_url)} alt="" className="h-full w-full object-cover transition group-hover:scale-105" />
+          <img src={conBase(foto)} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />
         )}
         <span className="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-medium">{curso.rubros?.nombre}</span>
-        {curso.destacado && <span className="absolute right-3 top-3 rounded-full bg-amber-400 px-2.5 py-0.5 text-xs font-semibold">Destacado</span>}
+        {curso.destacado && <span className="absolute right-3 top-3 rounded-full bg-lima px-2.5 py-0.5 text-xs font-semibold text-tinta">Destacado</span>}
       </div>
       <div className="space-y-1.5 p-4">
         <p className="text-xs text-suave">

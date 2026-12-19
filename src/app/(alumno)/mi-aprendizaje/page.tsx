@@ -1,3 +1,4 @@
+import { conBase } from "@/lib/rutas";
 import Link from "next/link";
 import { BotonLink, Encabezado, Tarjeta, Vacio } from "@/componentes/ui/basicos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
@@ -9,7 +10,7 @@ export default async function MiAprendizaje() {
   const { data: auth } = await supabase.auth.getUser();
   const uid = auth.user!.id;
   const [{ data: ins }, { data: hechos }, { data: certs }, { data: badges }, { data: perfil }] = await Promise.all([
-    supabase.from("inscripciones").select("curso_id, completado_en, cursos(titulo, portada_url, academias(nombre), modulos(count))").eq("perfil_id", uid).eq("estado", "activa").order("creado_en", { ascending: false }),
+    supabase.from("inscripciones").select("curso_id, completado_en, cursos(titulo, portada_url, academias(nombre), rubros(*), modulos(count))").eq("perfil_id", uid).eq("estado", "activa").order("creado_en", { ascending: false }),
     supabase.from("modulos_completados").select("curso_id").eq("perfil_id", uid),
     supabase.from("certificados").select("codigo, cursos(titulo)").eq("perfil_id", uid),
     supabase.from("perfil_badges").select("badges(nombre, icono_url)").eq("perfil_id", uid),
@@ -17,7 +18,7 @@ export default async function MiAprendizaje() {
   ]);
   const completados = new Map<string, number>();
   (hechos ?? []).forEach((h) => completados.set(h.curso_id, (completados.get(h.curso_id) ?? 0) + 1));
-  type Fila = { curso_id: string; completado_en: string | null; cursos: { titulo: string; portada_url: string | null; academias: { nombre: string }; modulos: { count: number }[] } };
+  type Fila = { curso_id: string; completado_en: string | null; cursos: { titulo: string; portada_url: string | null; academias: { nombre: string }; rubros: { imagen_url?: string | null } | null; modulos: { count: number }[] } };
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <Encabezado titulo={`Hola, ${perfil?.nombre ?? ""}`} subtitulo={`Tenés ${perfil?.puntos_reputacion ?? 0} puntos de reputación`} accion={<BotonLink href="/explorar" variante="secundario">Explorar más cursos</BotonLink>} />
@@ -30,11 +31,17 @@ export default async function MiAprendizaje() {
             const ok = completados.get(i.curso_id) ?? 0;
             return (
               <Link key={i.curso_id} href={`/aula/${i.curso_id}`}>
-                <Tarjeta className="p-5 transition hover:shadow-md">
+                <Tarjeta className="flex gap-4 p-4 transition hover:shadow-md">
+                  {(i.cursos.portada_url || i.cursos.rubros?.imagen_url) && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={conBase((i.cursos.portada_url || i.cursos.rubros?.imagen_url)!)} alt="" className="h-20 w-28 shrink-0 rounded-lg object-cover" />
+                  )}
+                  <div className="min-w-0 flex-1">
                   <p className="text-xs text-suave">{i.cursos.academias.nombre}</p>
                   <p className="font-semibold">{i.cursos.titulo}</p>
                   <div className="mt-3 h-2 rounded-full bg-stone-200"><div className="h-2 rounded-full bg-acento" style={{ width: `${total ? (ok / total) * 100 : 0}%` }} /></div>
                   <p className="mt-1 text-xs text-suave">{i.completado_en ? "Completado" : `${ok} de ${total} módulos`}</p>
+                  </div>
                 </Tarjeta>
               </Link>
             );

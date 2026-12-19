@@ -17,7 +17,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
   const supabase = await crearClienteServidor();
   const { data: c } = await supabase
     .from("cursos")
-    .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, estado, academias!inner(slug, nombre, tema, verificada), rubros(nombre), perfiles:instructor_id(nombre, avatar_url, puntos_reputacion)")
+    .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, estado, academias!inner(slug, nombre, tema, verificada), rubros(*), perfiles:instructor_id(nombre, avatar_url, puntos_reputacion)")
     .eq("slug", slug)
     .eq("academias.slug", academia)
     .maybeSingle();
@@ -44,14 +44,22 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
   const instructor = c.perfiles as unknown as { nombre: string; puntos_reputacion: number } | null;
   const accion = accionDeAcceso(c.modelo_acceso as ModeloAcceso, { inscripto, tieneSuscripcion, logueado: Boolean(user) });
   const ruta = `/a/${academia}/${slug}`;
+  const portada = c.portada_url || (c.rubros as unknown as { imagen_url?: string | null } | null)?.imagen_url;
   const reqPorModulo = new Map<string, string[]>();
   (requisitos ?? []).forEach((r) => reqPorModulo.set(r.modulo_id, [...(reqPorModulo.get(r.modulo_id) ?? []), r.tipo]));
   const error = typeof sp.error === "string" ? sp.error : undefined;
 
   return (
     <ProveedorTema tema={ac.tema}>
-      <section className="bg-primario text-white">
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1fr_340px]">
+      <section className="relative overflow-hidden bg-primario text-white">
+        {portada && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={conBase(portada)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_right,rgb(11_13_18/0.88),rgb(11_13_18/0.45))]" />
+          </>
+        )}
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-16 md:grid-cols-[1fr_340px]">
           <div>
             <p className="text-sm opacity-80"><a href={conBase(`/a/${ac.slug}`)} className="underline">{ac.nombre}</a> · {(c.rubros as unknown as { nombre: string } | null)?.nombre} · {NIVELES[c.nivel as keyof typeof NIVELES]}</p>
             <h1 className="mt-2 font-display text-4xl font-semibold leading-tight">{c.titulo}</h1>

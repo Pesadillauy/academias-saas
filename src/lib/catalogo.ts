@@ -4,7 +4,7 @@ import { SELECT_TARJETA, type CursoTarjeta, type Rubro } from "@/lib/tipos";
 
 export async function listarRubros(): Promise<Rubro[]> {
   const supabase = await crearClienteServidor();
-  const { data } = await supabase.from("rubros").select("id, slug, nombre, color, icono, descripcion, imagen_url").eq("activo", true).order("orden");
+  const { data } = await supabase.from("rubros").select("*").eq("activo", true).order("orden");
   return (data ?? []) as Rubro[];
 }
 
