@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { conBase } from "@/lib/rutas";
 import { IconoCheck, IconoFlecha, IconoRubro, IconoSello, IconoVideo } from "./Iconos";
 import { InsigniaLima, PuntoVivo } from "./Insignias";
 import { tono } from "./tonos";
@@ -50,11 +51,21 @@ export function Hero({ rubros }: { rubros: RubroLanding[] }) {
                 <Link
                   key={r.slug}
                   href={`/rubros/${r.slug}`}
-                  className={`group relative flex flex-col justify-between overflow-hidden rounded-[1.25rem] border border-borde bg-white p-4 transition hover:-translate-y-1 hover:shadow-flotante ${grande ? "col-span-2 row-span-2 min-h-56 sm:min-h-72" : "min-h-32 sm:min-h-[8.5rem]"}`}
+                  className={`group relative flex flex-col justify-between overflow-hidden rounded-[1.25rem] border border-borde bg-tinta p-4 transition hover:-translate-y-1 hover:shadow-flotante ${grande ? "col-span-2 row-span-2 min-h-56 sm:min-h-72" : "min-h-32 sm:min-h-[8.5rem]"}`}
                 >
-                  <span aria-hidden className="absolute inset-0 opacity-90 transition group-hover:opacity-100" style={{ background: t.fondo }} />
-                  <IconoRubro aria-hidden icono={r.icono} slug={r.slug} strokeWidth={1.2} className={`absolute -right-4 -bottom-4 transition group-hover:rotate-[-8deg] ${grande ? "h-48 w-48" : "h-24 w-24"}`} style={{ color: t.trazo, opacity: 0.16 }} />
-                  <span className={`relative grid h-9 w-9 place-items-center rounded-xl bg-white/80 ${grande ? "sm:hidden" : ""}`} style={{ color: t.trazo }}>
+                  {r.imagen ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={conBase(r.imagen)} alt="" loading={grande ? "eager" : "lazy"} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                      <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(11_13_18/0.78),rgb(11_13_18/0.05)_60%)]" />
+                    </>
+                  ) : (
+                    <>
+                      <span aria-hidden className="absolute inset-0" style={{ background: t.fondo }} />
+                      <IconoRubro aria-hidden icono={r.icono} slug={r.slug} strokeWidth={1.2} className={`absolute -right-4 -bottom-4 ${grande ? "h-48 w-48" : "h-24 w-24"}`} style={{ color: t.trazo, opacity: 0.16 }} />
+                    </>
+                  )}
+                  <span className={`relative grid h-9 w-9 place-items-center rounded-xl bg-white/90 backdrop-blur ${grande ? "sm:hidden" : ""}`} style={{ color: t.trazo }}>
                     <IconoRubro icono={r.icono} slug={r.slug} width={18} height={18} />
                   </span>
                   {grande && (
@@ -68,8 +79,8 @@ export function Hero({ rubros }: { rubros: RubroLanding[] }) {
                     </span>
                   )}
                   <span className="relative mt-4">
-                    <span className={`block font-display font-bold tracking-tight text-texto ${grande ? "text-2xl" : "text-base"}`}>{r.nombre}</span>
-                    {grande && r.descripcion && <span className="mt-1 block text-sm text-suave">{r.descripcion}</span>}
+                    <span className={`block font-display font-bold tracking-tight ${r.imagen ? "text-white" : "text-texto"} ${grande ? "text-2xl" : "text-base"}`}>{r.nombre}</span>
+                    {grande && r.descripcion && <span className={`mt-1 block text-sm ${r.imagen ? "text-white/80" : "text-suave"}`}>{r.descripcion}</span>}
                   </span>
                 </Link>
               );

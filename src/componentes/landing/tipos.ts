@@ -3,6 +3,7 @@ export interface RubroLanding {
   nombre: string;
   icono: string | null;
   descripcion: string | null;
+  imagen: string | null;
 }
 
 export interface CursoLanding {

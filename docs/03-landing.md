@@ -57,3 +57,9 @@ Los precios replican `planes_precios` (USD y UYU); los países sin precio local 
 
 - Páginas legales (Términos, Privacidad, Reembolsos): los links apuntan a `#`.
 - Precio local para AR/MX/CL/CO/PE cuando se carguen en `planes_precios`.
+
+## Imágenes
+
+- Fotos de Unsplash (licencia libre, sin atribución obligatoria), guardadas en `public/landing/` para no depender de hosts externos.
+- Cada rubro tiene `rubros.imagen_url` (migración `0005_rubros_imagen.sql`), editable como dato. Sin imagen, se usa el tinte con ícono.
+- `PorDentro.tsx`: mockup de vivo (reloj en curso, chat, participantes, controles) y de clase grabada con módulos desbloqueables.
