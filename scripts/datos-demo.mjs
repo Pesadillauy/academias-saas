@@ -29,10 +29,10 @@ async function academia(datos, rubros) {
   return a.id;
 }
 const fadeLab = await academia({ slug: "fade-lab", nombre: "Fade Lab", tipo: "estudio", propietario_id: docente, plan_id: await plan("academia-estudio"), verificada: true,
-  descripcion: "Barbería moderna: degradados, perfilado y barba. 12 años formando barberos en Montevideo.", portada_url: "/demo/fadelab.svg",
+  descripcion: "Barbería moderna: degradados, perfilado y barba. 12 años formando barberos en Montevideo.", portada_url: "/demo/fadelab.jpg",
   tema: { primario: "#111827", secundario: "#d97706", acento: "#059669" } }, ["barberia"]);
 const nail = await academia({ slug: "nail-studio-lu", nombre: "Nail Studio Lu", tipo: "personal", propietario_id: docente2, plan_id: await plan("creador-pro"), verificada: true,
-  descripcion: "Uñas esculpidas, kapping y nail art con técnica prolija.", portada_url: "/demo/nailstudio.svg",
+  descripcion: "Uñas esculpidas, kapping y nail art con técnica prolija.", portada_url: "/demo/nailstudio.jpg",
   tema: { primario: "#831843", secundario: "#db2777", acento: "#be185d" } }, ["unas"]);
 
 async function curso(c, modulos) {
@@ -55,7 +55,7 @@ async function curso(c, modulos) {
 }
 
 const fade = await curso({ academia_id: fadeLab, rubro_id: await rubro("barberia"), instructor_id: docente, slug: "fade-desde-cero", titulo: "Fade desde cero",
-  subtitulo: "Dominá el degradado con máquina y tijera, paso a paso y con revisión de tu trabajo.", portada_url: "/demo/fade.svg", nivel: "inicial",
+  subtitulo: "Dominá el degradado con máquina y tijera, paso a paso y con revisión de tu trabajo.", portada_url: "/demo/fade.jpg", nivel: "inicial",
   modelo_acceso: "gratis", destacado: true, descripcion: "Aprendé el degradado clásico y el skin fade.\n\nCada módulo se desbloquea cuando aprobás el quiz o tu docente aprueba tu práctica." }, [
   { titulo: "Herramientas y peines", desc: "Máquinas, cuchillas y cómo elegir el peine.", md: "• Máquina con cuchilla ajustable\n• Peines del 0,5 al 4\n• Navaja y shaver para el acabado",
     req: [{ tipo: "quiz", titulo: "Quiz: herramientas", config: { puntaje_minimo: 70, intentos_max: 3 }, preguntas: [
@@ -67,13 +67,13 @@ const fade = await curso({ academia_id: fadeLab, rubro_id: await rubro("barberia
   { titulo: "Perfilado final", desc: "Navaja, contornos y acabado.", req: [{ tipo: "revision_docente", titulo: "Revisión presencial del docente", puntos: 40 }] },
 ]);
 await curso({ academia_id: fadeLab, rubro_id: await rubro("barberia"), instructor_id: docente, slug: "barba-perfecta", titulo: "Barba perfecta", subtitulo: "Perfilado, toalla caliente y navaja.",
-  portada_url: "/demo/barba.svg", nivel: "intermedio", modelo_acceso: "pago_unico", precio_centavos: 4900, moneda: "USD" }, [
+  portada_url: "/demo/barba.jpg", nivel: "intermedio", modelo_acceso: "pago_unico", precio_centavos: 4900, moneda: "USD" }, [
   { titulo: "Diagnóstico de barba", desc: "Tipos de vello y formas de rostro." }, { titulo: "Perfilado con navaja", desc: "Seguridad y técnica." }]);
 await curso({ academia_id: nail, rubro_id: await rubro("unas"), instructor_id: docente2, slug: "unas-esculpidas", titulo: "Uñas esculpidas en acrílico", subtitulo: "Estructura, ápice y limado profesional.",
-  portada_url: "/demo/unas.svg", nivel: "inicial", modelo_acceso: "pago_unico_o_suscripcion", precio_centavos: 129000, moneda: "UYU", destacado: true }, [
+  portada_url: "/demo/unas.jpg", nivel: "inicial", modelo_acceso: "pago_unico_o_suscripcion", precio_centavos: 129000, moneda: "UYU", destacado: true }, [
   { titulo: "Preparación de la uña", desc: "Higiene y preparación." }, { titulo: "Molde y estructura", desc: "Colocación del molde." }]);
 await curso({ academia_id: nail, rubro_id: await rubro("unas"), instructor_id: docente2, slug: "kapping-gel", titulo: "Kapping en gel", subtitulo: "Refuerzo natural que dura.",
-  portada_url: "/demo/kapping.svg", nivel: "inicial", modelo_acceso: "suscripcion" }, [{ titulo: "Qué es el kapping", desc: "Diferencias con esculpidas." }]);
+  portada_url: "/demo/kapping.jpg", nivel: "inicial", modelo_acceso: "suscripcion" }, [{ titulo: "Qué es el kapping", desc: "Diferencias con esculpidas." }]);
 
 // Vivo del módulo 3
 const m3 = ok(await admin.from("modulos").select("id").eq("curso_id", fade).eq("orden", 3).single());

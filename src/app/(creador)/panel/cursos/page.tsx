@@ -1,3 +1,4 @@
+import { conBase } from "@/lib/rutas";
 import Link from "next/link";
 import { contextoConAcademia, primerValor } from "@/componentes/creador/contexto";
 import { Avisos } from "@/componentes/creador/Avisos";
@@ -13,7 +14,7 @@ const ESTADOS = {
 
 interface FilaCurso {
   id: string; titulo: string; estado: keyof typeof ESTADOS; modelo_acceso: string; precio_centavos: number; moneda: string;
-  rubros: { nombre: string } | null; modulos: { count: number }[]; inscripciones: { count: number }[];
+  portada_url: string | null; rubros: { nombre: string; imagen_url?: string | null } | null; modulos: { count: number }[]; inscripciones: { count: number }[];
 }
 
 export default async function CursosPanel({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -21,7 +22,7 @@ export default async function CursosPanel({ searchParams }: { searchParams: Prom
   const { supabase, academia } = await contextoConAcademia(primerValor(sp.academia));
   const { data } = await supabase
     .from("cursos")
-    .select("id, titulo, estado, modelo_acceso, precio_centavos, moneda, rubros(nombre), modulos(count), inscripciones(count)")
+    .select("id, titulo, estado, modelo_acceso, precio_centavos, moneda, portada_url, rubros(*), modulos(count), inscripciones(count)")
     .eq("academia_id", academia.id)
     .order("creado_en", { ascending: false });
   const cursos = (data ?? []) as unknown as FilaCurso[];
@@ -37,12 +38,18 @@ export default async function CursosPanel({ searchParams }: { searchParams: Prom
           {cursos.map((c) => (
             <Link key={c.id} href={`/panel/cursos/${c.id}`}>
               <Tarjeta className="flex flex-wrap items-center justify-between gap-3 p-4 transition hover:border-stone-400">
-                <div>
+                <div className="flex min-w-0 items-center gap-4">
+                  {(c.portada_url || c.rubros?.imagen_url) && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={conBase((c.portada_url || c.rubros?.imagen_url)!)} alt="" className="h-14 w-24 shrink-0 rounded-lg object-cover" />
+                  )}
+                  <div className="min-w-0">
                   <p className="font-medium">{c.titulo}</p>
                   <p className="text-sm text-suave">
                     {c.rubros?.nombre} · {c.modulos[0]?.count ?? 0} módulos · {c.inscripciones[0]?.count ?? 0} alumnos ·{" "}
                     {c.modelo_acceso === "gratis" ? "Gratis" : c.modelo_acceso === "suscripcion" ? "Suscripción" : formatearMonto({ centavos: c.precio_centavos, moneda: c.moneda })}
                   </p>
+                  </div>
                 </div>
                 <Etiqueta color={ESTADOS[c.estado].color}>{ESTADOS[c.estado].texto}</Etiqueta>
               </Tarjeta>
