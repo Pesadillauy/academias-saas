@@ -1,0 +1,55 @@
+import Link from "next/link";
+import { contextoConAcademia, primerValor } from "@/componentes/creador/contexto";
+import { Avisos } from "@/componentes/creador/Avisos";
+import { BotonLink, Encabezado, Etiqueta, Tarjeta, Vacio } from "@/componentes/ui/basicos";
+import { formatearMonto } from "@/dominio/dinero";
+
+const ESTADOS = {
+  borrador: { texto: "Borrador", color: "stone" },
+  en_revision: { texto: "En revisión", color: "azul" },
+  publicado: { texto: "Publicado", color: "verde" },
+  archivado: { texto: "Archivado", color: "rojo" },
+} as const;
+
+interface FilaCurso {
+  id: string; titulo: string; estado: keyof typeof ESTADOS; modelo_acceso: string; precio_centavos: number; moneda: string;
+  rubros: { nombre: string } | null; modulos: { count: number }[]; inscripciones: { count: number }[];
+}
+
+export default async function CursosPanel({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const sp = await searchParams;
+  const { supabase, academia } = await contextoConAcademia(primerValor(sp.academia));
+  const { data } = await supabase
+    .from("cursos")
+    .select("id, titulo, estado, modelo_acceso, precio_centavos, moneda, rubros(nombre), modulos(count), inscripciones(count)")
+    .eq("academia_id", academia.id)
+    .order("creado_en", { ascending: false });
+  const cursos = (data ?? []) as unknown as FilaCurso[];
+
+  return (
+    <>
+      <Encabezado titulo="Cursos" subtitulo={academia.nombre} accion={<BotonLink href={`/panel/cursos/nuevo?academia=${academia.id}`}>Nuevo curso</BotonLink>} />
+      <Avisos sp={sp} />
+      {cursos.length === 0 ? (
+        <Vacio titulo="Todavía no creaste cursos" texto="Armá tu primer curso, sumale módulos y requisitos de mérito." accion={<BotonLink href={`/panel/cursos/nuevo?academia=${academia.id}`}>Crear curso</BotonLink>} />
+      ) : (
+        <div className="space-y-3">
+          {cursos.map((c) => (
+            <Link key={c.id} href={`/panel/cursos/${c.id}`}>
+              <Tarjeta className="flex flex-wrap items-center justify-between gap-3 p-4 transition hover:border-stone-400">
+                <div>
+                  <p className="font-medium">{c.titulo}</p>
+                  <p className="text-sm text-suave">
+                    {c.rubros?.nombre} · {c.modulos[0]?.count ?? 0} módulos · {c.inscripciones[0]?.count ?? 0} alumnos ·{" "}
+                    {c.modelo_acceso === "gratis" ? "Gratis" : c.modelo_acceso === "suscripcion" ? "Suscripción" : formatearMonto({ centavos: c.precio_centavos, moneda: c.moneda })}
+                  </p>
+                </div>
+                <Etiqueta color={ESTADOS[c.estado].color}>{ESTADOS[c.estado].texto}</Etiqueta>
+              </Tarjeta>
+            </Link>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}

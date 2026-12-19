@@ -24,7 +24,7 @@ create type estado_academia       as enum ('activa', 'suspendida');
 create type rol_academia          as enum ('propietario', 'instructor', 'revisor');
 create type audiencia_plan        as enum ('alumno', 'creador');
 create type intervalo_plan        as enum ('mes', 'anio');
-create type proveedor_pago        as enum ('mercadopago', 'stripe');
+create type proveedor_pago        as enum ('mercadopago', 'stripe', 'demo');  -- demo = desarrollo
 create type estado_suscripcion    as enum ('pendiente', 'activa', 'en_mora', 'cancelada', 'expirada');
 create type nivel_curso           as enum ('inicial', 'intermedio', 'avanzado');
 create type modelo_acceso         as enum ('gratis', 'pago_unico', 'suscripcion', 'pago_unico_o_suscripcion');

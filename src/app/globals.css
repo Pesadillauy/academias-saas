@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --fondo: #faf9f7;
+  --texto: #1c1917;
+  --suave: #78716c;
+  --borde: #e7e5e4;
+  --tarjeta: #ffffff;
+  /* Tema por academia (se sobreescribe con ProveedorTema) */
+  --color-primario: #1c1917;
+  --color-secundario: #d97706;
+  --color-acento: #059669;
+}
+
+@theme inline {
+  --color-fondo: var(--fondo);
+  --color-texto: var(--texto);
+  --color-suave: var(--suave);
+  --color-borde: var(--borde);
+  --color-tarjeta: var(--tarjeta);
+  --color-primario: var(--color-primario);
+  --color-secundario: var(--color-secundario);
+  --color-acento: var(--color-acento);
+  --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-display);
+}
+
+body {
+  background: var(--fondo);
+  color: var(--texto);
+}

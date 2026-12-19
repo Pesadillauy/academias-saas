@@ -36,3 +36,14 @@ insert into public.planes (slug, nombre, audiencia, orden, es_gratuito, max_curs
   ('creador-pro',     'Creador Pro',     'creador', 2, false, 10,   1,  50,  true,  false, false, 1500, '["10 cursos","Vivos hasta 50 con grabación","Comisión 15 %"]'),
   ('academia-estudio','Estudio',         'creador', 3, false, null, 10, 150, true,  true,  true,  800,  '["Cursos ilimitados","Hasta 10 docentes","Marca propia y certificados","Destacado en catálogo","Comisión 8 %"]')
 on conflict (slug) do nothing;
+
+-- Precios de planes (moneda base USD para Stripe/demo, UYU/ARS para Mercado Pago)
+insert into public.planes_precios (plan_id, proveedor, moneda, monto_centavos)
+select p.id, v.proveedor::proveedor_pago, v.moneda, v.monto from public.planes p
+join (values
+  ('alumno-pro', 'stripe', 'USD', 900), ('alumno-total', 'stripe', 'USD', 1900),
+  ('creador-pro', 'stripe', 'USD', 2900), ('academia-estudio', 'stripe', 'USD', 7900),
+  ('alumno-pro', 'mercadopago', 'UYU', 39000), ('alumno-total', 'mercadopago', 'UYU', 79000),
+  ('creador-pro', 'mercadopago', 'UYU', 119000), ('academia-estudio', 'mercadopago', 'UYU', 329000)
+) as v(slug, proveedor, moneda, monto) on v.slug = p.slug
+on conflict do nothing;

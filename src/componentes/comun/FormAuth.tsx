@@ -1,0 +1,29 @@
+import Link from "next/link";
+import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
+import { Campo, Input, MensajeError, Tarjeta } from "@/componentes/ui/basicos";
+
+export function FormAuth({ modo, accion, error, ok, siguiente }: {
+  modo: "ingresar" | "registro"; accion: (f: FormData) => Promise<void>; error?: string; ok?: string; siguiente?: string;
+}) {
+  const registro = modo === "registro";
+  return (
+    <div className="mx-auto max-w-sm px-4 py-16">
+      <h1 className="font-display text-3xl font-semibold">{registro ? "Creá tu cuenta" : "Ingresá"}</h1>
+      <p className="mt-1 text-sm text-suave">{registro ? "Aprendé o enseñá con la misma cuenta." : "Seguí donde lo dejaste."}</p>
+      <Tarjeta className="mt-6 p-6">
+        <form action={accion} className="space-y-4">
+          <MensajeError mensaje={error} />
+          {ok && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{ok}</p>}
+          <input type="hidden" name="siguiente" value={siguiente ?? ""} />
+          {registro && <Campo etiqueta="Nombre"><Input name="nombre" required autoComplete="name" /></Campo>}
+          <Campo etiqueta="Email"><Input name="email" type="email" required autoComplete="email" /></Campo>
+          <Campo etiqueta="Contraseña"><Input name="clave" type="password" required minLength={registro ? 8 : 6} autoComplete={registro ? "new-password" : "current-password"} /></Campo>
+          <BotonEnvio className="w-full" textoCargando="Un momento…">{registro ? "Crear cuenta" : "Ingresar"}</BotonEnvio>
+        </form>
+      </Tarjeta>
+      <p className="mt-4 text-center text-sm text-suave">
+        {registro ? <>¿Ya tenés cuenta? <Link className="underline" href={`/ingresar?siguiente=${siguiente ?? ""}`}>Ingresá</Link></> : <>¿Primera vez? <Link className="underline" href={`/registro?siguiente=${siguiente ?? ""}`}>Creá tu cuenta</Link></>}
+      </p>
+    </div>
+  );
+}

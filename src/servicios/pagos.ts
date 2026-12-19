@@ -1,0 +1,113 @@
+import "server-only";
+import { adaptadorPagos, proveedorParaMoneda, type EventoPago, type ProveedorPago } from "@/adaptadores/pagos";
+import { calcularComision } from "@/dominio/comisiones/calcular";
+import { env } from "@/lib/env";
+import { crearClienteAdmin } from "@/lib/supabase/admin";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
+
+interface Orden { id: string; tipo: "curso" | "suscripcion"; academia_id: string | null; moneda: string; monto_centavos: number; plan_id: string | null; curso_id: string | null }
+
+/** Crea la orden (precio desde la DB) y devuelve la URL de pago del proveedor. */
+export async function iniciarCheckout(entrada: { cursoId?: string; planId?: string; academiaId?: string; moneda?: string }) {
+  const supabase = await crearClienteServidor();
+  const { data: auth } = await supabase.auth.getUser();
+  if (!auth.user) throw new Error("Tenés que ingresar para comprar");
+
+  let orden: Orden;
+  let titulo: string;
+  let intervalo: "mes" | "anio" | undefined;
+  if (entrada.cursoId) {
+    const { data: curso } = await supabase.from("cursos").select("titulo, moneda").eq("id", entrada.cursoId).single();
+    if (!curso) throw new Error("Curso no encontrado");
+    const proveedor = proveedorParaMoneda(curso.moneda);
+    const { data, error } = await supabase.rpc("crear_orden_curso", { p_curso: entrada.cursoId, p_proveedor: proveedor });
+    if (error) throw new Error(error.message);
+    orden = data as Orden;
+    titulo = curso.titulo;
+  } else if (entrada.planId) {
+    const moneda = entrada.moneda ?? "USD";
+    const { data: plan } = await supabase.from("planes").select("nombre, intervalo").eq("id", entrada.planId).single();
+    if (!plan) throw new Error("Plan no encontrado");
+    const { data, error } = await supabase.rpc("crear_orden_plan", {
+      p_plan: entrada.planId, p_proveedor: proveedorParaMoneda(moneda), p_moneda: moneda, p_academia: entrada.academiaId ?? null,
+    });
+    if (error) throw new Error(error.message);
+    orden = data as Orden;
+    titulo = `Plan ${plan.nombre}`;
+    intervalo = plan.intervalo;
+  } else throw new Error("Nada para comprar");
+
+  const proveedor = proveedorParaMoneda(orden.moneda);
+  const base = env.NEXT_PUBLIC_SITIO_URL;
+  const { idExterno, urlPago } = await adaptadorPagos(proveedor).crearCheckout({
+    ordenId: orden.id, titulo, montoCentavos: orden.monto_centavos, moneda: orden.moneda, compradorEmail: auth.user.email,
+    modalidad: orden.tipo === "suscripcion" ? "recurrente" : "unico", intervalo,
+    urlExito: `${base}/checkout/retorno?orden=${orden.id}`, urlFallo: `${base}/checkout/retorno?orden=${orden.id}&fallo=1`,
+    urlWebhook: `${base}/api/webhooks/pagos/${proveedor}`,
+  });
+  await crearClienteAdmin().from("ordenes").update({ id_externo_checkout: idExterno, url_checkout: urlPago }).eq("id", orden.id);
+  return urlPago;
+}
+
+/**
+ * Procesa un webhook de pagos de forma idempotente:
+ * 1) registra el evento (unique proveedor+id) → si ya existía, no hace nada;
+ * 2) aplica el efecto en una sola función SQL transaccional.
+ */
+export async function procesarWebhookPagos(proveedor: ProveedorPago, req: Request) {
+  const cuerpo = await req.text();
+  const evento = await adaptadorPagos(proveedor).interpretarWebhook({ cuerpo, headers: req.headers, url: new URL(req.url) });
+  const db = crearClienteAdmin();
+
+  const { data: registrado, error: errReg } = await db
+    .from("eventos_webhook")
+    .upsert({ proveedor, id_evento_externo: evento.idEvento, tipo: evento.tipo, payload: evento.crudo as object }, { onConflict: "proveedor,id_evento_externo", ignoreDuplicates: true })
+    .select("id")
+    .maybeSingle();
+  if (errReg) throw new Error(errReg.message);
+  if (!registrado) return { duplicado: true };
+
+  try {
+    await aplicarEvento(proveedor, evento);
+    await db.from("eventos_webhook").update({ procesado_en: new Date().toISOString() }).eq("id", registrado.id);
+    return { duplicado: false };
+  } catch (e) {
+    // Se borra el registro para permitir el reintento del proveedor.
+    await db.from("eventos_webhook").delete().eq("id", registrado.id);
+    throw e;
+  }
+}
+
+async function aplicarEvento(proveedor: ProveedorPago, ev: EventoPago) {
+  const db = crearClienteAdmin();
+  if (ev.tipo === "pago_aprobado" && ev.ordenId) {
+    const { data: orden } = await db.from("ordenes").select("id, tipo, academia_id, moneda, monto_centavos").eq("id", ev.ordenId).single();
+    if (!orden) throw new Error("Orden inexistente");
+    let bps = 0;
+    if (orden.tipo === "curso" && orden.academia_id) {
+      const { data: ac } = await db.from("academias").select("planes(comision_bps)").eq("id", orden.academia_id).single();
+      bps = (ac?.planes as unknown as { comision_bps: number } | null)?.comision_bps ?? 3000;
+    }
+    const monto = ev.montoCentavos ?? orden.monto_centavos;
+    const c = orden.tipo === "curso"
+      ? calcularComision({ brutoCentavos: monto, comisionPlanBps: bps, comisionProveedorCentavos: ev.comisionProveedorCentavos ?? 0 })
+      : { comisionProveedorCentavos: ev.comisionProveedorCentavos ?? 0, comisionPlataformaCentavos: monto, netoCreadorCentavos: 0, comisionBpsAplicada: 10000 };
+    const { error } = await db.rpc("aplicar_pago_aprobado", {
+      p_orden: orden.id, p_id_pago: ev.idPagoExterno ?? ev.idEvento, p_monto: monto, p_moneda: ev.moneda ?? orden.moneda,
+      p_comision_proveedor: c.comisionProveedorCentavos, p_comision_plataforma: c.comisionPlataformaCentavos,
+      p_neto: c.netoCreadorCentavos, p_bps: c.comisionBpsAplicada, p_id_suscripcion: ev.idSuscripcionExterna ?? null,
+      p_periodo_fin: ev.periodoFin ?? null, p_payload: ev.crudo as object,
+    });
+    if (error) throw new Error(error.message);
+  } else if (ev.tipo === "reembolso" && ev.idPagoExterno) {
+    const { error } = await db.rpc("aplicar_reembolso", { p_proveedor: proveedor, p_id_pago: ev.idPagoExterno, p_payload: ev.crudo as object });
+    if (error) throw new Error(error.message);
+  } else if (ev.tipo === "suscripcion_actualizada" && ev.idSuscripcionExterna && ev.estadoSuscripcion) {
+    const { error } = await db.rpc("actualizar_suscripcion", {
+      p_proveedor: proveedor, p_id_externo: ev.idSuscripcionExterna, p_estado: ev.estadoSuscripcion, p_periodo_fin: ev.periodoFin ?? null,
+    });
+    if (error) throw new Error(error.message);
+  } else if (ev.tipo === "pago_rechazado" && ev.ordenId) {
+    await db.from("ordenes").update({ estado: "fallida" }).eq("id", ev.ordenId).eq("estado", "pendiente");
+  }
+}

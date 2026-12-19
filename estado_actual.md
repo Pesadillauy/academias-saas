@@ -1,13 +1,19 @@
 # Estado actual
 
-## Hecho
-- Arquitectura de carpetas y rutas (`docs/01-arquitectura.md`).
-- Esquema SQL completo con RLS, triggers, RPCs del motor de méritos y storage (`supabase/migrations/0001_esquema_inicial.sql`).
-- Seed de rubros, categorías y planes.
-- Prueba de humo del motor de méritos (pasa en Postgres 16).
+## Hecho (Fase 1: vertical slice)
+- Esquema SQL + RLS + motor de méritos (`0001`) y RPCs de pagos (`0002`). Pruebas SQL en `supabase/tests/` pasan en Postgres 16.
+- Next.js 16 + Tailwind 4 + Supabase SSR. `npm run build`, `npm test` (14 tests) y ESLint pasan.
+- Público: landing, catálogo multi-rubro con búsqueda/filtros, vitrina de academia con tema propio, ficha de curso, planes, verificación de certificados.
+- Alumno: registro/ingreso, mi aprendizaje, aula con módulos bloqueados/desbloqueados, video, quiz corregido en la DB, subida de evidencias, feedback "rehacer", comentarios, notas, sala en vivo embebida.
+- Creador: academia, marca/colores, cursos, módulos, requisitos, editor de quiz, publicar/revisión, cola de entregas, vivos, ingresos y liquidaciones, tier del plan.
+- Pagos: checkout por adaptador (demo, Mercado Pago, Stripe), webhook idempotente, comisión según plan, ledger de saldo con retención de 14 días, reembolsos, suscripciones.
 
-## Pendiente de confirmar
-- Supuestos críticos en `docs/02-supuestos-criticos.md`.
+## Modo demo
+`PROVEEDOR_PAGOS=demo`, `PROVEEDOR_VIDEO=demo`, `PROVEEDOR_VIVO=demo`: pasarela simulada en `/checkout/demo`, video de muestra y salas Jitsi públicas.
 
-## Siguiente
-- Fase 1: scaffold Next.js + Supabase auth + catálogo + aula con video (vertical slice).
+## Pendiente
+- Crear proyecto Supabase y aplicar `supabase/migrations/*` + `seed.sql`.
+- Probar en sandbox Mercado Pago / Stripe / Mux / Daily (adaptadores escritos, sin validar contra las APIs reales).
+- Panel de admin (moderación, verificación de academias, liquidaciones).
+- Badges automáticos por criterio, webhooks de video y vivo.
+- Deploy en noxory.com/academias.

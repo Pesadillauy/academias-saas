@@ -1,0 +1,121 @@
+import { notFound } from "next/navigation";
+import { comprarCurso, inscribirme } from "@/acciones/inscripciones";
+import { precioTexto } from "@/componentes/catalogo/TarjetaCurso";
+import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
+import { ProveedorTema, type Tema } from "@/componentes/tema/ProveedorTema";
+import { BotonLink, Etiqueta, MensajeError, Tarjeta } from "@/componentes/ui/basicos";
+import { accionDeAcceso, type ModeloAcceso } from "@/dominio/acceso/puede-acceder";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { NIVELES } from "@/lib/tipos";
+
+const ETIQUETA_REQ: Record<string, string> = { quiz: "Quiz", entrega_multimedia: "Entrega de práctica", asistencia_vivo: "Clase en vivo", revision_docente: "Revisión docente" };
+
+export default async function FichaCurso({ params, searchParams }: PageProps<"/a/[academia]/[curso]">) {
+  const { academia, curso: slug } = await params;
+  const sp = await searchParams;
+  const supabase = await crearClienteServidor();
+  const { data: c } = await supabase
+    .from("cursos")
+    .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, estado, academias!inner(slug, nombre, tema, verificada), rubros(nombre), perfiles:instructor_id(nombre, avatar_url, puntos_reputacion)")
+    .eq("slug", slug)
+    .eq("academias.slug", academia)
+    .maybeSingle();
+  if (!c) notFound();
+
+  const [{ data: auth }, { data: modulos }, { data: requisitos }, { data: vivos }] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase.from("modulos").select("id, orden, titulo, descripcion, es_vista_previa").eq("curso_id", c.id).eq("publicado", true).order("orden"),
+    supabase.from("requisitos_modulo").select("modulo_id, tipo, modulos!inner(curso_id)").eq("modulos.curso_id", c.id),
+    supabase.from("sesiones_vivo").select("id, titulo, inicia_en").eq("curso_id", c.id).eq("estado", "programada").gte("inicia_en", new Date().toISOString()).order("inicia_en").limit(3),
+  ]);
+  const user = auth.user;
+  let inscripto = false;
+  let tieneSuscripcion = false;
+  if (user) {
+    const [{ data: ins }, { data: sus }] = await Promise.all([
+      supabase.from("inscripciones").select("id").eq("curso_id", c.id).eq("perfil_id", user.id).eq("estado", "activa").maybeSingle(),
+      supabase.rpc("tiene_suscripcion_alumno_activa", { p_perfil: user.id }),
+    ]);
+    inscripto = Boolean(ins);
+    tieneSuscripcion = Boolean(sus);
+  }
+  const ac = c.academias as unknown as { slug: string; nombre: string; tema: Tema; verificada: boolean };
+  const instructor = c.perfiles as unknown as { nombre: string; puntos_reputacion: number } | null;
+  const accion = accionDeAcceso(c.modelo_acceso as ModeloAcceso, { inscripto, tieneSuscripcion, logueado: Boolean(user) });
+  const ruta = `/a/${academia}/${slug}`;
+  const reqPorModulo = new Map<string, string[]>();
+  (requisitos ?? []).forEach((r) => reqPorModulo.set(r.modulo_id, [...(reqPorModulo.get(r.modulo_id) ?? []), r.tipo]));
+  const error = typeof sp.error === "string" ? sp.error : undefined;
+
+  return (
+    <ProveedorTema tema={ac.tema}>
+      <section className="bg-primario text-white">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 md:grid-cols-[1fr_340px]">
+          <div>
+            <p className="text-sm opacity-80"><a href={`/a/${ac.slug}`} className="underline">{ac.nombre}</a> · {(c.rubros as unknown as { nombre: string } | null)?.nombre} · {NIVELES[c.nivel as keyof typeof NIVELES]}</p>
+            <h1 className="mt-2 font-display text-4xl font-semibold leading-tight">{c.titulo}</h1>
+            {c.subtitulo && <p className="mt-3 text-lg opacity-90">{c.subtitulo}</p>}
+            {instructor && <p className="mt-4 text-sm opacity-80">Con {instructor.nombre} · ★ {instructor.puntos_reputacion}</p>}
+            {c.estado !== "publicado" && <p className="mt-3"><Etiqueta color="ambar">Vista previa: {c.estado.replace("_", " ")}</Etiqueta></p>}
+          </div>
+          <Tarjeta className="self-start p-5 text-texto">
+            <p className="text-2xl font-semibold">{precioTexto(c)}</p>
+            <div className="mt-4 space-y-2">
+              <MensajeError mensaje={error} />
+              {accion === "ir_al_aula" && <BotonLink href={`/aula/${c.id}`} className="w-full">Ir al aula</BotonLink>}
+              {accion === "ingresar" && <BotonLink href={`/ingresar?siguiente=${ruta}`} className="w-full">Ingresá para empezar</BotonLink>}
+              {accion === "inscribirse" && (
+                <form action={inscribirme}><input type="hidden" name="curso_id" value={c.id} /><input type="hidden" name="ruta" value={ruta} /><BotonEnvio className="w-full" textoCargando="Inscribiendo…">Empezar ahora</BotonEnvio></form>
+              )}
+              {accion === "comprar" && (
+                <form action={comprarCurso}><input type="hidden" name="curso_id" value={c.id} /><input type="hidden" name="ruta" value={ruta} /><BotonEnvio className="w-full" textoCargando="Abriendo pago…">Comprar curso</BotonEnvio></form>
+              )}
+              {(accion === "suscribirse" || (accion === "comprar" && c.modelo_acceso === "pago_unico_o_suscripcion")) && (
+                <BotonLink href="/planes" variante="secundario" className="w-full">Ver planes con catálogo incluido</BotonLink>
+              )}
+            </div>
+            <ul className="mt-4 space-y-1 text-sm text-suave">
+              <li>• {modulos?.length ?? 0} módulos con desbloqueo por mérito</li>
+              <li>• Certificado verificable al completar</li>
+              {(vivos?.length ?? 0) > 0 && <li>• Clases en vivo dentro del curso</li>}
+            </ul>
+          </Tarjeta>
+        </div>
+      </section>
+
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:grid-cols-[1fr_340px]">
+        <div>
+          {c.descripcion && <div className="mb-8 whitespace-pre-line leading-relaxed">{c.descripcion}</div>}
+          <h2 className="font-display text-xl font-semibold">Temario</h2>
+          <ol className="mt-4 space-y-2">
+            {(modulos ?? []).map((m) => (
+              <li key={m.id} className="rounded-xl border border-borde bg-tarjeta p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-medium"><span className="mr-2 text-suave">{m.orden}.</span>{m.titulo}</p>
+                  {m.es_vista_previa && <Etiqueta color="azul">Vista previa</Etiqueta>}
+                </div>
+                {m.descripcion && <p className="mt-1 text-sm text-suave">{m.descripcion}</p>}
+                {(reqPorModulo.get(m.id)?.length ?? 0) > 0 && (
+                  <p className="mt-2 flex flex-wrap gap-1.5">{[...new Set(reqPorModulo.get(m.id))].map((t) => <Etiqueta key={t}>{ETIQUETA_REQ[t]}</Etiqueta>)}</p>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+        {(vivos?.length ?? 0) > 0 && (
+          <aside>
+            <h2 className="font-display text-xl font-semibold">Próximos vivos</h2>
+            <ul className="mt-4 space-y-2 text-sm">
+              {vivos!.map((v) => (
+                <li key={v.id} className="rounded-xl border border-borde bg-tarjeta p-3">
+                  <p className="font-medium">{v.titulo}</p>
+                  <p className="text-suave">{new Date(v.inicia_en).toLocaleString("es-UY", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Montevideo" })}</p>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
+      </div>
+    </ProveedorTema>
+  );
+}
