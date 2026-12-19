@@ -1,6 +1,6 @@
 # Ingreso con Google y Apple
 
-El código ya está listo: `/registro` e `/ingresar` muestran "Continuar con Google" y "Continuar con Apple".
+El código ya está listo: `/registro` e `/ingresar` muestran "Continuar con Google". Apple está descartado por ahora (costo de Apple Developer); el código lo soporta y se activa descomentando su línea en `src/componentes/comun/BotonesSociales.tsx`.
 Un mismo botón crea la cuenta si no existe o ingresa si ya existe. El perfil se crea solo (trigger `crear_perfil_nuevo_usuario`, toma `full_name` y `avatar_url`).
 Si un proveedor no está activado en Supabase, el botón muestra un aviso en vez de una página de error.
 
@@ -20,7 +20,7 @@ URL de callback de Supabase (la que piden Google y Apple):
    - URI de redireccionamiento: `https://rntsexchqyfiswytsevq.supabase.co/auth/v1/callback`
 4. Copiar Client ID y Client Secret › Supabase › Authentication › Sign In / Providers › Google › activar y pegar.
 
-## 3. Apple (requiere Apple Developer Program, USD 99/año)
+## 3. Apple (descartado por ahora; requiere Apple Developer Program, USD 99/año)
 1. https://developer.apple.com/account › Certificates, IDs & Profiles.
 2. Identifiers › App IDs › nuevo, activar "Sign In with Apple".
 3. Identifiers › Services IDs › nuevo (ej. `com.noxpory.academias.web`) › activar Sign In with Apple › Configure:
