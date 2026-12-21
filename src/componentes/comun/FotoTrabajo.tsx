@@ -13,10 +13,11 @@ export function FotoTrabajo() {
   );
   return (
     <div>
-      <label className="block text-sm text-suave">
-        Foto del trabajo · JPG, PNG o WebP hasta 5 MB
+      <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border border-dashed border-stone-300 bg-stone-50 p-5 text-sm text-stone-600 focus-within:ring-2">
+        <span className="rounded-full bg-stone-900 px-5 py-3 font-semibold text-white">{url ? "Cambiar foto" : "＋ Agregar foto"}</span>
+        <span>JPG, PNG o WebP · Hasta 5 MB</span>
         <input
-          className="mt-2 block w-full file:mr-3 file:rounded-lg file:bg-indigo-50 file:px-3 file:py-2 file:text-indigo-700"
+          className="sr-only"
           required
           name="foto"
           type="file"

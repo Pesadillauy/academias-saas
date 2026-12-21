@@ -1,3 +1,4 @@
+import { InicioAcademia } from "@/componentes/landing/InicioAcademia";
 import { supabaseConfigurado } from "@/lib/env";
 import { BloqueCreadores } from "@/componentes/landing/BloqueCreadores";
 import { ComoFunciona } from "@/componentes/landing/ComoFunciona";
@@ -16,6 +17,7 @@ export default async function Inicio() {
   const db = supabaseConfigurado ? await crearClienteServidor() : null;
   const [datos, { data: { user } }] = await Promise.all([cargarDatosLanding(), db ? db.auth.getUser() : { data: { user: null } }]);
   return (
+    <InicioAcademia sesion={!!user}>
     <ProveedorMoneda>
       <div className="bg-fondo">
         <Navbar sesion={!!user} />
@@ -29,5 +31,6 @@ export default async function Inicio() {
       </div>
       <Footer />
     </ProveedorMoneda>
+    </InicioAcademia>
   );
 }
