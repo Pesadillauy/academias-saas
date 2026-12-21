@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const RUTAS_PRIVADAS = ["/aula", "/mi-aprendizaje", "/panel", "/admin", "/cuenta"];
+const RUTAS_PRIVADAS = ["/comunidad", "/aula", "/mi-aprendizaje", "/panel", "/admin", "/cuenta"];
 
 export async function proxy(request: NextRequest) {
   let respuesta = NextResponse.next({ request });
@@ -24,8 +24,8 @@ export async function proxy(request: NextRequest) {
   const privada = RUTAS_PRIVADAS.some((r) => request.nextUrl.pathname.startsWith(r));
   if (privada && !data.user) {
     const destino = request.nextUrl.clone();
-    destino.pathname = "/ingresar";
-    destino.searchParams.set("siguiente", request.nextUrl.pathname);
+    destino.pathname = "/ingresar"; destino.search = "";
+    destino.searchParams.set("siguiente", request.nextUrl.pathname + request.nextUrl.search);
     return NextResponse.redirect(destino);
   }
   return respuesta;

@@ -28,6 +28,7 @@ export async function Cabecera() {
                 ★ {perfil.puntos_reputacion}
               </span>
               <span className="hidden text-suave md:inline">{perfil.nombre}</span>
+              <Link href="/comunidad" className="font-medium text-primario">Comunidad</Link>
               <form action={salir}><button className="text-suave hover:text-texto">Salir</button></form>
             </>
           ) : (

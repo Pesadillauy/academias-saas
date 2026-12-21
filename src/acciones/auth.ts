@@ -5,10 +5,7 @@ import { env } from "@/lib/env";
 import { urlSitio } from "@/lib/rutas";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
-const destinoSeguro = (v: FormDataEntryValue | null) => {
-  const s = typeof v === "string" ? v : "";
-  return s.startsWith("/") && !s.startsWith("//") ? s : "/mi-aprendizaje";
-};
+import { destinoSeguro } from "@/lib/destino";
 const conError = (ruta: string, msg: string, siguiente: string) =>
   `${ruta}?error=${encodeURIComponent(msg)}&siguiente=${encodeURIComponent(siguiente)}`;
 

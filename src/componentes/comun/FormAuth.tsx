@@ -29,7 +29,7 @@ export function FormAuth({ modo, accion, error, ok, siguiente }: {
         </form>
       </Tarjeta>
       <p className="mt-4 text-center text-sm text-suave">
-        {registro ? <>¿Ya tenés cuenta? <Link className="underline" href={`/ingresar?siguiente=${siguiente ?? ""}`}>Ingresá</Link></> : <>¿Primera vez? <Link className="underline" href={`/registro?siguiente=${siguiente ?? ""}`}>Creá tu cuenta</Link></>}
+        {registro ? <>¿Ya tenés cuenta? <Link className="underline" href={`/ingresar?siguiente=${encodeURIComponent(siguiente ?? "")}`}>Ingresá</Link></> : <>¿Primera vez? <Link className="underline" href={`/registro?siguiente=${encodeURIComponent(siguiente ?? "")}`}>Creá tu cuenta</Link></>}
       </p>
     </div>
   );
