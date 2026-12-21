@@ -44,7 +44,7 @@ async function proveedorActivo(p: ProveedorSocial): Promise<boolean> {
   try {
     const r = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
       headers: { apikey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY! },
-      next: { revalidate: 300 },
+      cache: "no-store",
     });
     if (!r.ok) return true; // ante la duda, dejamos que Supabase responda
     const ajustes = (await r.json()) as { external?: Record<string, boolean> };
