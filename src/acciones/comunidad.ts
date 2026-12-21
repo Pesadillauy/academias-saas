@@ -83,6 +83,7 @@ export async function participar(form: FormData) {
         redirect("/comunidad?error=archivo");
     } else return fallo();
   }
+  revalidatePath("/");
   revalidatePath("/comunidad");
-  if (op === "publicar") redirect("/comunidad");
+  if (op === "publicar" && form.get("inicio") !== "1") redirect("/comunidad");
 }

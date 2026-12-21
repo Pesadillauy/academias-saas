@@ -37,7 +37,7 @@ export function Filtros({ rubros, sp }: { rubros: Rubro[]; sp: SP }) {
 function Chip({ href, activo, color, chico, children }: { href: string; activo: boolean; color?: string | null; chico?: boolean; children: React.ReactNode }) {
   return (
     <Link href={href} className={`rounded-full border ${chico ? "px-3 py-1 text-xs" : "px-3.5 py-1.5 text-sm"} transition ${activo ? "border-transparent text-white" : "border-borde bg-tarjeta hover:bg-stone-100"}`}
-      style={activo ? { background: color ?? "var(--color-primario)" } : undefined}>
+      style={activo ? { background: "var(--color-acento)", color: "#121512", boxShadow: color ? "inset 0 -3px "+color : undefined } : undefined}>
       {children}
     </Link>
   );
