@@ -1,4 +1,4 @@
-﻿import { FotoTrabajo } from "@/componentes/comun/FotoTrabajo";
+import { FotoTrabajo } from "@/componentes/comun/FotoTrabajo";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
@@ -61,7 +61,7 @@ export default async function Comunidad({
   const { data, error } = await db
     .from("trabajos")
     .select(
-      "id,autor,texto,creado,perfiles(nombre),respuestas(id,autor,texto,creado,perfiles(nombre)),aplausos(autor)",
+      "id,autor,texto,creado,perfiles!trabajos_autor_fkey(nombre),respuestas!respuestas_trabajo_fkey(id,autor,texto,creado,perfiles!respuestas_autor_fkey(nombre)),aplausos!aplausos_trabajo_fkey(autor)",
     )
     .order("creado", { ascending: false })
     .order("creado", { referencedTable: "respuestas" })
