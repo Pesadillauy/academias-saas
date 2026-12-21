@@ -51,11 +51,11 @@ export default async function PaginaModulo({ params, searchParams }: PageProps<"
   const [{ data: preguntas }, { data: historial }, { data: vivos }, comentarios, nota] = await Promise.all([
     quizIds.length ? supabase.from("quiz_preguntas").select("id, requisito_id, enunciado, tipo, opciones, imagen_url").in("requisito_id", quizIds).order("orden") : Promise.resolve({ data: [] }),
     entregaIds.length ? supabase.from("entregas").select("id, requisito_id, intento, estado, feedback, calificacion, creado_en").in("requisito_id", entregaIds).eq("perfil_id", uid).order("intento", { ascending: false }) : Promise.resolve({ data: [] }),
-    supabase.from("sesiones_vivo").select("id, titulo, inicia_en, duracion_min, estado, modulo_id, grabacion_asset_id").eq("curso_id", cursoId).neq("estado", "cancelada").order("inicia_en"),
+    supabase.from("sesiones_vivo").select("id, titulo, inicia_en, duracion_min, estado, proveedor, modulo_id, grabacion_asset_id").eq("curso_id", cursoId).neq("estado", "cancelada").order("inicia_en"),
     tab === "comentarios" ? supabase.from("comentarios_modulo").select("id, contenido, creado_en, perfiles(nombre)").eq("modulo_id", moduloId).order("creado_en", { ascending: false }).limit(50) : Promise.resolve({ data: null }),
     tab === "notas" ? supabase.from("notas_modulo").select("contenido").eq("modulo_id", moduloId).eq("perfil_id", uid).maybeSingle() : Promise.resolve({ data: null }),
   ]);
-  const vivosModulo = (vivos ?? []).filter((v) => !v.modulo_id || v.modulo_id === moduloId);
+  const vivosModulo = (vivos ?? []).filter((v) => (!v.modulo_id || v.modulo_id === moduloId) && (v.proveedor !== "directo" || (v.estado === "en_curso" && Date.parse(v.inicia_en)+3600000>new Date().getTime())));
 
   return (
     <div className="space-y-6">

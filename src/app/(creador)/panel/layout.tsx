@@ -16,8 +16,8 @@ export default async function LayoutPanel({ children }: { children: ReactNode })
   const usuario = await usuarioActual();
   if (!usuario) redirect("/ingresar?siguiente=/panel");
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 md:grid-cols-[200px_1fr]">
-      <aside className="md:sticky md:top-20 md:self-start">
+    <div className="mx-auto grid max-w-7xl gap-4 px-4 py-4 min-w-0 w-full md:grid-cols-[200px_minmax(0,1fr)]">
+      <aside className="min-w-0 md:sticky md:top-20 md:self-start">
         <p className="mb-3 px-3 text-xs font-semibold uppercase tracking-widest text-suave">Panel de creador</p>
         <nav className="flex gap-1 overflow-x-auto md:flex-col">
           {enlaces.map((e) => (

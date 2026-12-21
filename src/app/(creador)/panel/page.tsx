@@ -51,7 +51,8 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
         titulo={academia.nombre}
         subtitulo={academia.verificada ? "Academia verificada" : "Tus cursos pasan por revisión antes de publicarse"}
         accion={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <BotonLink href={`/panel/vivos?academia=${academia.id}`}>Transmitir en vivo</BotonLink>
             <BotonLink variante="secundario" href={`/a/${academia.slug}`}>Ver vitrina</BotonLink>
             <BotonLink href={`/panel/cursos/nuevo?academia=${academia.id}`}>Nuevo curso</BotonLink>
           </div>

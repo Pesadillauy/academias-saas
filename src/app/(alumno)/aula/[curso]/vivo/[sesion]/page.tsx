@@ -1,3 +1,4 @@
+import { Alumno } from "@/componentes/vivo/Alumno";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adaptadorVivo } from "@/adaptadores/vivo";
@@ -9,8 +10,14 @@ import { cargarAula } from "@/lib/aula";
 export default async function SalaVivo({ params }: PageProps<"/aula/[curso]/vivo/[sesion]">) {
   const { curso: cursoId, sesion: sesionId } = await params;
   const { supabase, uid } = await cargarAula(cursoId); // valida acceso
-  const { data: s } = await supabase.from("sesiones_vivo").select("id, titulo, sala_id_externo, anfitrion_id, inicia_en, duracion_min, modulo_id, estado").eq("id", sesionId).eq("curso_id", cursoId).maybeSingle();
-  if (!s || !s.sala_id_externo) notFound();
+  const { data: s } = await supabase.from("sesiones_vivo").select("id, titulo, proveedor, sala_id_externo, anfitrion_id, inicia_en, duracion_min, modulo_id, estado").eq("id", sesionId).eq("curso_id", cursoId).maybeSingle();
+  if (!s || s.estado==="cancelada" || s.estado==="finalizada") notFound();
+  if(s.proveedor==="directo")return <div className="space-y-4">
+    <h2 className="text-xl font-semibold">{s.titulo}</h2>
+    {s.estado==="en_curso"&&new Date().getTime()<new Date(s.inicia_en).getTime()+3600000?<Alumno sesion={s.id}/>:<p>La clase ya terminó.</p>}
+    <Link className="panel-link" href="/mi-aprendizaje">Volver a mis clases</Link>
+  </div>;
+  if(!s.sala_id_externo)notFound();
   const { data: perfil } = await supabase.from("perfiles").select("nombre").eq("id", uid).single();
   const fin = new Date(new Date(s.inicia_en).getTime() + (s.duracion_min + 60) * 60_000);
   const token = await adaptadorVivo().tokenParticipante({ sala: s.sala_id_externo, perfilId: uid, nombre: perfil?.nombre ?? "Alumno", esAnfitrion: s.anfitrion_id === uid, expiraEn: fin });

@@ -1,3 +1,5 @@
+import { ActualizarVivos } from "@/componentes/vivo/ActualizarVivos";
+import { EnCurso } from "@/componentes/vivo/EnCurso";
 import { conBase } from "@/lib/rutas";
 import Link from "next/link";
 import { BotonLink, Encabezado, Tarjeta, Vacio } from "@/componentes/ui/basicos";
@@ -22,6 +24,8 @@ export default async function MiAprendizaje() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <Encabezado titulo={`Hola, ${perfil?.nombre ?? ""}`} subtitulo={`Tenés ${perfil?.puntos_reputacion ?? 0} puntos de reputación`} accion={<BotonLink href="/explorar" variante="secundario">Explorar más cursos</BotonLink>} />
+      <ActualizarVivos />
+      <EnCurso cursos={(ins??[]).map(i=>i.curso_id)} />
       {!(ins ?? []).length ? (
         <Vacio titulo="Todavía no empezaste ningún curso" accion={<BotonLink href="/explorar">Explorar cursos</BotonLink>} />
       ) : (

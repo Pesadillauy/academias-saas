@@ -1,0 +1,148 @@
+﻿"use client";
+import {useEffect,useRef,useState} from "react";
+import {conexion,descripcion,enviar,type Participante} from "./conexion";
+
+interface Props{academia?:string;cursos?:{id:string;titulo:string}[];cupos?:number}
+export function Estudio({academia,cursos=[],cupos=0}:Props){
+ const [restante,reloj]=useState(3600);
+ const video=useRef<HTMLVideoElement>(null),medio=useRef<MediaStream|null>(null),contador=useRef(0);
+ const sala=useRef(""),pares=useRef(new Map<string,RTCPeerConnection>()),control=useRef<AbortController|null>(null);
+ const [curso,setCurso]=useState(cursos[0]?.id||""),[titulo,setTitulo]=useState("");
+ const [error,setError]=useState(""),[ocupado,busy]=useState(false),[listo,preparado]=useState(false);
+ const [enVivo,emitir]=useState(false),[audio,sonido]=useState(true),[viendo,total]=useState(0);
+ const [camaras,dispositivos]=useState<MediaDeviceInfo[]>([]),[fuente,elegir]=useState(""),[frontal,esFrontal]=useState(false);
+ const [fin,finalizada]=useState(false),[confirmar,preguntar]=useState(false);
+ const medidor=useRef<HTMLMeterElement>(null);
+ useEffect(()=>{
+   function salir(){
+    contador.current++;
+    control.current?.abort();control.current=null;
+    medio.current?.getTracks().forEach(t=>t.stop());medio.current=null;
+    pares.current.forEach(pc=>pc.close());pares.current.clear();
+    if(sala.current){void enviar({op:"fin",sesion:sala.current}).catch(()=>{});sala.current=""}
+   }
+   window.addEventListener("pagehide",salir);
+   return ()=>{window.removeEventListener("pagehide",salir);salir()};
+ },[]);
+ useEffect(()=>{
+  if(!listo||!medio.current||!window.AudioContext||!medidor.current)return;
+  const ctx=new AudioContext(),analizador=ctx.createAnalyser();
+  ctx.createMediaStreamSource(medio.current).connect(analizador);
+  const buffer=new Uint8Array(analizador.fftSize);
+  void ctx.resume().catch(()=>{});
+  const id=setInterval(()=>{analizador.getByteTimeDomainData(buffer);let pico=0;for(const n of buffer)pico=Math.max(pico,Math.abs(n-128));if(medidor.current)medidor.current.value=audio?Math.min(1,pico/40):0},100);
+  return ()=>{clearInterval(id);void ctx.close()};
+ },[listo,audio]);
+ function cerrar(){
+  contador.current++;control.current?.abort();control.current=null;
+  const sesion=sala.current;sala.current="";
+  medio.current?.getTracks().forEach(t=>t.stop());medio.current=null;
+  if(video.current)video.current.srcObject=null;
+  pares.current.forEach(pc=>pc.close());pares.current.clear();
+  preparado(false);emitir(false);total(0);preguntar(false);busy(false);sonido(true);finalizada(!!sesion);
+  if(sesion)void enviar({op:"fin",sesion}).catch(()=>setError("Tu cámara se apagó. La sala se cerrará al vencer la conexión."));
+ }
+ async function camara(id?:string){
+  if(ocupado)return;
+  const turno=++contador.current;
+  busy(true);setError("");finalizada(false);
+  const previo=medio.current;
+  try{
+   if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw new Error("Necesitás Chrome o Safari actualizado y una conexión HTTPS.");
+   const trasera=previo?frontal:true;
+   const opciones:MediaTrackConstraints={width:{ideal:960},height:{ideal:540},frameRate:{ideal:24,max:30},...(id?{deviceId:{exact:id}}:{facingMode:{ideal:trasera?"environment":"user"}})};
+   let stream:MediaStream;
+   try{stream=await navigator.mediaDevices.getUserMedia({video:opciones,audio:!previo})}
+   catch(e){
+    if(!previo||!(e instanceof DOMException)||!["NotReadableError","AbortError"].includes(e.name))throw e;
+    previo.getVideoTracks().forEach(t=>t.stop());
+    stream=await navigator.mediaDevices.getUserMedia({video:opciones,audio:false});
+   }
+   if(turno!==contador.current){stream.getTracks().forEach(t=>t.stop());return}
+   const track=stream.getVideoTracks()[0];
+   if(previo){
+     previo.getVideoTracks().forEach(t=>{previo.removeTrack(t);t.stop()});previo.addTrack(track);
+     await Promise.all([...pares.current.values()].map(pc=>pc.getSenders().find(s=>s.track?.kind==="video")?.replaceTrack(track)));
+   }else medio.current=stream;
+   if(turno!==contador.current)return;
+   track.onended=()=>{if(medio.current?.getVideoTracks()[0]===track){cerrar();setError("Se interrumpió la cámara. Volvé a conectarla.")}};
+   if(video.current){video.current.srcObject=medio.current;void video.current.play().catch(()=>{})}
+   const cfg=track.getSettings();elegir(cfg.deviceId||"");esFrontal(cfg.facingMode==="user");
+   preparado(true);dispositivos((await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"));
+  }catch(e){
+    if(turno!==contador.current)return;
+    if(!previo?.getVideoTracks().some(t=>t.readyState==="live"))cerrar();
+    setError(e instanceof DOMException&&e.name==="NotAllowedError"?"Permití cámara y micrófono en los ajustes del navegador y volvé a probar.":!navigator.mediaDevices?"Abrí la prueba en Safari o Chrome con HTTPS.":"No pudimos abrir la cámara. Cerrá otras apps que la estén usando y reintentá.");
+  }finally{if(turno===contador.current)busy(false)}
+ }
+ useEffect(()=>{
+   if(!enVivo)return;
+   const fin=Date.now()+3600000;
+   let bloqueo:WakeLockSentinel|undefined,activo=true;
+   const mantener=async()=>{
+    if(!navigator.wakeLock||document.hidden||bloqueo&&!bloqueo.released)return;
+    try{const lock=await navigator.wakeLock.request("screen");if(!activo)await lock.release();else bloqueo=lock}catch{}
+   };
+   void mantener();
+   document.addEventListener("visibilitychange",mantener);
+   const id=setInterval(()=>{const t=Math.max(0,Math.ceil((fin-Date.now())/1000));reloj(t);if(!t)cerrar()},1000);
+   return ()=>{activo=false;clearInterval(id);document.removeEventListener("visibilitychange",mantener);void bloqueo?.release()};
+ },[enVivo]);
+ function contar(){total([...pares.current.values()].filter(p=>p.connectionState==="connected").length)}
+ async function responder(sesion:string,{cliente,oferta}:Participante,signal:AbortSignal){
+  if(!oferta||!medio.current||signal.aborted)return;
+  const pc=conexion();pares.current.get(cliente)?.close();pares.current.set(cliente,pc);
+  pc.onconnectionstatechange=contar;
+  try{
+    await pc.setRemoteDescription({type:"offer",sdp:oferta});
+    for(const t of medio.current.getTracks()){
+      const sender=pc.addTrack(t,medio.current);
+      if(t.kind==="video"){const p=sender.getParameters();if(p.encodings?.length){p.encodings[0].maxBitrate=850000;await sender.setParameters(p).catch(()=>{})}}
+    }
+    const respuesta=await descripcion(pc,await pc.createAnswer());
+    await enviar({op:"respuesta",sesion,cliente,respuesta},signal);
+  }catch{pc.close();pares.current.delete(cliente);if(!signal.aborted)await enviar({op:"expulsar",sesion,cliente},signal)}
+ }
+ async function iniciar(){
+  if(!academia||!curso||!medio.current||ocupado||sala.current)return;
+  const turno=contador.current;
+  let estaSala="";
+  busy(true);setError("");
+  try{
+    const {sesion}=await enviar({op:"iniciar",curso,academia,titulo:titulo.trim()||"Clase en vivo"});
+    if(turno!==contador.current){await enviar({op:"fin",sesion});return}
+    estaSala=sesion;sala.current=sesion;reloj(3600);emitir(true);busy(false);
+    const c=new AbortController();control.current=c;
+    while(!c.signal.aborted){
+      const {lista}=await enviar({op:"esperar",sesion},c.signal);
+      if(c.signal.aborted)break;
+      for(const [id,pc] of pares.current)if(!lista.some(p=>p.cliente===id)){pc.close();pares.current.delete(id)}
+      contar();await Promise.all(lista.map(p=>responder(sesion,p,c.signal)));
+    }
+  }catch(e){if(estaSala?sala.current===estaSala:turno===contador.current){if(sala.current)cerrar();busy(false);setError(e instanceof Error?e.message:"Revisá tu conexión.")}}
+ }
+ return <div className="liveStudio">
+  <div className="liveCamera">
+   <video ref={video} muted autoPlay playsInline style={{transform:frontal?"scaleX(-1)":undefined}}/>
+   <span className={enVivo?"on":""}>{enVivo?"● EN VIVO · "+viendo+" en sala · "+Math.floor(restante/60)+":"+String(restante%60).padStart(2,"0"):"Vista privada"}</span>
+   {!listo&&<div className="liveOpen"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4z"/></svg><button type="button" disabled={ocupado} onClick={()=>camara()}>{ocupado?"Preparando…":"Activar cámara y micrófono"}</button></div>}
+   {listo&&<div className="liveButtons"><button type="button" aria-pressed={!audio} onClick={()=>{medio.current?.getAudioTracks().forEach(t=>t.enabled=!audio);sonido(!audio)}}>{audio?"Silenciar":"Activar audio"}</button>
+     {camaras.length>1&&<button disabled={ocupado} type="button" onClick={()=>camara(camaras[(camaras.findIndex(d=>d.deviceId===fuente)+1)%camaras.length].deviceId)}>Girar cámara</button>}</div>}
+  </div>
+  <div className="liveForm">
+   {listo&&<label>{audio?"Micrófono":"Micrófono apagado"} <meter min="0" max="1" ref={medidor} aria-label="Nivel de sonido"/></label>}
+   {error&&<p role="alert">{error}</p>}
+   {fin&&<p role="status">Tu transmisión se detuvo.</p>}
+   {!academia&&<p>Esta prueba queda en tu dispositivo. Nadie puede verte ni escucharte.</p>}
+   {academia&&!enVivo&&<><label>Curso<select value={curso} onChange={e=>setCurso(e.target.value)}>{cursos.map(c=><option key={c.id} value={c.id}>{c.titulo}</option>)}</select></label>
+   <label>Tema de hoy<input maxLength={90} placeholder="Ej. Degradado paso a paso" value={titulo} onChange={e=>setTitulo(e.target.value)}/></label>
+   <p>Hasta {cupos} alumnos del curso · 60 min · Sin grabación. La conexión directa puede mostrar tu dirección IP a los asistentes. Usá una red estable y pedí permiso antes de mostrar a otra persona.</p>
+   <button className="goLive" onClick={iniciar} disabled={ocupado||!listo||!curso||!!titulo.trim()&&titulo.trim().length<3}>{ocupado?"Preparando…":"Empezar clase en vivo"}</button></>}
+   {enVivo&&<><strong>{titulo||"Clase en vivo"}</strong><p>Los alumnos entran desde Aprender. El reloj indica cuánto tiempo queda. Dejá abierta esta pantalla y evitá bloquear el celular.</p>
+   {confirmar?<><button className="endLive" onClick={cerrar}>Sí, finalizar para todos</button><button onClick={()=>preguntar(false)}>Seguir transmitiendo</button></>:<button className="endLive" onClick={()=>preguntar(true)}>Finalizar clase</button>}</>}
+   {listo&&!enVivo&&<button onClick={cerrar}>Apagar cámara y micrófono</button>}
+   {listo&&camaras.length>0&&<label>Cámara o fuente de video<select value={fuente} disabled={ocupado} onChange={e=>camara(e.target.value)}>{camaras.map((c,i)=><option key={c.deviceId} value={c.deviceId}>{c.label||"Cámara "+(i+1)}</option>)}</select></label>}
+   <details><summary>Usar OBS desde la computadora</summary><p>En OBS, iniciá la cámara virtual antes de activar la vista previa. Elegí OBS Virtual Camera como fuente y verificá el sonido. El audio viene del micrófono del navegador.</p></details>
+  </div>
+ </div>
+}

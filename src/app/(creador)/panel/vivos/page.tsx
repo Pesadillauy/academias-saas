@@ -1,3 +1,4 @@
+import { Estudio } from "@/componentes/vivo/Estudio";
 import { cancelarVivo, programarVivo } from "@/acciones/creador";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
@@ -7,29 +8,33 @@ import { Campo, Encabezado, Etiqueta, Input, Selector, Tarjeta, Vacio } from "@/
 
 interface Sesion {
   id: string; titulo: string; inicia_en: string; duracion_min: number; capacidad: number; estado: "programada" | "en_curso" | "finalizada" | "cancelada";
-  grabar: boolean; sala_id_externo: string | null; cursos: { titulo: string } | null; modulos: { titulo: string } | null;
+  grabar: boolean; proveedor:string; sala_id_externo: string | null; cursos: { titulo: string } | null; modulos: { titulo: string } | null;
 }
 const ESTADO = { programada: ["Programada", "azul"], en_curso: ["En curso", "verde"], finalizada: ["Finalizada", "stone"], cancelada: ["Cancelada", "rojo"] } as const;
 
 export default async function VivosPanel({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
-  const { supabase, academia } = await contextoConAcademia(primerValor(sp.academia));
+  const { supabase, academia,usuario } = await contextoConAcademia(primerValor(sp.academia));
   const plan = academia.plan;
 
   const [{ data: ses }, { data: cursos }] = await Promise.all([
-    supabase.from("sesiones_vivo").select("id, titulo, inicia_en, duracion_min, capacidad, estado, grabar, sala_id_externo, cursos(titulo), modulos(titulo)").eq("academia_id", academia.id).order("inicia_en", { ascending: false }).limit(50),
-    supabase.from("cursos").select("id, titulo, modulos(id, titulo, orden)").eq("academia_id", academia.id).order("titulo"),
+    supabase.from("sesiones_vivo").select("id, titulo, inicia_en, duracion_min, capacidad, estado, grabar, proveedor, sala_id_externo, cursos(titulo), modulos(titulo)").eq("academia_id", academia.id).order("inicia_en", { ascending: false }).limit(50),
+    supabase.from("cursos").select("id, estado, titulo, modulos(id, titulo, orden)").eq("academia_id", academia.id).order("titulo"),
   ]);
-  const sesiones = (ses ?? []) as unknown as Sesion[];
-  const listaCursos = (cursos ?? []) as unknown as { id: string; titulo: string; modulos: { id: string; titulo: string; orden: number }[] }[];
+  const sesiones = ((ses ?? []) as unknown as Sesion[]).map(s=>s.proveedor==="directo"&&s.estado==="en_curso"&&Date.parse(s.inicia_en)+3600000<=new Date().getTime()?{...s,estado:"finalizada" as const}:s);
+  const listaCursos = (cursos ?? []) as unknown as { id: string; estado:string; titulo: string; modulos: { id: string; titulo: string; orden: number }[] }[];
 
+  const publicados=listaCursos.filter(c=>c.estado==="publicado").map(({id,titulo})=>({id,titulo}));
   return (
     <>
-      <Encabezado titulo="Clases en vivo" subtitulo={`Tu plan permite salas de hasta ${plan.max_participantes_vivo} personas${plan.grabacion_vivos ? " con grabación" : ""}.`} />
+      <Encabezado titulo="Clases en vivo" subtitulo="Prepará tu cámara y elegí un curso para empezar ahora." />
       <Avisos sp={sp} />
+      {plan.max_participantes_vivo>1&&["propietario","instructor"].includes(academia.rol)&&publicados.length>0?
+        <Estudio key={usuario.id+academia.id} academia={academia.id} cursos={publicados} cupos={Math.min(4,plan.max_participantes_vivo-1)}/>:
+        <p className="mb-5 text-suave">Para transmitir necesitás un curso publicado, permiso de docente y un plan con capacidad para alumnos.</p>}
 
       {plan.max_participantes_vivo > 0 && listaCursos.length > 0 && (
-        <Tarjeta className="mb-8 p-6">
+        <details className="mb-6"><summary className="cursor-pointer py-3 font-semibold text-primario">Programar para otra fecha</summary><Tarjeta className="mb-8 p-6">
           <h2 className="mb-4 font-medium">Programar sesión</h2>
           <form action={programarVivo} className="grid gap-4 md:grid-cols-2">
             <input type="hidden" name="academia_id" value={academia.id} />
@@ -70,7 +75,7 @@ export default async function VivosPanel({ searchParams }: { searchParams: Promi
               <BotonEnvio textoCargando="Programando…">Programar sesión</BotonEnvio>
             </div>
           </form>
-        </Tarjeta>
+        </Tarjeta></details>
       )}
       {listaCursos.length === 0 && <p className="mb-6 text-sm text-suave">Creá un curso para poder programar clases en vivo.</p>}
 
