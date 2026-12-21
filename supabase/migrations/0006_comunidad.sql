@@ -1,3 +1,11 @@
+-- Admite instalaciones donde el panel ya aplicó esta migración en una transacción.
+do $comunidad$
+begin
+ if (select count(*) from pg_tables where schemaname='public' and tablename in ('trabajos','respuestas','aplausos') and rowsecurity)=3
+ and (select count(*) from pg_policies where schemaname='public' and tablename in ('trabajos','respuestas','aplausos') and policyname in ('leer','crear','quitar'))=9
+ and exists(select from storage.buckets where id='trabajos' and not public)
+ and (select count(*) from pg_policies where schemaname='storage' and tablename='objects' and policyname in ('subir_trabajo','ver_trabajo','borrar_trabajo'))=3
+ then return; end if;
 create table public.trabajos (
  id uuid primary key default gen_random_uuid(),
  autor uuid not null default auth.uid() references public.perfiles on delete cascade,
@@ -40,3 +48,6 @@ create policy ver_trabajo on storage.objects for select to authenticated
  exists(select 1 from public.trabajos t where name=t.autor::text||'/'||t.id::text||'.webp')));
 create policy borrar_trabajo on storage.objects for delete to authenticated
  using (bucket_id='trabajos' and (storage.foldername(name))[1]=auth.uid()::text);
+
+end
+$comunidad$;
