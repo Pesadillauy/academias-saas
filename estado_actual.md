@@ -60,6 +60,10 @@
 - Prueba SQL: `supabase/tests/ficha_curso.sql`.
 - Ideas de la referencia marciamakeup.com que cambian el negocio, sin decidir: seña, descuento por transferencia, garantía de 7 días, reserva de servicios, lista de materiales con tienda.
 
+## Armador de cursos y guía para docentes
+- `/panel/cursos/armar`: el docente escribe los pasos de cada clase y salen el texto, el guion para grabar, el quiz y las láminas. `/panel/cursos/[id]/material` suma fotos, portada y placa para redes. `/guia-docente` es pública y se guarda en PDF. Detalle en `docs/09-armador.md`.
+- Requiere `0026_armador.sql`, prueba `supabase/tests/armador.sql`. El ayudante con inteligencia artificial está apagado hasta cargar `ANTHROPIC_API_KEY`.
+
 ## Publicidad
 - `/panel/publicidad`: el docente promociona un curso o su academia eligiendo monto por día y duración. Quien paga más por día aparece antes; varias compras de lo mismo se suman. Es ingreso de la plataforma, no toca la billetera.
 - Las primeras academias con Founder Pass entran gratis al publicar su primer curso. Reglas y precios en `/admin/publicidad` (tabla `publicidad_config`).

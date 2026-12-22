@@ -75,7 +75,8 @@ export default async function EditarCurso({
         titulo={curso.titulo}
         subtitulo={curso.academias?.nombre}
         accion={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href={`/panel/cursos/${curso.id}/material`} className="inline-flex min-h-11 items-center text-sm underline">Guion y láminas</Link>
             <Etiqueta color={estado[curso.estado][1]}>{estado[curso.estado][0]}</Etiqueta>
             {curso.estado === "publicado" && curso.academias && (
               <Link href={`/a/${curso.academias.slug}/${curso.slug}`} className="text-sm underline">Ver ficha</Link>

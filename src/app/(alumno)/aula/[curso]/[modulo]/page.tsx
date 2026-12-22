@@ -7,6 +7,7 @@ import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { QuizRunner, type PreguntaQuiz } from "@/componentes/meritos/QuizRunner";
 import { SubirEntrega } from "@/componentes/meritos/SubirEntrega";
 import { AreaTexto, BotonLink, Etiqueta, MensajeError, Tarjeta } from "@/componentes/ui/basicos";
+import type { Recurso } from "@/dominio/armador";
 import { estadoRequisito } from "@/dominio/meritos/motor";
 import { faseVivo, type EstadoVideo, type SesionVivo } from "@/dominio/vivo/fase";
 import { cargarAula } from "@/lib/aula";
@@ -39,6 +40,7 @@ export default async function PaginaModulo({ params, searchParams }: PageProps<"
   }
 
   const { data: detalle } = await supabase.from("modulos").select("descripcion, contenido_md, recursos, video_asset_id").eq("id", moduloId).single();
+  const adjuntos = (detalle?.recursos ?? []) as Recurso[], laminas = adjuntos.filter((r) => r.tipo === "lamina"), recursos = adjuntos.filter((r) => r.tipo !== "lamina");
   // video_assets solo es legible por el staff: el acceso del alumno ya se validó arriba (estado del módulo).
   const asset = detalle?.video_asset_id
     ? ((await crearClienteAdmin().from("video_assets").select("proveedor, playback_id, id_externo, estado").eq("id", detalle.video_asset_id).single()).data as { proveedor: string; playback_id: string | null; id_externo: string | null; estado: string } | null)
@@ -138,8 +140,18 @@ export default async function PaginaModulo({ params, searchParams }: PageProps<"
       {tab === "contenido" && (
         <Tarjeta className="space-y-4 p-6">
           {detalle?.contenido_md ? <div className="whitespace-pre-line leading-relaxed">{detalle.contenido_md}</div> : <p className="text-sm text-suave">Sin contenido escrito.</p>}
-          {((detalle?.recursos ?? []) as { titulo: string; url: string }[]).length > 0 && (
-            <ul className="space-y-1 text-sm">{(detalle!.recursos as { titulo: string; url: string }[]).map((r) => <li key={r.url}><a className="underline" href={r.url} target="_blank" rel="noreferrer">{r.titulo}</a></li>)}</ul>
+          {laminas.length > 0 && (
+            <div className="flex snap-x gap-3 overflow-x-auto pb-2">
+              {laminas.map((r) => (
+                <a key={r.url} href={r.url} target="_blank" rel="noreferrer" className="w-[78%] max-w-sm shrink-0 snap-start">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={r.url} alt={`${r.titulo}. Está escrito también en el texto de la clase.`} width={1080} height={1350} loading="lazy" className="h-auto w-full rounded-xl" />
+                </a>
+              ))}
+            </div>
+          )}
+          {recursos.length > 0 && (
+            <ul className="space-y-1 text-sm">{recursos.map((r) => <li key={r.url}><a className="underline" href={r.url} target="_blank" rel="noreferrer">{r.titulo}</a></li>)}</ul>
           )}
         </Tarjeta>
       )}

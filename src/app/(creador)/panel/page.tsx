@@ -18,7 +18,7 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
     return (
       <>
         <Encabezado titulo="Empezá a enseñar" subtitulo="Creá tu academia para publicar cursos, revisar entregas y dar clases en vivo." />
-        <Vacio titulo="Todavía no tenés una academia" texto="Es tu espacio de marca: ahí viven tus cursos y tu equipo." accion={<BotonLink href="/panel/academia/nueva">Crear mi academia</BotonLink>} />
+        <Vacio titulo="Todavía no tenés una academia" texto="Es tu espacio de marca: ahí viven tus cursos y tu equipo." accion={<div className="flex flex-wrap justify-center gap-2"><BotonLink href="/panel/academia/nueva">Crear mi academia</BotonLink><BotonLink variante="secundario" href="/guia-docente">Cómo se arma un curso</BotonLink></div>} />
       </>
     );
   }
@@ -59,7 +59,7 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
           <div className="flex flex-wrap gap-2">
             <BotonLink variante="secundario" href={`/panel/vivos?academia=${academia.id}`}>Transmitir en vivo</BotonLink>
             <BotonLink variante="secundario" href={`/a/${academia.slug}`}>Ver vitrina</BotonLink>
-            <BotonLink href={`/panel/cursos/nuevo?academia=${academia.id}`}>Nuevo curso</BotonLink>
+            <BotonLink href={`/panel/cursos/armar?academia=${academia.id}`}>Armar un curso</BotonLink>
           </div>
         }
       />

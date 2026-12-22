@@ -9,6 +9,7 @@ import { adaptadorVivo } from "@/adaptadores/vivo";
 import { estiloDeRubro, leerEstilo } from "@/dominio/estilo";
 import { leerFicha } from "@/dominio/ficha";
 import { TIPOS_CUENTA } from "@/dominio/retiros";
+import { slugificar } from "@/dominio/slug";
 import { capacidadSala } from "@/dominio/planes/limites";
 import { contextoConAcademia, contextoCreador } from "@/componentes/creador/contexto";
 import { env } from "@/lib/env";
@@ -30,16 +31,6 @@ const urlOpcional = z
   .optional()
   .transform((v) => (v ? v : null))
   .refine((v) => v === null || /^https?:\/\//.test(v), "La URL debe empezar con http:// o https://");
-
-function slugificar(s: string) {
-  return s
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 60);
-}
 
 function datos(fd: FormData) {
   return Object.fromEntries([...fd.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
