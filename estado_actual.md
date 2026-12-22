@@ -106,7 +106,7 @@
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
 - Cursos: requisitos por módulo, orden, subida de video y revisión docente. Los módulos sin requisitos obligatorios se completan a mano.
-- Vivos directos, con o sin fecha, para hasta 4 alumnos a la vez. Se reconectan solos y siguen aunque el servidor se reinicie. Cómo probarlos, límites y costos: `docs/13-vivos.md`. Requiere `0061_vivos_directos.sql`.
+- Vivos directos, con o sin fecha, para hasta 4 alumnos a la vez; con las claves de Cloudflare, hasta el tope del plan. Se reconectan solos y siguen aunque el servidor se reinicie. Cómo probarlos, límites y costos: `docs/13-vivos.md`. Requiere `0061_vivos_directos.sql`.
 - Vivos: cierre, procesamiento y replay. La grabación necesita `PROVEEDOR_VIDEO=mux` y un plan con `grabacion_vivos`.
 - Correos de compra, corrección y Founder Pass; recuperar contraseña; SEO (sitemap, robots, Open Graph, JSON-LD).
 - Prueba SQL: `supabase/tests/lanzamiento.sql`.
@@ -162,7 +162,7 @@
 - **Un anuncio sin su enlace de campaña no cuenta**: se cobra la comisión normal.
 - El docente ve cada venta con el alumno, el origen, la fecha y hora en que abrió el enlace y la comisión. Origen, comisión y descuento quedan escritos en la orden (`fijar_origen_orden`) y el cobro usa esa comisión.
 - La llegada se guarda en la cookie `pulso_llegadas` y pasa a la cuenta al ingresar o al comprar. Si alguien abre el enlace en un aparato y compra en otro sin haber ingresado antes, no queda registrado.
-- Requiere `0075_origen_alumnos.sql`, prueba `supabase/tests/origen_alumnos.sql`. Falta probarlo con un pago real de Mercado Pago.
+- Requiere `0080_origen_alumnos.sql`, prueba `supabase/tests/origen_alumnos.sql`. Falta probarlo con un pago real de Mercado Pago.
 
 ## Español y portugués
 - Toda la página en portugués de Brasil además del español, incluidos correos, avisos y currículum. Se elige sola según el celular, se cambia en el pie o en Mi perfil, y `/pt` abre directo en portugués (sirve para compartir). Cómo sumar textos: `docs/10-idiomas.md`.
@@ -189,6 +189,11 @@
 - La comisión es del 10 % (confirmada el 2026-12-22) y los vendedores ya la ven. Se cambia en `/admin/tienda` y se guarda en `tienda_config`.
 - Una receta puede enlazar un producto (`producto_id`) y muestra "Ver en la tienda" si sigue publicado.
 - Requiere `0055_tienda.sql` y `0065_tienda_pedidos.sql`, pruebas `supabase/tests/tienda.sql` y `tienda_pedidos.sql`. No cargar marcas inventadas ni sin su permiso.
+
+## Empresa y facturación
+- Todavía no hay empresa (decidido el 2026-12-22): queda todo preparado para cuando la haya. Trámites en orden: `docs/14-empresa-y-facturacion.md`.
+- `/admin/empresa`: datos de la empresa (salen solos en los legales), qué falta para cobrar de verdad y lo que hay que facturar por mes, con planilla. Requiere `0075_empresa.sql`.
+- Con Mercado Pago real y sin esos datos, no se puede pagar.
 
 ## Instalar en el celular
 - La página se instala como app desde el navegador, sin tienda. `src/app/manifest.ts` define nombre, íconos (`public/app/`) y alcance: solo `/academias`, porque el dominio lo comparten otros proyectos. No cambiar su `id` ni mudar de dominio sin avisar: quien ya la instaló tendría que instalarla de nuevo.

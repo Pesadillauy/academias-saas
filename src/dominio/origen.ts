@@ -1,4 +1,4 @@
-/** De dónde llega cada alumno. Las reglas se aplican en la base (0075_origen_alumnos.sql); acá está lo que se muestra. */
+/** De dónde llega cada alumno. Las reglas se aplican en la base (0080_origen_alumnos.sql); acá está lo que se muestra. */
 export const COOKIE_LLEGADAS = "pulso_llegadas";
 const MAXIMO = 10;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;

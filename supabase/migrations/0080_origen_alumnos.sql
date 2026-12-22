@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0075 · De dónde llega cada alumno, y cuánto se cobra por eso
+-- 0080 · De dónde llega cada alumno, y cuánto se cobra por eso
 --   Cada academia tiene un enlace propio (/con/<academia>). Quien compra después de abrirlo paga con el
 --   descuento que eligió la academia, y PulsoLook cobra la comisión baja. La publicidad de PulsoLook usa
 --   enlaces de campaña (/promo/<campaña>) y ahí la comisión es la alta. Sin ninguno de los dos vale la del plan.
