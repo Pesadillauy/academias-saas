@@ -19,7 +19,7 @@ export default async function SalaVivo({ params }: PageProps<"/aula/[curso]/vivo
   if (fase !== "programado" && fase !== "en_vivo") return <CierreVivo titulo={s.titulo} curso={cursoId} sesion={s.id} fase={fase} />;
   if(s.proveedor==="directo")return <div className="space-y-4">
     <h2 className="text-xl font-semibold">{s.titulo}</h2>
-    <Alumno sesion={s.id} titulo={s.titulo} curso={cursoId}/>
+    <Alumno sesion={s.id} titulo={s.titulo} curso={cursoId} empieza={fase==="programado"?s.inicia_en:undefined}/>
     <Link className="panel-link" href="/mi-aprendizaje">Volver a mis clases</Link>
   </div>;
   if(!s.sala_id_externo)notFound();
@@ -27,13 +27,10 @@ export default async function SalaVivo({ params }: PageProps<"/aula/[curso]/vivo
   const fin = new Date(cierreDeSala(s));
   const token = await adaptadorVivo().tokenParticipante({ sala: s.sala_id_externo, perfilId: uid, nombre: perfil?.nombre ?? "Alumno", esAnfitrion: s.anfitrion_id === uid, grabar: s.grabar, expiraEn: fin });
 
-  // Registro de asistencia. En producción los minutos llegan por webhook del proveedor;
-  // en modo demo se acredita al entrar para poder probar el requisito de asistencia.
+  // Registro de asistencia: los minutos llegan por webhook del proveedor.
   if (env.SUPABASE_SERVICE_ROLE_KEY && s.anfitrion_id !== uid) {
     const admin = crearClienteAdmin();
-    const demo = env.PROVEEDOR_VIVO === "demo";
-    await admin.from("asistencias_vivo").upsert({ sesion_id: s.id, perfil_id: uid, minutos: demo ? s.duracion_min : 0 }, { onConflict: "sesion_id,perfil_id", ignoreDuplicates: !demo });
-    if (demo) await admin.rpc("procesar_asistencia", { p_sesion: s.id, p_perfil: uid });
+    await admin.from("asistencias_vivo").upsert({ sesion_id: s.id, perfil_id: uid, minutos: 0 }, { onConflict: "sesion_id,perfil_id", ignoreDuplicates: true });
   }
 
   const src = token.token ? `${token.url}?t=${token.token}` : token.url;

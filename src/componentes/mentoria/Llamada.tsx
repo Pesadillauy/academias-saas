@@ -73,9 +73,14 @@ export function Llamada({ reserva, con }: { reserva: string; con: string }) {
       return pc;
     };
 
-    try {
-      rol = (await pedir({ op: "entrar", reserva, cliente })).rol;
-    } catch (e) { return terminar((e as Error).message); }
+    for (let i = 1; !rol; i++) {
+      try { rol = (await pedir({ op: "entrar", reserva, cliente })).rol; }
+      catch (e) {
+        if (!activo) return;
+        if (e instanceof Terminada || i > 5) return terminar((e as Error).message);
+        await dormir(1000 * i);
+      }
+    }
     if (!activo) return;
     pasar("adentro"); avisar(`Esperando a ${con}…`);
 
@@ -85,7 +90,7 @@ export function Llamada({ reserva, con }: { reserva: string; con: string }) {
         const v = await pedir({ op: "ver", reserva, cliente });
         if (!activo) break;
         fallas = 0;
-        if (v.reentrar) { rol = (await pedir({ op: "entrar", reserva, cliente })).rol; continue; }
+        if (v.reentrar) { rol = (await pedir({ op: "entrar", reserva, cliente, ...(ronda && par.current?.connectionState === "connected" && { ronda }) })).rol; continue; }
         if (v.ronda !== ronda) {
           ronda = v.ronda!; intento = "";
           // Salió a propósito: no queda su última imagen congelada.
@@ -111,7 +116,7 @@ export function Llamada({ reserva, con }: { reserva: string; con: string }) {
       } catch (e) {
         if (!activo) break;
         if (e instanceof Terminada) return terminar(e.message);
-        intento = "";
+        if (par.current?.connectionState !== "connected") intento = "";
         // Mientras el video siga andando, un corte con el servidor no molesta.
         if (++fallas > 3 && par.current?.connectionState !== "connected") avisar("Sin conexión. Seguimos intentando…");
       }

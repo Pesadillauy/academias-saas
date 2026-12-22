@@ -1,29 +1,32 @@
 ﻿"use client";
 import {Chat} from "./Chat";
 import {useEffect,useRef,useState} from "react";
-import {conexion,descripcion,enviar,type Participante} from "./conexion";
+import {ClaseTerminada,Rechazada,conexion,descripcion,dormir,enviar,type Participante} from "./conexion";
 import {Grabador} from "@/componentes/video/grabador";
 
-interface Props{academia?:string;cursos?:{id:string;titulo:string}[];cupos?:number;grabacion?:boolean}
-export function Estudio({academia,cursos=[],cupos=0,grabacion=false}:Props){
+/** Clase con fecha que se va a empezar ahora. */
+export interface Programada{id:string;titulo:string;curso:string;grabar:boolean}
+interface Props{programada?:Programada;academia?:string;cursos?:{id:string;titulo:string}[];cupos?:number;grabacion?:boolean}
+export function Estudio({programada,academia,cursos=[],cupos=0,grabacion=false}:Props){
  const [restante,reloj]=useState(3600);
  const video=useRef<HTMLVideoElement>(null),medio=useRef<MediaStream|null>(null),contador=useRef(0);
  const sala=useRef(""),pares=useRef(new Map<string,RTCPeerConnection>()),control=useRef<AbortController|null>(null);
- const [curso,setCurso]=useState(cursos[0]?.id||""),[titulo,setTitulo]=useState("");
+ const [curso,setCurso]=useState(programada?.curso||cursos[0]?.id||""),[titulo,setTitulo]=useState(programada?.titulo||"");
  const [error,setError]=useState(""),[ocupado,busy]=useState(false),[listo,preparado]=useState(false);
  const [idSala,guardarSala]=useState("");
  const [enVivo,emitir]=useState(false),[audio,sonido]=useState(true),[viendo,total]=useState(0);
  const [camaras,dispositivos]=useState<MediaDeviceInfo[]>([]),[fuente,elegir]=useState(""),[frontal,esFrontal]=useState(false);
  const [fin,finalizada]=useState(false),[confirmar,preguntar]=useState(false);
- const grabador=useRef<Grabador|null>(null),[quiereGrabar,elegirGrabar]=useState(false),[grabando,marcarGrabando]=useState(false);
+ const grabador=useRef<Grabador|null>(null),[quiereGrabar,elegirGrabar]=useState(grabacion&&!!programada?.grabar),[grabando,marcarGrabando]=useState(false);
  const [replay,avisarReplay]=useState<""|"subiendo"|"listo"|"error">("");
  const medidor=useRef<HTMLMeterElement>(null);
+ const [sinSenal,avisarSenal]=useState(false),[sinCamara,avisarCamara]=useState(false);
  useEffect(()=>{
-  if(replay!=="subiendo")return;
+  if(replay!=="subiendo"&&!enVivo)return;
   const avisar=(e:BeforeUnloadEvent)=>e.preventDefault();
   window.addEventListener("beforeunload",avisar);
   return ()=>window.removeEventListener("beforeunload",avisar);
- },[replay]);
+ },[replay,enVivo]);
  function cerrarGrabacion(){
   const g=grabador.current;grabador.current=null;marcarGrabando(false);
   if(!g)return;
@@ -60,7 +63,7 @@ export function Estudio({academia,cursos=[],cupos=0,grabacion=false}:Props){
   medio.current?.getTracks().forEach(t=>t.stop());medio.current=null;
   if(video.current)video.current.srcObject=null;
   pares.current.forEach(pc=>pc.close());pares.current.clear();
-  preparado(false);emitir(false);total(0);preguntar(false);busy(false);sonido(true);finalizada(!!sesion);
+  preparado(false);emitir(false);avisarSenal(false);avisarCamara(false);total(0);preguntar(false);busy(false);sonido(true);finalizada(!!sesion);
   if(sesion)void enviar({op:"fin",sesion}).catch(()=>setError("Tu cámara se apagó. La sala se cerrará al vencer la conexión."));
  }
  async function camara(id?:string){
@@ -73,26 +76,36 @@ export function Estudio({academia,cursos=[],cupos=0,grabacion=false}:Props){
    const trasera=previo?frontal:true;
    const opciones:MediaTrackConstraints={width:{ideal:960},height:{ideal:540},frameRate:{ideal:24,max:30},...(id?{deviceId:{exact:id}}:{facingMode:{ideal:trasera?"environment":"user"}})};
    let stream:MediaStream;
-   try{stream=await navigator.mediaDevices.getUserMedia({video:opciones,audio:!previo})}
+   // Si el micrófono también se apagó (una llamada, otra app), se vuelve a pedir junto con la cámara.
+   const conAudio=!previo?.getAudioTracks().some(t=>t.readyState==="live");
+   try{stream=await navigator.mediaDevices.getUserMedia({video:opciones,audio:conAudio})}
    catch(e){
     if(!previo||!(e instanceof DOMException)||!["NotReadableError","AbortError"].includes(e.name))throw e;
     previo.getVideoTracks().forEach(t=>t.stop());
-    stream=await navigator.mediaDevices.getUserMedia({video:opciones,audio:false});
+    stream=await navigator.mediaDevices.getUserMedia({video:opciones,audio:conAudio});
    }
    if(turno!==contador.current){stream.getTracks().forEach(t=>t.stop());return}
    const track=stream.getVideoTracks()[0];
    if(previo){
      previo.getVideoTracks().forEach(t=>{previo.removeTrack(t);t.stop()});previo.addTrack(track);
-     await Promise.all([...pares.current.values()].map(pc=>pc.getSenders().find(s=>s.track?.kind==="video")?.replaceTrack(track)));
+     const voz=stream.getAudioTracks()[0];
+     if(voz){voz.enabled=audio;previo.getAudioTracks().forEach(t=>{previo.removeTrack(t);t.stop()});previo.addTrack(voz)}
+     await Promise.all([...pares.current.values()].flatMap(pc=>pc.getSenders().map(s=>s.track?.kind==="video"?s.replaceTrack(track):voz&&s.track?.kind==="audio"?s.replaceTrack(voz):undefined)));
    }else medio.current=stream;
    if(turno!==contador.current)return;
-   track.onended=()=>{if(medio.current?.getVideoTracks()[0]===track){cerrar();setError("Se interrumpió la cámara. Volvé a conectarla.")}};
+   track.onended=()=>{
+    if(medio.current?.getVideoTracks()[0]!==track)return;
+    if(sala.current){avisarCamara(true);return}
+    cerrar();setError("Se interrumpió la cámara. Volvé a conectarla.");
+   };
+   avisarCamara(false);
    if(video.current){video.current.srcObject=medio.current;void video.current.play().catch(()=>{})}
    const cfg=track.getSettings();elegir(cfg.deviceId||"");esFrontal(cfg.facingMode==="user");
    preparado(true);dispositivos((await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"));
   }catch(e){
     if(turno!==contador.current)return;
-    if(!previo?.getVideoTracks().some(t=>t.readyState==="live"))cerrar();
+    // En plena clase no se cierra la sala por un problema de cámara: queda el botón para volver a prenderla.
+    if(!previo?.getVideoTracks().some(t=>t.readyState==="live")){if(sala.current)avisarCamara(true);else cerrar()}
     setError(e instanceof DOMException&&e.name==="NotAllowedError"?"Permití cámara y micrófono en los ajustes del navegador y volvé a probar.":!navigator.mediaDevices?"Abrí la prueba en Safari o Chrome con HTTPS.":"No pudimos abrir la cámara. Cerrá otras apps que la estén usando y reintentá.");
   }finally{if(turno===contador.current)busy(false)}
  }
@@ -113,7 +126,8 @@ export function Estudio({academia,cursos=[],cupos=0,grabacion=false}:Props){
  async function responder(sesion:string,{cliente,oferta}:Participante,signal:AbortSignal){
   if(!oferta||!medio.current||signal.aborted)return;
   const pc=conexion();pares.current.get(cliente)?.close();pares.current.set(cliente,pc);
-  pc.onconnectionstatechange=contar;
+  // Si se cortó del todo, el alumno arma otra conexión solo.
+  pc.onconnectionstatechange=()=>{if(["failed","closed"].includes(pc.connectionState)&&pares.current.get(cliente)===pc){pc.close();pares.current.delete(cliente)}contar()};
   try{
     await pc.setRemoteDescription({type:"offer",sdp:oferta});
     for(const t of medio.current.getTracks()){
@@ -122,7 +136,7 @@ export function Estudio({academia,cursos=[],cupos=0,grabacion=false}:Props){
     }
     const respuesta=await descripcion(pc,await pc.createAnswer());
     await enviar({op:"respuesta",sesion,cliente,respuesta},signal);
-  }catch{pc.close();pares.current.delete(cliente);if(!signal.aborted)await enviar({op:"expulsar",sesion,cliente},signal)}
+  }catch{pc.close();if(pares.current.get(cliente)===pc)pares.current.delete(cliente);if(!signal.aborted)await enviar({op:"expulsar",sesion,cliente},signal)}
  }
  async function iniciar(){
   if(!academia||!curso||!medio.current||ocupado||sala.current)return;
@@ -130,7 +144,7 @@ export function Estudio({academia,cursos=[],cupos=0,grabacion=false}:Props){
   let estaSala="";
   busy(true);setError("");
   try{
-    const {sesion}=await enviar({op:"iniciar",curso,academia,titulo:titulo.trim()||"Clase en vivo"});
+    const {sesion}=await enviar({op:"iniciar",curso,academia,titulo:titulo.trim()||"Clase en vivo",...(programada&&{programada:programada.id})});
     if(turno!==contador.current){await enviar({op:"fin",sesion});return}
     guardarSala(sesion);estaSala=sesion;sala.current=sesion;reloj(3600);emitir(true);busy(false);avisarReplay("");
     if(quiereGrabar&&medio.current){
@@ -140,11 +154,27 @@ export function Estudio({academia,cursos=[],cupos=0,grabacion=false}:Props){
         ()=>{if(sala.current===sesion){marcarGrabando(false);setError("La clase está en vivo, pero no pudimos empezar a grabarla. No va a tener replay.")}});
     }
     const c=new AbortController();control.current=c;
+    let fallas=0;
+    const ausentes=new Map<string,number>();
     while(!c.signal.aborted){
-      const {lista}=await enviar({op:"esperar",sesion},c.signal);
-      if(c.signal.aborted)break;
-      for(const [id,pc] of pares.current)if(!lista.some(p=>p.cliente===id)){pc.close();pares.current.delete(id)}
-      contar();await Promise.all(lista.map(p=>responder(sesion,p,c.signal)));
+      try{
+        const {lista}=await enviar({op:"esperar",sesion},c.signal);
+        if(c.signal.aborted)break;
+        fallas=0;avisarSenal(false);
+        // Quien sigue viendo pero no figura (el servidor se reinició) tiene tiempo de volver a anotarse.
+        for(const {cliente} of lista)ausentes.delete(cliente);
+        for(const [id,pc] of pares.current)if(!lista.some(p=>p.cliente===id)){
+          const desde=ausentes.get(id)??Date.now();ausentes.set(id,desde);
+          if(pc.connectionState!=="connected"||Date.now()-desde>180000){pc.close();pares.current.delete(id);ausentes.delete(id)}
+        }
+        contar();await Promise.all(lista.map(p=>responder(sesion,p,c.signal)));
+      }catch(e){
+        if(c.signal.aborted)break;
+        if(e instanceof ClaseTerminada||e instanceof Rechazada)throw e;
+        // El video va directo a cada alumno: la clase sigue aunque el servidor no conteste.
+        if(++fallas>1)avisarSenal(true);
+        await dormir(Math.min(1000*fallas,4000),c.signal);
+      }
     }
   }catch(e){if(estaSala?sala.current===estaSala:turno===contador.current){if(sala.current)cerrar();busy(false);setError(e instanceof Error?e.message:"Revisá tu conexión.")}}
  }
@@ -159,13 +189,15 @@ export function Estudio({academia,cursos=[],cupos=0,grabacion=false}:Props){
   <div className="liveForm">
    {listo&&<label>{audio?"Micrófono":"Micrófono apagado"} <meter min="0" max="1" ref={medidor} aria-label="Nivel de sonido"/></label>}
    {error&&<p role="alert">{error}</p>}
+   {sinSenal&&<p role="alert">Tu conexión está fallando. No cierres esta pantalla: la clase sigue y se reconecta sola.</p>}
+   {sinCamara&&enVivo&&<p role="alert">Se apagó tu cámara. <button type="button" disabled={ocupado} onClick={()=>camara()}>Volver a prenderla</button></p>}
    {fin&&<p role="status">Tu transmisión se detuvo.</p>}
    {replay==="subiendo"&&<p role="status">Guardando el replay… No cierres esta pantalla.</p>}
    {replay==="listo"&&<p role="status">El replay se está procesando. Va a aparecer solo en el curso.</p>}
    {replay==="error"&&<p role="alert">No pudimos guardar el replay de esta clase.</p>}
    {!academia&&<p>Esta prueba queda en tu dispositivo. Nadie puede verte ni escucharte.</p>}
-   {academia&&!enVivo&&<><label>Curso<select value={curso} onChange={e=>setCurso(e.target.value)}>{cursos.map(c=><option key={c.id} value={c.id}>{c.titulo}</option>)}</select></label>
-   <label>Tema de hoy<input maxLength={90} placeholder="Ej. Degradado paso a paso" value={titulo} onChange={e=>setTitulo(e.target.value)}/></label>
+   {academia&&!enVivo&&<>{programada?<strong>{programada.titulo}</strong>:<><label>Curso<select value={curso} onChange={e=>setCurso(e.target.value)}>{cursos.map(c=><option key={c.id} value={c.id}>{c.titulo}</option>)}</select></label>
+   <label>Tema de hoy<input maxLength={90} placeholder="Ej. Degradado paso a paso" value={titulo} onChange={e=>setTitulo(e.target.value)}/></label></>}
    {grabacion&&<label className="grabar"><input type="checkbox" checked={quiereGrabar} onChange={e=>elegirGrabar(e.target.checked&&Grabador.disponible())}/> Grabar la clase y dejar el replay en el curso</label>}
    <p>Hasta {cupos} alumnos del curso · 60 min · {quiereGrabar?"Se graba tu cámara y tu micrófono, no el chat ni a los alumnos. Vas a usar más datos y no vas a poder cambiar de cámara durante la clase. ":"Sin grabación. "}La conexión directa puede mostrar tu dirección IP a los asistentes. Usá una red estable y pedí permiso antes de mostrar a otra persona.</p>
    <button className="goLive" onClick={iniciar} disabled={ocupado||!listo||!curso||!!titulo.trim()&&titulo.trim().length<3}>{ocupado?"Preparando…":"Empezar clase en vivo"}</button></>}

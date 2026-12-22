@@ -7,7 +7,7 @@ export type EventoVivo = { idEvento: string; sala: string; crudo: unknown } & (
 );
 
 export interface AdaptadorVivo {
-  readonly nombre: "demo" | "daily";
+  readonly nombre: "daily";
   crearSala(opts: { sesionId: string; capacidad: number; grabar: boolean; expiraEn: Date }): Promise<Sala>;
   tokenParticipante(opts: { sala: string; perfilId: string; nombre: string; esAnfitrion: boolean; grabar: boolean; expiraEn: Date }): Promise<TokenSala>;
   /** URL temporal para que el proveedor de video importe la grabación. */

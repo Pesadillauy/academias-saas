@@ -11,7 +11,7 @@
 - Billetera del docente (`/panel/ingresos`) y retiros en `/admin/liquidaciones`: cuentas de cobro verificadas, mínimo, frecuencia por plan, liquidación en lote y comprobantes. Requiere la migración `0010`.
 
 ## Modo demo
-`PROVEEDOR_PAGOS=demo`, `PROVEEDOR_VIDEO=demo`, `PROVEEDOR_VIVO=demo`: pasarela simulada en `/checkout/demo`, video de muestra y salas Jitsi públicas. Las cuentas `@demo.com` tienen una clave al azar desde el 2026-12-22. Para entrar con ellas, cargar `DEMO_CLAVE` en Railway y publicar; nunca escribirla en el repo.
+`PROVEEDOR_PAGOS=demo`, `PROVEEDOR_VIDEO=demo`, `PROVEEDOR_VIVO=demo`: pasarela simulada en `/checkout/demo`, video de muestra y vivos directos entre dispositivos. Las cuentas `@demo.com` tienen una clave al azar desde el 2026-12-22. Para entrar con ellas, cargar `DEMO_CLAVE` en Railway y publicar; nunca escribirla en el repo.
 
 ## Ingreso con otras cuentas
 - Google en uso. Facebook está listo en el código y aparece solo al activarlo en Supabase; la app de Meta está creada; falta la clave en Supabase y la verificación de empresa para publicarla. Ver `docs/04-login-social.md`.
@@ -102,6 +102,7 @@
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
 - Cursos: requisitos por módulo, orden, subida de video y revisión docente. Los módulos sin requisitos obligatorios se completan a mano.
+- Vivos directos, con o sin fecha, para hasta 4 alumnos a la vez. Se reconectan solos y siguen aunque el servidor se reinicie. Cómo probarlos, límites y costos: `docs/13-vivos.md`. Requiere `0061_vivos_directos.sql`.
 - Vivos: cierre, procesamiento y replay. La grabación necesita `PROVEEDOR_VIDEO=mux` y un plan con `grabacion_vivos`.
 - Correos de compra, corrección y Founder Pass; recuperar contraseña; SEO (sitemap, robots, Open Graph, JSON-LD).
 - Prueba SQL: `supabase/tests/lanzamiento.sql`.

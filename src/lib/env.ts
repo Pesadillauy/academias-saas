@@ -9,6 +9,7 @@ const esquema = z.object({
   /** "1" mientras la pasarela real use credenciales de prueba: la página avisa que no se mueve dinero. */
   PAGOS_DE_PRUEBA: z.enum(["0", "1"]).default("0"),
   PROVEEDOR_VIDEO: z.enum(["demo", "mux"]).default("demo"),
+  /** "demo": el video va directo del docente a cada alumno, sin proveedor. Ver docs/13-vivos.md. */
   PROVEEDOR_VIVO: z.enum(["demo", "daily"]).default("demo"),
   MERCADOPAGO_ACCESS_TOKEN: z.string().optional(),
   MERCADOPAGO_WEBHOOK_SECRET: z.string().optional(),
