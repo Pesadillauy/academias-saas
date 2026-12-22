@@ -49,7 +49,7 @@ export const LEGALES: Record<string, DocumentoLegal> = {
     titulo: "Eliminar tu cuenta y tus datos",
     resumen: "Cómo pedir que borremos tu cuenta y cómo desconectar Facebook o Google.",
     secciones: (d) => [
-      { titulo: "1. Pedir la eliminación", parrafos: [`Escribí a ${d.contacto} desde el correo de tu cuenta, con el asunto "Eliminar mi cuenta". Te respondemos por ese mismo correo para confirmar que sos vos y avisarte cuando esté hecho.`] },
+      { titulo: "1. Pedir la eliminación", parrafos: [`Pedilo desde el correo de tu cuenta, con el asunto "Eliminar mi cuenta", en ${d.contacto}. Te respondemos por ese mismo correo para confirmar que sos vos y avisarte cuando esté hecho.`] },
       { titulo: "2. Qué se borra", parrafos: ["Tu perfil, publicaciones, historias, comentarios, mensajes, intereses y avance en los cursos. También el nombre, el correo y la foto que recibimos de Facebook o Google.", "Conservamos solo los registros de compras y pagos que la ley obliga a guardar."] },
       { titulo: "3. Desconectar Facebook", parrafos: ["En Facebook, abrí Configuración y privacidad, Configuración, Aplicaciones y sitios web. Elegí PulsoLook y tocá Eliminar. Eso corta la conexión, pero no borra tu cuenta de PulsoLook: para eso seguí el punto 1."] },
       { titulo: "4. Desconectar Google", parrafos: ["En tu cuenta de Google, abrí Seguridad y buscá las conexiones con otras apps y servicios. Elegí PulsoLook y borrá la conexión."] },
