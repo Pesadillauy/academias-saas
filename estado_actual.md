@@ -55,6 +55,13 @@
 - Contra trampas: solo cuentas nuevas con correo confirmado, una invitación por persona, variantes del mismo correo no cuentan y tampoco los navegadores donde ya entró una cuenta (cookie `pulso_cuenta`, la pone `proxy.ts`). `/admin/invitaciones` permite anular y descuenta los puntos.
 - Requiere `0030_invitaciones.sql`, prueba `supabase/tests/invitaciones.sql`.
 
+## Currículum
+- `/perfil/editar/curriculum` arma el currículum con los certificados, trabajos, opiniones y cursos de la persona, más su presentación y experiencia. Se comparte en `/cv/<codigo>` (sin cuenta, fuera de Google) y se baja en PDF desde `/cv/<codigo>/pdf`. Nace sin compartir; cada quien elige qué se ve, y puede cortar o cambiar el enlace.
+- El teléfono y el correo salen solo si se escriben ahí; el WhatsApp del perfil no se copia. Lo que se muestra lo filtra `servicios/curriculum.ts`, que usa la clave de servicio: cualquier dato nuevo tiene que respetar `ocultas`.
+- Recomendaciones: las escribe quien enseña en una academia donde la persona está inscripta, abriendo su enlace. Se ven cuando ella las acepta.
+- El PDF (`servicios/curriculum-pdf.tsx`, `@react-pdf/renderer`) saca los emojis y los alfabetos no latinos: la letra no los trae.
+- Requiere `0040_curriculum.sql`, prueba `supabase/tests/curriculum.sql`. Otras partes piden el código con `miCodigoCurriculum()` (`lib/curriculum.ts`).
+
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
 - Cursos: requisitos por módulo, orden, subida de video y revisión docente. Los módulos sin requisitos obligatorios se completan a mano.

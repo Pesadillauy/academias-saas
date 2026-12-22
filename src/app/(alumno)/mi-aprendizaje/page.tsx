@@ -67,6 +67,7 @@ export default async function MiAprendizaje() {
           <div>
             <h2 className="font-display text-xl font-semibold">Certificados</h2>
             <ul className="mt-3 space-y-2 text-sm">{(certs ?? []).map((c) => <li key={c.codigo}><Link className="underline" href={`/certificados/${c.codigo}`}>{(c.cursos as unknown as { titulo: string }).titulo}</Link></li>)}</ul>
+            {(certs ?? []).length > 0 && <Link className="mt-3 inline-flex min-h-11 items-center rounded-lg border border-borde bg-tarjeta px-4 text-sm font-medium" href="/perfil/editar/curriculum">Armar mi currículum</Link>}
           </div>
           <div>
             <h2 className="font-display text-xl font-semibold">Insignias</h2>
