@@ -2826,5 +2826,11 @@
   "src/dominio/receta.ts::productos": "produtos",
   "src/dominio/receta.ts::paso": "passo",
   "src/dominio/receta.ts::pasos": "passos",
-  "src/app/vender/productos/page.tsx::vista": "visita"
+  "src/app/vender/productos/page.tsx::vista": "visita",
+  "Garantía de": "Garantia de",
+  "días.": "dias.",
+  "Ver condiciones": "Ver condições",
+  "Si el curso no es para vos y todavía no completaste módulos, te devolvemos el total.": "Se o curso não for para você e você ainda não concluiu nenhum módulo, devolvemos o valor total.",
+  "Si el curso no es para vos y completaste hasta 1 módulo, te devolvemos el total.": "Se o curso não for para você e você concluiu até 1 módulo, devolvemos o valor total.",
+  "Si el curso no es para vos y completaste hasta {0} módulos, te devolvemos el total.": "Se o curso não for para você e você concluiu até {0} módulos, devolvemos o valor total."
 }

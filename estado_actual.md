@@ -89,7 +89,8 @@
 ## Ayuda y reclamos
 - `/ayuda` (preguntas en `src/contenido/ayuda.ts`), `/ayuda/pedir` (con o sin cuenta) y `/ayuda/pedidos`. Se responde desde `/admin/ayuda`; sin cuenta, la respuesta va por correo y necesita Resend.
 - La devolución se pide sobre una compra y administración ve si entró en el plazo legal y cuánto avanzó. La plata se devuelve a mano desde Mercado Pago; el webhook cierra el acceso y lo descuenta.
-- Sin decidir por Agustín: política propia de devoluciones, más allá del plazo legal. Falta probar en producción un reclamo completo y el correo.
+- **Garantía de 7 días** en cursos online de pago único: hasta el 20 % de los módulos completados y una vez por curso (`dominio/garantia.ts`). Está en la ficha, Ayuda y legales; `/admin/ayuda` dice si cada pedido entra. Cuenta módulos completados, no minutos vistos. Tiene que ser menor que `planes.dias_retencion` (14).
+- Falta probar en producción un reclamo completo y el correo.
 
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
@@ -103,7 +104,7 @@
 - Opiniones (`resenas`): solo quien está inscripto y completó un módulo. El admin puede ocultarlas desde la ficha del curso; el docente no.
 - Catálogo con filtro online o presencial. Requiere `0016_ficha_curso.sql`: sin ella no abren las fichas ni el catálogo.
 - Prueba SQL: `supabase/tests/ficha_curso.sql`.
-- Ideas de la referencia marciamakeup.com que cambian el negocio, sin decidir: seña, descuento por transferencia, garantía de 7 días, reserva de servicios, lista de materiales con tienda.
+- Ideas de la referencia marciamakeup.com que cambian el negocio, sin decidir: seña, descuento por transferencia, reserva de servicios, lista de materiales con tienda.
 
 ## Armador de cursos y guía para docentes
 - `/panel/cursos/armar`: el docente escribe los pasos de cada clase y salen el texto, el guion para grabar, el quiz y las láminas. `/panel/cursos/[id]/material` suma fotos, portada y placa para redes. `/guia-docente` es pública y se guarda en PDF. Detalle en `docs/09-armador.md`.
