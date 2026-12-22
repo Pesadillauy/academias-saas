@@ -1,0 +1,37 @@
+/* Guía para docentes. Usa la base de .guia (guias.css). */
+.guia-docente .arranque{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.guia-docente .indice{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:22px;border-block:1px solid var(--borde);font-size:15px}
+.guia-docente .indice a{display:inline-flex;align-items:center;min-height:46px}
+.guia-docente .puntos{list-style:none;padding:0;gap:0}
+.guia-docente .puntos li{padding:16px 0;border-bottom:1px solid var(--borde)}
+.guia-docente .puntos strong{display:block;color:var(--texto);font-size:18px}
+.guia-docente ol.puntos{counter-reset:p}
+.guia-docente ol.puntos li{counter-increment:p;position:relative;padding-left:46px}
+.guia-docente ol.puntos li::before{content:counter(p);position:absolute;left:0;top:13px;font:800 26px/1.2 var(--font-jakarta),system-ui;color:var(--oro)}
+.guia-docente .tomas{display:grid;gap:14px;margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.guia-docente .tomas>div{border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);padding:18px}
+.guia-docente .tomas svg{width:150px;height:auto}
+.guia-docente .tomas strong{display:block;margin-top:10px;font-size:17px}
+.guia-docente .tomas p{margin-top:4px;font-size:15px;line-height:1.55;color:var(--suave)}
+.guia-docente blockquote{margin-top:14px;border-left:3px solid var(--oro);padding:4px 0 4px 18px;font-size:17px;line-height:1.7}
+.guia-docente .preguntas ul{list-style:disc;padding:0 0 16px 22px;display:grid;gap:8px}
+.guia-docente .solo-papel{display:none}
+@media print{
+  @page{margin:16mm}
+  html:root{color-scheme:light;background:#fff}
+  body{min-height:0;display:block;--fondo:#fff;--tarjeta:#fff;--texto:#15171b;--suave:#4c5360;--borde:#cfd4dc;--electrico:#00799a;--oro:#80651a;background:#fff;color:#15171b}
+  html,body>main{min-height:0;height:auto}
+  body>:not(main),.guia-docente .no-imprimir{display:none!important}
+  html,body,body>main{padding:0!important;margin:0!important}
+  .guia-docente{max-width:none;padding:0!important;margin:0!important;min-height:0!important}
+  .guia-docente>:last-child{margin-bottom:0!important;padding-bottom:0!important}
+  .guia-docente .solo-papel{display:block;margin-bottom:10px;font-size:14px;color:#4c5360}
+  .guia-docente summary{list-style:none;break-after:avoid}
+  .guia-docente section{margin-top:26px}
+  .guia-docente section>p,.guia-docente li{color:#2b2f36;font-size:15px;line-height:1.55}
+  .guia-docente li,.guia-docente .tomas>div,.guia-docente blockquote{break-inside:avoid}
+  .guia-docente h2{break-after:avoid}
+  .guia-docente .tomas{grid-template-columns:1fr 1fr}
+  /* Los consejos por rubro van todos abiertos en el papel. */
+  .guia-docente details::details-content{content-visibility:visible;block-size:auto;opacity:1}
+}

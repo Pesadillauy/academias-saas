@@ -36,6 +36,8 @@ const esquema = z.object({
   META_PAGINA_ID: z.string().optional(),
   META_PAGINA_TOKEN: z.string().optional(),
   INSTAGRAM_ID: z.string().optional(),
+  /** Ayudante que ordena en clases lo que cuenta el docente. Se paga por uso. Ver docs/09-armador.md. */
+  ANTHROPIC_API_KEY: z.string().optional(),
 });
 
 export const env = esquema.parse({
@@ -70,6 +72,7 @@ export const env = esquema.parse({
   META_PAGINA_ID: process.env.META_PAGINA_ID || undefined,
   META_PAGINA_TOKEN: process.env.META_PAGINA_TOKEN || undefined,
   INSTAGRAM_ID: process.env.INSTAGRAM_ID || undefined,
+  ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY || undefined,
 });
 
 export const supabaseConfigurado = Boolean(env.NEXT_PUBLIC_SUPABASE_URL && env.NEXT_PUBLIC_SUPABASE_ANON_KEY);

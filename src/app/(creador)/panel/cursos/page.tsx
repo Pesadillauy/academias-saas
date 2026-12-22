@@ -29,10 +29,10 @@ export default async function CursosPanel({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <Encabezado titulo="Cursos" subtitulo={academia.nombre} accion={<BotonLink href={`/panel/cursos/nuevo?academia=${academia.id}`}>Nuevo curso</BotonLink>} />
+      <Encabezado titulo="Cursos" subtitulo={academia.nombre} accion={<BotonLink href={`/panel/cursos/armar?academia=${academia.id}`}>Armar un curso</BotonLink>} />
       <Avisos sp={sp} />
       {cursos.length === 0 ? (
-        <Vacio titulo="Todavía no creaste cursos" texto="Armá tu primer curso, sumale módulos y requisitos de mérito." accion={<BotonLink href={`/panel/cursos/nuevo?academia=${academia.id}`}>Crear curso</BotonLink>} />
+        <Vacio titulo="Todavía no creaste cursos" texto="Contá cómo das tu clase y te armamos los textos, el guion para grabar, las preguntas y las láminas." accion={<div className="flex flex-wrap justify-center gap-2"><BotonLink href={`/panel/cursos/armar?academia=${academia.id}`}>Armar mi primer curso</BotonLink><BotonLink variante="secundario" href="/guia-docente">Ver la guía</BotonLink></div>} />
       ) : (
         <div className="space-y-3">
           {cursos.map((c) => (
@@ -55,6 +55,7 @@ export default async function CursosPanel({ searchParams }: { searchParams: Prom
                 <Etiqueta color={ESTADOS[c.estado].color}>{ESTADOS[c.estado].texto}</Etiqueta>
               </Tarjeta>
             </Link>
+            <Link href={`/panel/cursos/${c.id}/material`} className="ml-4 inline-flex min-h-11 items-center text-sm underline">Guion y láminas</Link>
             {c.estado === "publicado" && <Link href={`/panel/publicidad?academia=${academia.id}&curso=${c.id}`} className="ml-4 inline-flex min-h-11 items-center text-sm underline">Promocionar este curso</Link>}
             </div>
           ))}

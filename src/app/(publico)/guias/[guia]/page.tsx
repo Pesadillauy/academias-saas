@@ -64,7 +64,7 @@ export default async function PaginaGuia({ params }: PageProps<"/guias/[guia]">)
           <p>{docente ? "Tu marca, tus cursos y tus clases en vivo en un solo lugar." : "En PulsoLook avanzás por módulos, mostrás tu práctica y un docente te la corrige."}</p>
           <div>
             {docente
-              ? <><Link className="boton" href={env.FOUNDER_PASS === "1" ? "/fundadores" : "/planes"}>Quiero enseñar</Link><Link className="boton-2" href="/planes">Ver planes</Link></>
+              ? <><Link className="boton" href={env.FOUNDER_PASS === "1" ? "/fundadores" : "/planes"}>Quiero enseñar</Link><Link className="boton-2" href="/guia-docente">Cómo se arma un curso</Link></>
               : <><Link className="boton" href={rubro ? `/rubros/${rubro.slug}` : "/explorar"}>{rubro ? `Ver cursos de ${rubro.nombre.toLowerCase()}` : "Ver cursos"}</Link>{!user && <Link className="boton-2" href="/registro">Crear cuenta gratis</Link>}</>}
           </div>
         </aside>
