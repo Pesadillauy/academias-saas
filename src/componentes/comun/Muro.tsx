@@ -8,7 +8,9 @@ import { Publicar } from "@/componentes/red/Publicar";
 import { ListaTrabajos } from "@/componentes/trabajo/ListaTrabajos";
 import { Icono } from "@/componentes/ui/Icono";
 import { listarRubros } from "@/lib/catalogo";
+import { guiaReceta } from "@/dominio/receta";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { recetaParaRepetir } from "@/servicios/recetas";
 import { paginaMuro, type FiltroMuro } from "@/servicios/muro";
 
 export async function Muro({sp,compacto=false,perfil,guardados=false,trabajo}:{perfil?:string;/** Solo esta publicación. */trabajo?:string;guardados?:boolean;sp:Record<string,string|string[]|undefined>;compacto?:boolean}) {
@@ -21,9 +23,10 @@ export async function Muro({sp,compacto=false,perfil,guardados=false,trabajo}:{p
   const rubros = await listarRubros();
   const rubro = rubros.find((r) => r.slug === sp.rubro);
   const filtro: FiltroMuro = { ...(tag && { tag }), ...(rubro && { rubro: rubro.slug }), ...(siguiendo && { siguiendo }), ...(guardados && { guardados }), ...(perfil && { perfil }), ...(trabajo && { trabajo }) };
-  const [muro, { data: yo }] = await Promise.all([
+  const [muro, { data: yo }, repetir] = await Promise.all([
     paginaMuro(db, user.id, filtro, pagina),
     db.from("perfiles").select("nombre,avatar_url").eq("id", user.id).maybeSingle(),
+    recetaParaRepetir(db, sp.receta),
   ]);
   const { trabajos: lista, error } = muro;
   const publicar = typeof sp.publicar === "string" ? sp.publicar : undefined;
@@ -36,13 +39,14 @@ export async function Muro({sp,compacto=false,perfil,guardados=false,trabajo}:{p
       {mirado && <Vista rubro={mirado} cuenta />}
       {!compacto && !solo && <h1>Comunidad</h1>}
       {!solo && <Historias uid={user.id} modo="circulos" nombre={yo?.nombre} foto={yo?.avatar_url} publicar={base + "publicar=historia"} />}
-      {!solo && !error && <Publicar nombre={yo?.nombre ?? ""} foto={yo?.avatar_url} rubros={rubros.map((r) => ({ slug: r.slug, nombre: r.nombre_corto || r.nombre }))} rubro={rubro?.slug} extras abrir={publicar} />}
+      {!solo && !error && <Publicar nombre={yo?.nombre ?? ""} foto={yo?.avatar_url} rubros={rubros.map((r) => ({ slug: r.slug, nombre: r.nombre_corto || r.nombre, guia: guiaReceta(r.receta) }))} rubro={rubro?.slug} extras abrir={publicar} repetir={repetir} />}
       {!solo && (
         <div className="muro-filtros">
           <nav className="pestanas" aria-label="Qué trabajos ver">
             <Link href={base} aria-current={!siguiendo ? "page" : undefined}>Para vos</Link>
             <Link href={base + "siguiendo=1"} aria-current={siguiendo ? "page" : undefined}>Siguiendo</Link>
             <Link href={"/perfil/" + user.id + "?vista=guardados"}>Guardados</Link>
+            <Link href="/recetario">Recetario</Link>
           </nav>
           <FiltroRubros rubros={rubros} actual={rubro?.slug} enlace={(r) => base + (siguiendo ? "siguiendo=1&" : "") + (tag ? "tag=" + encodeURIComponent(tag) + "&" : "") + (r ? "rubro=" + r : "")} />
           {tag && <Link className="muro-tag" href="/comunidad">#{tag}<Icono n="cerrar" t={14} /></Link>}

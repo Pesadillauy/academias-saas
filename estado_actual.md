@@ -46,8 +46,35 @@
 - Mensajes (`/mensajes`): bandeja y conversación con lo que falta leer, "Visto" y trabajos compartidos. Sigue haciendo falta que acepten la solicitud; al aceptar, pueden escribirse los dos. La conversación consulta cada 6 segundos.
 - Historias: aro apagado si ya se vio, reacciones, respuesta por mensaje, mantener apretado para frenar y lista de quién la miró (solo la ve quien publicó). Las destacadas se arman en `/perfil/editar/destacadas` y quedan en el perfil. Requiere `0020_mensajes_historias.sql`, prueba `supabase/tests/mensajes_historias.sql`.
 - Avisos en el celular con la página cerrada: se activan en `/perfil/editar/avisos` (invitan `/actividad` y `/mensajes`). La base llena `avisos_cola` y el servidor la vacía después de cada acción (`servicios/avisos.ts`, adaptador Web Push). Las claves de firma se crean solas la primera vez en `avisos_claves`: no borrarlas, dejaría a todos sin avisos. `public/sw.js` no guarda páginas. En iPhone hacen falta la instalación y iOS 16.4 o más. Requiere `0022_avisos_celular.sql`, prueba `supabase/tests/avisos_celular.sql`. Falta probarlo en un celular real.
+- Receta del look: cada trabajo puede llevar productos, medidas, pasos, tiempo y un consejo (`trabajos.receta`, forma en `dominio/receta.ts`). Se carga al publicar o después, desde los tres puntos. Lo que se sugiere anotar es un dato de cada rubro (`rubros.receta`); sin eso usa campos generales. `/recetario` reúne las de la comunidad, las guardadas (son los trabajos guardados que tienen receta) y las propias. "Publicar mi versión" copia la receta y da el crédito (`trabajos.basado_en`). Requiere `0036_recetas.sql`, prueba `supabase/tests/recetas.sql`.
 - La verificación profesional se pide en `/perfil/editar/verificacion`.
 - Prueba SQL: `supabase/tests/flujo_red.sql`.
+
+## Invitar amigos
+- `/invitar`: enlace propio, premios, insignias y quién llegó. `/invitacion/<código>` es la página que abre el enlace. Se entra desde Mi perfil y desde el panel docente.
+- Suma cuando la persona invitada publica un trabajo o termina un módulo (50 puntos), y cuando su academia publica un curso (200 más). Da insignias en el perfil (`badges` con criterio `invitaciones` o `invitaciones_academia`, los mínimos son datos) y 30 días en "Hacen crecer la comunidad", en Explorar. No mueve dinero ni comisiones; un premio con descuento queda a decidir por Agustín.
+- Contra trampas: solo cuentas nuevas con correo confirmado, una invitación por persona, variantes del mismo correo no cuentan y tampoco los navegadores donde ya entró una cuenta (cookie `pulso_cuenta`, la pone `proxy.ts`). `/admin/invitaciones` permite anular y descuenta los puntos.
+- Requiere `0030_invitaciones.sql`, prueba `supabase/tests/invitaciones.sql`.
+
+## Currículum
+- `/perfil/editar/curriculum` arma el currículum con los certificados, trabajos, opiniones y cursos de la persona, más su presentación y experiencia. Se comparte en `/cv/<codigo>` (sin cuenta, fuera de Google) y se baja en PDF desde `/cv/<codigo>/pdf`. Nace sin compartir; cada quien elige qué se ve, y puede cortar o cambiar el enlace.
+- El teléfono y el correo salen solo si se escriben ahí; el WhatsApp del perfil no se copia. Lo que se muestra lo filtra `servicios/curriculum.ts`, que usa la clave de servicio: cualquier dato nuevo tiene que respetar `ocultas`.
+- Recomendaciones: las escribe quien enseña en una academia donde la persona está inscripta, abriendo su enlace. Se ven cuando ella las acepta.
+- El PDF (`servicios/curriculum-pdf.tsx`, `@react-pdf/renderer`) saca los emojis y los alfabetos no latinos: la letra no los trae.
+- Requiere `0040_curriculum.sql`, prueba `supabase/tests/curriculum.sql`. Otras partes piden el código con `miCodigoCurriculum()` (`lib/curriculum.ts`).
+
+## Cuidado de la comunidad
+- **Denunciar** (`componentes/cuidado/Denunciar.tsx`): trabajos, historias, tomas, comentarios, perfiles, mensajes, opiniones, academias y cursos. Sumar algo denunciable es agregar una fila en `denuncia_tipos` y el botón. Un trabajo, historia o toma se esconde solo con una denuncia de "aparece un menor" o con 3 personas distintas, hasta que administración lo mira. Lo ya revisado sin falta no se vuelve a esconder.
+- `/admin/cuidado`: no hacer nada, retirar, y suspender 7 días, 30 días o sin fecha. A la persona le llega el motivo a `/ayuda/pedidos` y puede responder ahí. Suspendida no publica, comenta ni escribe; conserva cursos y compras.
+- **Bloquear** vale para los dos lados. Lo que se construya nuevo entre personas tiene que usar `hay_bloqueo(a, b)` (con sesión responde solo si una de las dos es quien pregunta) y `puede_participar()`.
+- **Permiso de imagen**: al publicar se elige quién aparece. Con otra persona adulta se confirma su permiso. Con un menor se confirma la autorización de su madre, padre o tutor, no se guarda el lugar y no se ve hasta que administración lo aprueba.
+- Todo lo que lea `trabajos` con la clave de servicio tiene que filtrar `estado = 'visible'`: ahí no actúan las reglas de la base.
+- Requiere `0028_cuidado.sql`, prueba `supabase/tests/cuidado.sql`.
+
+## Ayuda y reclamos
+- `/ayuda` (preguntas en `src/contenido/ayuda.ts`), `/ayuda/pedir` (con o sin cuenta) y `/ayuda/pedidos`. Se responde desde `/admin/ayuda`; sin cuenta, la respuesta va por correo y necesita Resend.
+- La devolución se pide sobre una compra y administración ve si entró en el plazo legal y cuánto avanzó. La plata se devuelve a mano desde Mercado Pago; el webhook cierra el acceso y lo descuenta.
+- Sin decidir por Agustín: política propia de devoluciones, más allá del plazo legal. Falta probar en producción un reclamo completo y el correo.
 
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.

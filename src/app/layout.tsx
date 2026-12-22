@@ -19,6 +19,7 @@ import "@/componentes/trabajo/trabajo.css";
 import "@/componentes/mensajes/mensajes.css";
 import "@/componentes/avisos/avisos.css";
 import "@/componentes/cuidado/cuidado.css";
+import "@/componentes/invitar/invitar.css";
 
 const sans = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const display = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], weight: ["500", "600", "700", "800"] });

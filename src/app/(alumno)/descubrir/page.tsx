@@ -4,6 +4,7 @@ import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
 import { Reintentar } from "@/componentes/comun/Reintentar";
 import { Vista } from "@/componentes/comun/Vista";
 import { Historias } from "@/componentes/red/Historias";
+import { Recomendados } from "@/componentes/invitar/Recomendados";
 import { Destacados } from "@/componentes/publicidad/Destacados";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { Icono } from "@/componentes/ui/Icono";
@@ -49,6 +50,7 @@ export default async function Descubrir({ searchParams }: PageProps<"/descubrir"
       {!!personas?.length && <nav className="personas" aria-label="Personas">{personas.map((p) => <Link key={p.id} href={"/perfil/" + p.id}><Avatar nombre={p.nombre} foto={p.avatar_url} t={42} /><span><strong>{p.nombre || "Miembro"}</strong><small>{p.oficio || (p.usuario && "@" + p.usuario)}</small></span></Link>)}</nav>}
       {!q && !rubro && pagina === 1 && user && <Historias uid={user.id} modo="tomas" />}
       {!q && pagina === 1 && <Suspense fallback={null}><Destacados rubro={rubro?.slug} /></Suspense>}
+      {!q && !rubro && pagina === 1 && <Suspense fallback={null}><Recomendados /></Suspense>}
       {error ? <div className="feed-aviso" role="alert"><h2>No pudimos cargar los trabajos</h2><p>Puede ser tu conexión o algo pasajero de nuestro lado.</p><Reintentar /></div>
         : lista.length ? (
           <div className="cuadricula">

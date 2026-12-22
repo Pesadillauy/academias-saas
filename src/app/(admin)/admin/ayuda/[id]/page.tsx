@@ -51,7 +51,7 @@ async function Compra({ o, perfil, pedido }: { o: NonNullable<Pedido["ordenes"]>
     <section className="denuncia mt-4">
       <h3>{o.cursos?.titulo ?? "Compra"} · {formatearMonto({ centavos: o.monto_centavos, moneda: o.moneda })}</h3>
       <p>{o.academias?.nombre && `${o.academias.nombre}. `}Compró el {fechaCorta(o.creado_en)}.{total ? ` Completó ${hechos ?? 0} de ${total} módulos.` : ""}</p>
-      <p>{Date.parse(pedido) <= limite.getTime() ? "Lo pidió dentro del plazo legal para arrepentirse" : "Lo pidió después del plazo legal para arrepentirse"}, que terminó de contarse el {fechaCorta(limite.toISOString())} sin descontar feriados.</p>
+      <p>{Date.parse(pedido) <= limite.getTime() ? "Lo pidió dentro del plazo legal para arrepentirse" : "Lo pidió después del plazo legal para arrepentirse"}, que va hasta el {fechaCorta(limite.toISOString())} sin contar feriados.</p>
       <p>{o.estado === "reembolsada" ? "Ya está devuelto."
         : o.proveedor === "demo" ? "Fue una compra simulada: no se cobró nada."
         : `Para devolver la plata, hacelo desde tu cuenta de ${o.proveedor === "mercadopago" ? "Mercado Pago" : "Stripe"}. PulsoLook se entera solo: cierra el acceso al curso y lo descuenta de la academia.`}</p>
