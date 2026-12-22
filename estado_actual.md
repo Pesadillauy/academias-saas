@@ -13,6 +13,9 @@
 ## Modo demo
 `PROVEEDOR_PAGOS=demo`, `PROVEEDOR_VIDEO=demo`, `PROVEEDOR_VIVO=demo`: pasarela simulada en `/checkout/demo`, video de muestra y salas Jitsi públicas. Las cuentas `@demo.com` tienen una clave al azar desde el 2026-12-22. Para entrar con ellas, cargar `DEMO_CLAVE` en Railway y publicar; nunca escribirla en el repo.
 
+## Ingreso con otras cuentas
+- Google en uso. Facebook está listo en el código y aparece solo al activarlo en Supabase; falta la app de Meta. Ver `docs/04-login-social.md`.
+
 ## Marca
 - PulsoLook aplicada en toda la app (logo, paleta, splash, carga, cierre de vivo, promo de portada). Ver `docs/05-marca.md`.
 
