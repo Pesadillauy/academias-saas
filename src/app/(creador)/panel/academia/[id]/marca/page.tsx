@@ -1,11 +1,11 @@
+import Link from "next/link";
 import { guardarMarca } from "@/acciones/creador";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { contextoConAcademia } from "@/componentes/creador/contexto";
 import { EditorEstilo } from "@/componentes/tema/EditorEstilo";
-import { AreaTexto, BotonLink, Campo, Encabezado, Input, Tarjeta } from "@/componentes/ui/basicos";
+import { AreaTexto, BotonLink, Campo, Encabezado, Tarjeta } from "@/componentes/ui/basicos";
 import { estiloDeRubro, normalizarEstilo, SECCIONES_ACADEMIA, seccionesVisibles } from "@/dominio/estilo";
-import { normalizarRedes } from "@/dominio/redes";
 import { listarRubros } from "@/lib/catalogo";
 
 export default async function MarcaAcademia({
@@ -21,7 +21,6 @@ export default async function MarcaAcademia({
   const suyos = rubros.filter((r) => propios?.some((p) => p.rubro_id === r.id));
   const guardado = normalizarEstilo(academia.tema);
   const estilo = guardado.primario ? guardado : suyos[0] ? estiloDeRubro(suyos[0]) : {};
-  const redes = normalizarRedes(academia.redes);
 
   return (
     <div className="max-w-5xl">
@@ -46,14 +45,7 @@ export default async function MarcaAcademia({
             <Campo etiqueta="Presentación">
               <AreaTexto name="descripcion" defaultValue={academia.descripcion ?? ""} maxLength={1000} />
             </Campo>
-            <fieldset>
-              <legend className="mb-3 text-sm font-medium">Contacto <span className="font-normal text-suave">(público, solo si lo completás)</span></legend>
-              <div className="grid gap-4 md:grid-cols-3">
-                <Campo etiqueta="WhatsApp"><Input name="whatsapp" type="tel" defaultValue={redes.whatsapp ? "+" + redes.whatsapp : ""} placeholder="+598 99 123 456" /></Campo>
-                <Campo etiqueta="Instagram"><Input name="instagram" defaultValue={redes.instagram ? "@" + redes.instagram : ""} placeholder="@tuacademia" /></Campo>
-                <Campo etiqueta="Sitio web"><Input name="sitio" type="url" defaultValue={redes.sitio ?? ""} placeholder="https://" /></Campo>
-              </div>
-            </fieldset>
+            <p className="text-sm text-suave">Tus redes, tu página y las fotos de tu local se cargan en <Link className="underline" href={`/panel/academia/${academia.id}/redes`}>Redes y local</Link>.</p>
             <BotonEnvio>Guardar estilo</BotonEnvio>
           </form>
         </Tarjeta>
