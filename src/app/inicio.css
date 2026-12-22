@@ -144,7 +144,6 @@ main .comentar input[name=texto]{flex:1;min-width:0;background:transparent;borde
 .lienzo:hover,.lienzo.encima,.lienzo:focus-within{border-color:var(--electrico)}
 .lienzo>img,.lienzo>video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .elegir{display:grid;justify-items:center;gap:6px;text-align:center;padding:20px}.elegir svg{color:var(--oro);margin-bottom:6px}.elegir small{color:var(--suave);font-size:13px}
-.cambiar{position:absolute;top:12px;right:12px;background:#0b0c0ed0;border-radius:17px;padding:7px 14px;font-size:13px;font-weight:600}
 .encimado{position:absolute;inset:auto 0 0;display:flex;flex-wrap:wrap;gap:7px;padding:40px 14px 14px;background:linear-gradient(transparent,#000b)}
 .encimado b{width:100%;font-size:15px;line-height:1.35;overflow-wrap:anywhere}.encimado i{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:12px;font-weight:600;background:#ffffff2b;border-radius:14px;padding:5px 10px}
 .rotulo,.editor legend{font-size:14px;font-weight:600}.editor legend{margin-bottom:8px}
@@ -166,6 +165,31 @@ main .comentar input[name=texto]{flex:1;min-width:0;background:transparent;borde
 .usar{min-height:40px;padding:0 12px;font-weight:700;color:var(--electrico)}
 .permiso{display:flex;gap:10px;font-size:14px;line-height:1.45}.permiso input{width:20px;height:20px;flex:none;accent-color:var(--electrico)}
 .editor-listo{display:grid;justify-items:center;gap:20px;padding:30px 24px;text-align:center}.editor-listo :is(img,video){max-height:42vh;border-radius:14px}.editor-listo div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.origen{display:flex;gap:8px;margin-top:12px}.origen .boton-2{flex:1;padding:0 10px}
+
+/* Cámara */
+.camara{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#050607;color:#fff}
+.camara [hidden]{display:none}
+.camara-caja{position:relative;width:min(100vw,calc(100dvh*.5625));height:100dvh;overflow:hidden;background:#0b0c0e}
+.camara video{width:100%;height:100%;object-fit:cover}.camara .espejo{transform:scaleX(-1)}
+.camara header{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 30px 8px;background:linear-gradient(#0008,transparent)}
+.camara header button{width:48px;height:48px;display:grid;place-items:center}.camara header small{margin-left:auto;font-size:13px}
+.camara-reloj{position:absolute;left:50%;transform:translateX(-50%);padding:5px 14px;border-radius:15px;background:#d92d4a;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.camara .camara-caja footer{position:absolute;inset:auto 0 0;display:grid;justify-content:stretch;justify-items:center;gap:16px;padding:50px 16px calc(18px + env(safe-area-inset-bottom));border:0;background:linear-gradient(transparent,#000a)}
+.camara .camara-caja footer p{color:#fff;font-size:14px;font-weight:600;text-align:center}
+.camara-mandos{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;width:100%;min-height:86px}
+.camara-lado{display:grid;justify-items:center;gap:5px;font-size:12px;font-weight:600}.camara-lado:first-child{grid-column:1}.camara-lado:last-child{grid-column:3}
+.camara-lado i{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#ffffff26}
+.disparador{grid-column:2;display:grid;place-items:center;width:84px;height:84px;border-radius:50%;border:5px solid #fff;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.disparador:disabled{opacity:.4}.disparador i{width:64px;height:64px;border-radius:50%;background:#fff;transition:width .15s,height .15s,border-radius .15s}
+.disparador:active i{width:56px;height:56px}
+.disparador[data-modo=video] i,.disparador[data-grabando] i{background:#ff3b57}
+.disparador[data-grabando]{border-color:transparent;background:linear-gradient(#0b0c0e,#0b0c0e) padding-box,conic-gradient(#ff3b57 var(--avance),#ffffff59 0) border-box}
+.disparador[data-grabando] i{width:32px;height:32px;border-radius:8px}
+.camara-modos{display:flex;gap:4px}.camara-modos button{min-height:44px;padding:0 18px;border-radius:22px;font-size:14px;font-weight:700;color:#ffffffb8}.camara-modos [aria-pressed=true]{background:#ffffff2e;color:#fff}
+.camara-falla{position:absolute;inset:0;display:grid;align-content:center;justify-items:stretch;gap:12px;padding:80px 28px 40px;text-align:center;pointer-events:none}.camara-falla>*{pointer-events:auto}
+.camara-falla strong{font-size:20px}.camara-falla p{margin-bottom:10px;font-size:15px;line-height:1.5;color:#d5d8dd}
+.camara-falla label{cursor:pointer}.camara-reintentar{min-height:44px;font-size:14px;font-weight:600}
 
 /* Portada sin cuenta */
 .bienvenida{max-width:1180px;margin:0 auto;padding:44px 24px 72px;display:grid;gap:60px}

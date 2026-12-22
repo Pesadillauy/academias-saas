@@ -23,6 +23,7 @@
 
 ## Red social
 - Inicio con cuenta: círculos de historias, un solo editor (`componentes/red/Publicar.tsx`, se abre con `/?publicar=trabajo|historia|toma`), muro y "Tu día" según el rol (`componentes/inicio/TuDia.tsx`). Sin cuenta: `componentes/inicio/Bienvenida.tsx`.
+- Al crear una historia se abre la cámara dentro de la página (`componentes/red/Camara.tsx`): tocar saca foto, mantener graba hasta 60 s, y la galería queda al lado. Sin permiso o sin soporte ofrece la cámara del teléfono. Trabajos y tomas la tienen como botón. Probada con cámara simulada; falta un iPhone y un Android reales.
 - Explorar es `/descubrir` (cuadrícula, tomas y búsqueda); cada publicación tiene su página en `/trabajo/[id]`. `/explorar` sigue siendo el catálogo de cursos.
 - Las fotos se achican en el navegador antes de subir. Los videos suben directo a Storage con URL firmada; el máximo es el del bucket `red-medios` (5 MB, 50 MB con `0014_publicar.sql`).
 - `0014_publicar.sql` suma además música y lugar a los trabajos. Sin ella el editor oculta esas dos opciones.
