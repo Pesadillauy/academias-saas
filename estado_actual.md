@@ -67,7 +67,7 @@
 
 ## Pendiente
 **Ahora**
-- Probados en la página el 2026-12-22: ingreso, inscripción, quiz, bloqueo de módulos, entrega con foto y su corrección, publicar trabajo e historia, historia aprobada visible para otra cuenta, mensajes con permiso previo, y programar y cancelar un vivo. Falta: tocar Aprobar en `/admin`, videos, verificación, compra, billetera, retiros, publicidad y transmitir un vivo.
+- Probados en la página el 2026-12-22: ingreso, inscripción, quiz, bloqueo de módulos, entrega con foto y su corrección, publicar trabajo e historia, historia aprobada visible para otra cuenta, mensajes con permiso previo, programar y cancelar un vivo, compra y suscripción simuladas con su reparto en el libro, y verificación de docentes. Falta: tocar Aprobar en una historia desde `/admin`, videos, pedir un retiro (el saldo se libera a los 14 días), publicidad (necesita un curso publicado propio) y transmitir un vivo.
 
 **Más adelante**
 - Dominio `pulsolook.com`, correo (Resend y DNS), WhatsApp y datos legales. Los textos legales son borradores y los tiene que revisar un abogado. Ver `docs/06-lanzamiento.md`.
