@@ -13,7 +13,7 @@ export default async function Metricas() {
   const m = (data ?? {}) as Record<string, number> & { ingresos?: Record<string, { bruto: number; plataforma: number }> };
   const tarjetas: [string, number | undefined][] = [
     ["Usuarios", m.usuarios], ["Academias", m.academias], ["Cursos publicados", m.cursos_publicados], ["Cursos en revisión", m.cursos_en_revision],
-    ["Inscripciones activas", m.inscripciones], ["Entregas pendientes", m.entregas_pendientes], ["Suscripciones activas", m.suscripciones_activas], ["Liquidaciones pendientes", m.liquidaciones_pendientes],
+    ["Inscripciones activas", m.inscripciones], ["Entregas pendientes", m.entregas_pendientes], ["Suscripciones activas", m.suscripciones_activas], ["Retiros pendientes", m.liquidaciones_pendientes],
   ];
   return (
     <>

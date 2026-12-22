@@ -6,8 +6,8 @@ import { precioMensual, useMoneda } from "./Moneda";
 
 /** Espejo de los planes de creador (comision_bps y planes_precios). */
 const NIVELES = [
-  { nombre: "Creador Inicial", montos: null, comisionBps: 3000, resumen: "1 curso · vivos de hasta 10 personas" },
-  { nombre: "Creador Pro", montos: { USD: 2900, UYU: 119000 }, comisionBps: 1500, resumen: "10 cursos · vivos de 50 con grabación" },
+  { nombre: "Creador Inicial", montos: null, comisionBps: 2000, resumen: "1 curso · vivos de hasta 10 personas" },
+  { nombre: "Creador Pro", montos: { USD: 2900, UYU: 119000 }, comisionBps: 1000, resumen: "10 cursos · vivos de 50 con grabación" },
   { nombre: "Estudio", montos: { USD: 7900, UYU: 329000 }, comisionBps: 800, resumen: "Cursos ilimitados · 10 docentes · marca propia" },
 ];
 
@@ -54,7 +54,7 @@ export function BloqueCreadores() {
               </li>
             );
           })}
-          <li className="px-1 text-xs text-white/50">Comisión de la plataforma por venta: 30 %, 15 % y 8 % según el plan.</li>
+          <li className="px-1 text-xs text-white/50">Comisión de la plataforma por venta: 20 %, 10 % y 8 % según el plan.</li>
         </ul>
         </div>
       </div>

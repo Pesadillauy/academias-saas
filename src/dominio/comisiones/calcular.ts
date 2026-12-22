@@ -21,13 +21,14 @@ export interface ResultadoComision {
 
 /**
  * Reparte un cobro entre proveedor, plataforma y creador.
- * La comisión de plataforma se calcula sobre el bruto.
+ * La comisión de plataforma se calcula sobre la venta neta: bruto menos lo que cobró la pasarela.
  */
 export function calcularComision(e: EntradaComision): ResultadoComision {
   if (!Number.isInteger(e.brutoCentavos) || e.brutoCentavos < 0) throw new Error("Bruto inválido");
+  if (!Number.isInteger(e.comisionProveedorCentavos) || e.comisionProveedorCentavos < 0) throw new Error("Comisión del proveedor inválida");
   if (e.comisionPlanBps < 0 || e.comisionPlanBps > 10_000) throw new Error("Comisión fuera de rango");
   const absorbe = e.proveedorLaAbsorbe ?? "creador";
-  const plataforma = aplicarBps(e.brutoCentavos, e.comisionPlanBps);
+  const plataforma = aplicarBps(Math.max(0, e.brutoCentavos - e.comisionProveedorCentavos), e.comisionPlanBps);
   const descuentoCreador = absorbe === "creador" ? e.comisionProveedorCentavos : 0;
   const neto = Math.max(0, e.brutoCentavos - plataforma - descuentoCreador);
   return {
