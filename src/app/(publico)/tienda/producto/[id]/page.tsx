@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Vista } from "@/componentes/comun/Vista";
-import { BotonCarrito, VerCarrito } from "@/componentes/tienda/BotonCarrito";
+import { BotonCarrito, ComprarAhora, VerCarrito } from "@/componentes/tienda/BotonCarrito";
 import { Contacto, ContarVista } from "@/componentes/tienda/Contacto";
 import { GrillaProductos } from "@/componentes/tienda/TarjetaProducto";
 import { LogoTienda, Pronto } from "@/componentes/tienda/Vendedor";
 import { Icono } from "@/componentes/ui/Icono";
 import { importe } from "@/dominio/local";
 import { enlaceConOrigen, whatsappProducto } from "@/dominio/tienda";
+import { costoEnvio, MONEDA_PAGO } from "@/dominio/pedidos";
 import { env } from "@/lib/env";
 import { urlSitio } from "@/lib/rutas";
 import { jsonLd, metadatosPublicos, migas } from "@/lib/seo";
 import { usuarioActual } from "@/lib/supabase/servidor";
-import { buscarProductos, obtenerProducto } from "@/lib/tienda";
+import { buscarProductos, obtenerProducto, tiendasConPago } from "@/lib/tienda";
 
 type Props = PageProps<"/tienda/producto/[id]">;
 
@@ -29,7 +30,8 @@ export default async function PaginaProducto({ params }: Props) {
   const aLaVista = p.publicado && !p.oculto && v.estado === "aprobado", propio = v.perfil_id === user?.id;
   const url = urlSitio(`/tienda/producto/${p.id}`, env.NEXT_PUBLIC_SITIO_URL);
   const compra = p.enlace ?? v.sitio;
-  const otros = await buscarProductos({ vendedor: p.vendedor_id, excluir: p.id, limite: 4 });
+  const [otros, conPago] = await Promise.all([buscarProductos({ vendedor: p.vendedor_id, excluir: p.id, limite: 4 }), tiendasConPago([p.vendedor_id])]);
+  const pago = aLaVista && p.moneda === MONEDA_PAGO ? conPago.get(p.vendedor_id) : undefined;
   const precio = { centavos: Number(p.precio_centavos), moneda: p.moneda };
   return (
     <div className="vista ancha tienda">
@@ -56,11 +58,13 @@ export default async function PaginaProducto({ params }: Props) {
           <p className="precio">{importe(precio)}</p>
           {!p.disponible && <p className="nota">Sin stock por ahora. Podés consultarle al vendedor cuándo vuelve.</p>}
           <div className="comprar">
-            {v.whatsapp && <Contacto className="boton" tipo="whatsapp" productos={propio ? [] : [p.id]} href={whatsappProducto(v.whatsapp, p.nombre, url)}><Icono n="whatsapp" />Comprar por WhatsApp</Contacto>}
-            {compra && <Contacto className={v.whatsapp ? "boton-2" : "boton"} tipo="sitio" productos={propio ? [] : [p.id]} href={enlaceConOrigen(compra)}><Icono n="sitio" />{p.enlace ? "Comprar en su página" : "Ver su página"}</Contacto>}
+            {pago && p.disponible && <ComprarAhora id={p.id} slug={v.slug} />}
+            {v.whatsapp && <Contacto className={pago ? "boton-2" : "boton"} tipo="whatsapp" productos={propio ? [] : [p.id]} href={whatsappProducto(v.whatsapp, p.nombre, url)}><Icono n="whatsapp" />{pago ? "Consultar por WhatsApp" : "Comprar por WhatsApp"}</Contacto>}
+            {compra && <Contacto className={v.whatsapp || pago ? "boton-2" : "boton"} tipo="sitio" productos={propio ? [] : [p.id]} href={enlaceConOrigen(compra)}><Icono n="sitio" />{p.enlace ? "Comprar en su página" : "Ver su página"}</Contacto>}
             {aLaVista && <BotonCarrito id={p.id} />}
           </div>
-          <div className="compra-directa"><span><strong>Pagar en PulsoLook</strong>Por ahora la compra se cierra con el vendedor.</span><Pronto /></div>
+          {pago ? <p className="nota">{pago.envio_centavos === null ? "Se retira en el local." : costoEnvio(pago, "envio", precio.centavos) ? `Envío a todo Uruguay: ${importe({ centavos: Number(pago.envio_centavos), moneda: p.moneda })}.` : "Envío gratis a todo Uruguay."} Pagás con Mercado Pago y tenés 10 días para arrepentirte.</p>
+            : <div className="compra-directa"><span><strong>Pagar en PulsoLook</strong>Por ahora la compra se cierra con el vendedor.</span><Pronto /></div>}
           <Link className="vendido" href={`/tienda/marca/${v.slug}`}><LogoTienda nombre={v.nombre} url={v.logo_url} /><span>Vende<strong>{v.nombre}</strong>{v.ciudad}</span><Icono n="flecha" t={16} /></Link>
           {v.envios && <p className="nota">Envíos: {v.envios}</p>}
           {p.descripcion && <p className="descripcion">{p.descripcion}</p>}

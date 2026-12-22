@@ -4,7 +4,7 @@ import { aCentavos } from "@/dominio/publicidad";
 
 /**
  * Tienda de marcas y vendedores. Hoy la compra se cierra con el vendedor y PulsoLook cuenta las consultas.
- * El carrito ya se usa; el pago adentro, con comisión por venta, todavía no está habilitado. Puro, sin IO.
+ * El pago adentro, con comisión por venta, está en `pedidos.ts`. Puro, sin IO.
  */
 export const MAX_FOTOS_PRODUCTO = 6;
 export const MAX_CARRITO = 30;
@@ -19,7 +19,7 @@ export interface Vendedor {
 }
 export interface Producto {
   id: string; vendedor_id: string; nombre: string; marca: string | null; descripcion: string | null; precio_centavos: number; moneda: string;
-  fotos: string[]; enlace: string | null; disponible: boolean; publicado: boolean; oculto: boolean;
+  fotos: string[]; enlace: string | null; disponible: boolean; publicado: boolean; oculto: boolean; stock: number | null;
 }
 
 const texto = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? "").trim().slice(0, max) || null;
@@ -35,7 +35,7 @@ export function leerVendedor(fd: FormData): { datos: DatosVendedor } | { error: 
   return { datos: { nombre, descripcion: texto(fd, "descripcion", 600), whatsapp: redes.whatsapp ?? null, sitio: redes.sitio ?? null, ciudad: texto(fd, "ciudad", 80), envios: texto(fd, "envios", 200) } };
 }
 
-export type DatosProducto = Pick<Producto, "nombre" | "marca" | "descripcion" | "precio_centavos" | "moneda" | "enlace" | "disponible" | "publicado">;
+export type DatosProducto = Pick<Producto, "nombre" | "marca" | "descripcion" | "precio_centavos" | "moneda" | "enlace" | "disponible" | "publicado" | "stock">;
 export function leerProducto(fd: FormData): { datos: DatosProducto } | { error: string } {
   const nombre = texto(fd, "nombre", 120), enlace = texto(fd, "enlace", 500), moneda = String(fd.get("moneda"));
   const precio = aCentavos(String(fd.get("precio") ?? ""));
@@ -44,7 +44,9 @@ export function leerProducto(fd: FormData): { datos: DatosProducto } | { error: 
   if (!MONEDAS_TIENDA.includes(moneda)) return { error: "Elegí la moneda" };
   const sitio = enlace ? normalizarRedes({ sitio: enlace }).sitio : undefined;
   if (enlace && !sitio) return { error: "Revisá el enlace del producto. Tiene que empezar con https://" };
-  return { datos: { nombre, marca: texto(fd, "marca", 80), descripcion: texto(fd, "descripcion", 3000), precio_centavos: precio, moneda, enlace: sitio ?? null, disponible: fd.get("disponible") === "on", publicado: fd.get("publicado") === "on" } };
+  const cuantos = texto(fd, "stock", 10), stock = cuantos === null ? null : Number(cuantos);
+  if (stock !== null && !(Number.isInteger(stock) && stock >= 0 && stock <= 100000)) return { error: "Revisá cuántas unidades te quedan" };
+  return { datos: { nombre, marca: texto(fd, "marca", 80), descripcion: texto(fd, "descripcion", 3000), precio_centavos: precio, moneda, enlace: sitio ?? null, stock, disponible: fd.get("disponible") === "on" && stock !== 0, publicado: fd.get("publicado") === "on" } };
 }
 
 /** Marca de dónde viene la visita: así el vendedor también la ve en las estadísticas de su página. */

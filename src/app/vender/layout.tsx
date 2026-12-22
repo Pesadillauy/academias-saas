@@ -6,6 +6,7 @@ const enlaces = [
   { href: "/vender/productos", texto: "Productos" },
   { href: "/vender/ventas", texto: "Ventas" },
   { href: "/vender/datos", texto: "Datos de tu tienda" },
+  { href: "/vender/cobros", texto: "Cobros y entregas" },
 ];
 
 /** Sin tienda creada, /vender es una página pública que cuenta cómo funciona. */

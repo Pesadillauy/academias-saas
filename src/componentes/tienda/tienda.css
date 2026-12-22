@@ -59,14 +59,13 @@
 .carrito-tienda{border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta);padding:6px 16px 16px;margin-bottom:16px}
 .carrito-tienda h2{padding:12px 0;font-size:16px;letter-spacing:-.01em}
 .carrito-tienda>p{margin-top:10px;font-size:13px;color:var(--suave)}
-.carrito-tienda>.boton{width:100%;margin-top:14px}
+.carrito-tienda>:is(.boton,.boton-2){width:100%;margin-top:14px}.carrito-tienda>.boton+.boton-2{margin-top:10px}
 .renglon{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--borde);font-size:14px}
 .renglon .producto-foto{width:64px;border-radius:12px;overflow:hidden}
 .renglon strong{display:block;overflow-wrap:anywhere}.renglon small{font-size:13px;color:var(--suave)}
 .unidades{display:flex;align-items:center;font-weight:700}
 .unidades button{display:grid;place-items:center;width:44px;height:44px;font-size:20px}.unidades span{min-width:22px;text-align:center}
 .resumen{position:sticky;top:calc(var(--alto) + 20px);display:grid;gap:12px;padding:20px;border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta)}
-.resumen h2{font-size:18px}
 .resumen dl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}.resumen dt{color:var(--suave)}.resumen dd{font-weight:700}
 .resumen p{font-size:14px;line-height:1.5;color:var(--suave)}
 
@@ -84,6 +83,20 @@
 .rubros-producto label:hover{background:#1c2028}.rubros-producto label:has(:checked){background:var(--texto);border-color:var(--texto);color:var(--tinta)}
 .rubros-producto label:has(:focus-visible){outline:2px solid var(--electrico);outline-offset:2px}
 .rubros-producto input{position:absolute;opacity:0;pointer-events:none}
+
+.tienda .rounded-xl h2,.resumen h2{font-size:17px;letter-spacing:-.01em}
+.compras{margin-top:16px;display:grid;gap:10px}
+.compra-fila{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);font-size:14px}
+.compra-fila:hover{border-color:#3b4352}
+.compra-fila .producto-foto{width:64px;border-radius:12px;overflow:hidden}
+.compra-fila strong{display:block;font-size:15px;overflow-wrap:anywhere}.compra-fila small{display:block;margin:3px 0 7px;font-size:13px;color:var(--suave)}
+.compra-fila b,.renglon>b{white-space:nowrap}
+.cuentas{border-top:1px solid var(--borde);padding-top:8px}.cuentas div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}.cuentas dt{color:var(--suave)}.cuentas dd{font-weight:700}
+.renglon:first-child{border-top:0}
+.opciones-entrega{display:grid;gap:10px}
+.opciones-entrega label{display:flex;gap:12px;align-items:center;min-height:56px;padding:12px 16px;border:1px solid #343b48;border-radius:14px;font-size:14px;color:var(--suave);cursor:pointer}
+.opciones-entrega strong{display:block;font-size:15px;color:var(--texto)}
+.opciones-entrega label:has(:checked){border-color:var(--electrico)}.opciones-entrega input{width:20px;height:20px;flex:none;accent-color:var(--electrico)}
 
 @media(max-width:830px){
   .productos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}

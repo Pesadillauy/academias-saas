@@ -21,7 +21,7 @@ export default async function Arrepentimiento() {
         : <FormularioArrepentimiento conCuenta={!!user} compras={compras.map(({ id, nombre }) => ({ id, nombre }))} />}
       <h2>Otros casos</h2>
       <p className="mt-3 leading-relaxed">Si pasó el plazo o hubo un problema con la compra, <Link className="underline underline-offset-4" href="/ayuda/pedir?tema=devolucion">pedí una devolución</Link>. Todas las reglas están en la <Link className="underline underline-offset-4" href="/legales/reembolsos">Política de reembolsos</Link>.</p>
-      <p className="mt-3 leading-relaxed">En la Tienda, cuando la venta se cierra directamente con el vendedor, avisale a él dentro del mismo plazo. Si no te responde, <Link className="underline underline-offset-4" href="/ayuda/pedir?tema=otro">escribinos</Link>.</p>
+      <p className="mt-3 leading-relaxed">Si pagaste en la Tienda, cancelala desde <Link className="underline underline-offset-4" href="/compras">Mis compras</Link>: tenés {DIAS_ARREPENTIMIENTO} días corridos desde que recibís el producto. Si la venta se cerró directamente con el vendedor, avisale a él dentro del mismo plazo. Si no te responde, <Link className="underline underline-offset-4" href="/ayuda/pedir?tema=otro">escribinos</Link>.</p>
     </section>
   );
 }

@@ -10,4 +10,6 @@ export async function register() {
   iniciarRelojDesafios();
   const { recordarTurnos } = await import("@/servicios/avisos");
   setInterval(() => void recordarTurnos().catch((e) => console.error("[turnos]", e instanceof Error ? e.message : e)), 5 * 60000).unref();
+  const { renovarConexiones } = await import("@/servicios/pedidos");
+  setInterval(() => void renovarConexiones().catch((e) => console.error("[cobros]", e instanceof Error ? e.message : e)), 12 * 3600000).unref();
 }
