@@ -7,6 +7,7 @@ import { contextoCreador, primerValor } from "@/componentes/creador/contexto";
 import { BotonLink, Encabezado, Etiqueta, Tarjeta, Vacio } from "@/componentes/ui/basicos";
 import { formatearMonto } from "@/dominio/dinero";
 import { porcentajeComision } from "@/dominio/planes/limites";
+import { normalizarVendedor } from "@/dominio/vendedor";
 
 interface Saldo { moneda: string; retenido_centavos: number; disponible_centavos: number; liquidado_centavos: number }
 
@@ -39,6 +40,8 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
   ]);
 
   const { data: pase, error: sinPases } = await supabase.from("pases_fundador").select("termina_en").eq("academia_id", academia.id).maybeSingle();
+  const { data: legal, error: sinColumna } = await supabase.from("academias").select("datos_vendedor").eq("id", academia.id).maybeSingle();
+  const faltanDatos = !sinColumna && academia.rol === "propietario" && !normalizarVendedor(legal?.datos_vendedor);
   const ofrecerPase = !pase && !sinPases && env.FOUNDER_PASS === "1" && academia.rol === "propietario";
   const plan = academia.plan;
   const limites = [
@@ -73,6 +76,13 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
             </Link>
           ))}
         </div>
+      )}
+
+      {faltanDatos && (
+        <Tarjeta className="mb-6 flex flex-wrap items-center justify-between gap-4 p-5">
+          <div className="min-w-0 flex-1 basis-64"><p className="font-semibold">Faltan tus datos como vendedor</p><p className="mt-1 text-sm text-suave">La ley pide que quien compra sepa a quién le compra. Son cuatro datos y se cargan una sola vez.</p></div>
+          <BotonLink href={`/panel/academia/${academia.id}/vendedor`}>Completar</BotonLink>
+        </Tarjeta>
       )}
 
       {(pase || ofrecerPase) && (

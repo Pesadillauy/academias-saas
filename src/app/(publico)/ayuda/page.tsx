@@ -14,6 +14,7 @@ export default function Ayuda() {
       <h1>¿En qué te ayudamos?</h1>
       <nav className="ayuda-accesos" aria-label="Accesos">
         <Link href="/ayuda/pedir"><strong>Escribinos</strong>Contanos qué pasó y te respondemos.</Link>
+        <Link href="/arrepentimiento"><strong>Botón de arrepentimiento</strong>Cancelá una compra de los últimos 10 días.</Link>
         <Link href="/ayuda/pedir?tema=devolucion"><strong>Pedir una devolución</strong>Elegís la compra y seguís el pedido.</Link>
         <Link href="/ayuda/pedir?tema=imagen"><strong>Sacar una foto mía</strong>También si no tenés cuenta.</Link>
         <Link href="/ayuda/pedidos"><strong>Mis pedidos</strong>Respuestas, avisos y tus denuncias.</Link>

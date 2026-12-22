@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { productosCarrito, type ProductoCarrito } from "@/acciones/tienda";
 import { Icono } from "@/componentes/ui/Icono";
 import { importe } from "@/dominio/local";
+import { MONEDA_PAGO } from "@/dominio/pedidos";
 import { MAX_UNIDADES, totales, whatsappPedido } from "@/dominio/tienda";
 import { Contacto } from "./Contacto";
 import { FotoProducto } from "./TarjetaProducto";
@@ -51,8 +52,10 @@ export function Carrito() {
                 </div>
               ))}
               {t.envios && <p>Envíos: {t.envios}</p>}
-              {t.whatsapp ? <Contacto className="boton" tipo="whatsapp" productos={suyos.map((p) => p.id)} href={whatsappPedido(t.whatsapp, suyos)}><Icono n="whatsapp" />Pedir por WhatsApp</Contacto>
-                : <p>Este vendedor atiende en su página. Abrí cada producto para comprarlo.</p>}
+              {t.pago && (suyos.every((p) => p.disponible && p.moneda === MONEDA_PAGO) ? <Link className="boton" href={`/tienda/comprar/${t.slug}`}>Comprar</Link>
+                : <p>Para pagar acá, quitá lo que no tiene stock o no está en pesos uruguayos.</p>)}
+              {t.whatsapp ? <Contacto className={t.pago ? "boton-2" : "boton"} tipo="whatsapp" productos={suyos.map((p) => p.id)} href={whatsappPedido(t.whatsapp, suyos)}><Icono n="whatsapp" />Pedir por WhatsApp</Contacto>
+                : !t.pago && <p>Este vendedor atiende en su página. Abrí cada producto para comprarlo.</p>}
             </section>
           );
         })}
@@ -60,10 +63,12 @@ export function Carrito() {
       <aside className="resumen" aria-label="Resumen">
         <h2>Resumen</h2>
         <dl>{totales(enCarrito).map((x) => <div key={x.moneda}><dt>Total en {x.moneda}</dt><dd>{importe(x)}</dd></div>)}</dl>
-        <p>Sin contar el envío: lo coordinás con cada vendedor.</p>
-        <button type="button" className="boton" disabled>Pagar en PulsoLook</button>
-        <p><Pronto /></p>
-        <p>Vas a poder pagar todo junto acá. Por ahora, la compra se cierra con cada vendedor.</p>
+        <p>Sin contar el envío.</p>
+        {tiendas.some((t) => t.pago) ? tiendas.length > 1 && <p>Cada tienda se paga por separado: son vendedores distintos.</p> : <>
+          <button type="button" className="boton" disabled>Pagar en PulsoLook</button>
+          <p><Pronto /></p>
+          <p>Pronto vas a poder pagar acá. Por ahora, la compra se cierra con cada vendedor.</p>
+        </>}
       </aside>
     </div>
   );

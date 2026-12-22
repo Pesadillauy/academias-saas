@@ -1,7 +1,7 @@
 import { rutaTurno, type TipoAviso } from "./actividad";
 import { PUNTOS_ACADEMIA, PUNTOS_PERSONA } from "./invitaciones";
 
-export type TipoAvisoCelular = TipoAviso | "mensaje" | "solicitud" | "aceptada" | "ayuda" | "gestion" | `mentoria_${"reservada" | "cambiada" | "cancelada" | "sin_horario" | "devolucion"}`;
+export type TipoAvisoCelular = TipoAviso | "mensaje" | "solicitud" | "aceptada" | "ayuda" | "gestion" | `mentoria_${"reservada" | "cambiada" | "cancelada" | "sin_horario" | "devolucion"}` | `pedido_${"nuevo" | "enviado" | "devolucion" | "reembolsado"}`;
 export interface AvisoPendiente { tipo: TipoAvisoCelular; actor: string | null; nombre: string; trabajo: string | null; texto: string | null }
 /** `tema`: un aviso nuevo del mismo tema reemplaza al anterior en vez de amontonarse. */
 export interface AvisoCelular { titulo: string; cuerpo: string; ruta: string; tema: string }
@@ -32,6 +32,10 @@ export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendien
     case "mentoria_cancelada": return mentoria(`Canceló la del ${texto}`);
     case "mentoria_sin_horario": return mentoria("Elegí otro horario o pedí tu dinero");
     case "mentoria_devolucion": return mentoria("Ya podés leer la corrección de tu trabajo");
+    case "pedido_nuevo": return { titulo: "¡Vendiste!", cuerpo: `Pedido ${texto} de ${quien}. Ya está pago.`, ruta: "/vender/ventas", tema: "pedido-" + texto };
+    case "pedido_enviado": return { titulo: `Pedido ${texto}`, cuerpo: "Tu pedido va en camino", ruta: "/compras", tema: "pedido-" + texto };
+    case "pedido_devolucion": return { titulo: `Pedido ${texto}`, cuerpo: `${quien} pidió la devolución`, ruta: "/vender/ventas", tema: "pedido-" + texto };
+    case "pedido_reembolsado": return { titulo: `Pedido ${texto}`, cuerpo: "Te devolvieron el dinero", ruta: "/compras", tema: "pedido-" + texto };
     case "comentario": return { ...conTexto("comentó tu trabajo"), ...deTrabajo };
     case "respuesta": return { ...conTexto("respondió tu comentario"), ...deTrabajo };
     case "mencion": return { ...conTexto("te mencionó"), ...deTrabajo };

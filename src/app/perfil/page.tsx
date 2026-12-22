@@ -21,6 +21,7 @@ export default async function Perfil({searchParams}:PageProps<"/perfil">){
    <Link className="panel-link" href="/oportunidades/mias">Modelos y trabajo</Link>
    <Link className="panel-link" href="/panel/vivos">Transmitir en vivo</Link>
    <Link className="panel-link" href="/panel">Panel docente</Link>
+   <Link className="panel-link" href="/compras">Mis compras en la tienda</Link>
    <Link className="panel-link" href="/vender">Vender productos</Link>
    {p?.rol==="admin"&&<Link className="panel-link" href="/admin">Administración</Link>}
   </>:<><p>Ingresá para ver tus clases, tus puntos y los certificados de tu cuenta.</p><div className="acciones">

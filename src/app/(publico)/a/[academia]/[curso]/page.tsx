@@ -15,9 +15,11 @@ import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { ProveedorTema, type Tema } from "@/componentes/tema/ProveedorTema";
 import { AntesDeEmpezar, EnNumeros, ParaQuien, QuienEnsena, Seccion, type Docente } from "@/componentes/curso/Detalles";
 import { Promedio, type Valoracion } from "@/componentes/curso/Estrellas";
+import { QuienVende } from "@/componentes/curso/QuienVende";
 import { Opiniones } from "@/componentes/curso/Opiniones";
 import { BotonLink, Etiqueta, MensajeError, Tarjeta } from "@/componentes/ui/basicos";
 import { accionDeAcceso, type ModeloAcceso } from "@/dominio/acceso/puede-acceder";
+import { DIAS_ARREPENTIMIENTO } from "@/dominio/cuidado";
 import { DIAS_GARANTIA, modulosEnGarantia } from "@/dominio/garantia";
 import { enlaceConsulta, MODALIDADES, normalizarFicha, proximoInicio } from "@/dominio/ficha";
 import { TarjetaMentoria } from "@/componentes/mentoria/TarjetaMentoria";
@@ -36,7 +38,7 @@ const cargar = cache(async (academia: string, slug: string) => {
   const supabase = await crearClienteServidor();
   return (await supabase
     .from("cursos")
-    .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, emite_certificado, estado, ficha, academias!inner(slug, nombre, tema, verificada, redes, ejemplo), rubros(*), perfiles:instructor_id(id, nombre, usuario, avatar_url, bio, oficio, experiencia, puntos_reputacion)")
+    .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, emite_certificado, estado, ficha, academias!inner(slug, nombre, tema, verificada, redes, ejemplo, datos_vendedor), rubros(*), perfiles:instructor_id(id, nombre, usuario, avatar_url, bio, oficio, experiencia, puntos_reputacion)")
     .eq("slug", slug)
     .eq("academias.slug", academia)
     .maybeSingle()).data;
@@ -78,7 +80,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
     tieneSuscripcion = Boolean(sus);
   }
   const [mentoria] = c.perfiles ? await ofertasMentoria(supabase, { docente: (c.perfiles as unknown as Docente).id }) : [];
-  const ac = c.academias as unknown as { slug: string; nombre: string; tema: Tema; verificada: boolean; redes: unknown };
+  const ac = c.academias as unknown as { slug: string; nombre: string; tema: Tema; verificada: boolean; redes: unknown; datos_vendedor: unknown };
   const instructor = c.perfiles as unknown as Docente | null;
   const ficha = normalizarFicha(c.ficha), inicio = proximoInicio(ficha, new Date().toLocaleDateString("en-CA", { timeZone: "America/Montevideo" }));
   const consulta = enlaceConsulta(normalizarRedes(ac.redes).whatsapp, c.titulo);
@@ -122,6 +124,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
               {cobrosDePrueba&&<p>Pago de prueba. No se realizará ningún cargo.</p>}<p>Incluye todas las clases del curso. Sin mensualidad ni cargos por clase.</p>
               {proveedorParaMoneda(precio.base.moneda) === "mercadopago" && <p>Pagá en hasta {CUOTAS_MAXIMAS} cuotas sin interés con tarjeta de crédito en Mercado Pago, según tu tarjeta.</p>}
               {ficha.modalidad === "online" && <p><strong>Garantía de {DIAS_GARANTIA} días.</strong> {sinPerder === 0 ? "Si el curso no es para vos y todavía no completaste módulos, te devolvemos el total." : sinPerder === 1 ? "Si el curso no es para vos y completaste hasta 1 módulo, te devolvemos el total." : `Si el curso no es para vos y completaste hasta ${sinPerder} módulos, te devolvemos el total.`} <Link className="underline underline-offset-4" href="/legales/reembolsos">Ver condiciones</Link></p>}
+              <p>Podés <Link className="underline underline-offset-4" href="/arrepentimiento">arrepentirte</Link> dentro de los {DIAS_ARREPENTIMIENTO} días corridos desde la compra.</p>
               {c.beneficios_compra?.length>0&&<><strong>Extras incluidos con la compra</strong><ul>{c.beneficios_compra.map((b:string,i:number)=><li key={i} className="mt-1 break-words">✓ {b}</li>)}</ul></>}
             </div>}
             <div className="mt-4 space-y-2">
@@ -144,6 +147,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
               </dl>
             )}
             {consulta && <a href={consulta} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-11 items-center justify-center rounded-lg border border-borde px-4 text-sm font-medium">Consultar por WhatsApp</a>}
+            {precio && <div className="mt-3"><QuienVende datos={ac.datos_vendedor} academia={ac.nombre} /></div>}
             <ul className="mt-4 space-y-1 text-sm text-suave">
               <li>• {modulos?.length ?? 0} {modulos?.length === 1 ? "módulo" : "módulos"} · {c.desbloqueo_secuencial?"Avanzás al completar los requisitos":"Todas las clases disponibles desde el inicio"}</li>
               {c.emite_certificado&&<li>• Certificado verificable al completar</li>}

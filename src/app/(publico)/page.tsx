@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Muro } from "@/componentes/comun/Muro";
 import { Bienvenida } from "@/componentes/inicio/Bienvenida";
@@ -5,10 +6,11 @@ import { TuDia } from "@/componentes/inicio/TuDia";
 import { Sugerencias } from "@/componentes/landing/InicioAcademia";
 import { Destacados } from "@/componentes/publicidad/Destacados";
 import { Novedades } from "@/componentes/tienda/Novedades";
+import { faltaAceptar } from "@/lib/aceptacion";
 import { env } from "@/lib/env";
 import { urlSitio } from "@/lib/rutas";
 import { jsonLd, organizacion } from "@/lib/seo";
-import { usuarioActual } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { alternates: { canonical: urlSitio("", env.NEXT_PUBLIC_SITIO_URL) } };
 
@@ -21,6 +23,7 @@ export default async function Inicio({ searchParams }: PageProps<"/">) {
       <Bienvenida rubro={typeof sp.rubro === "string" ? sp.rubro : undefined} />
     </>
   );
+  if (await faltaAceptar(await crearClienteServidor(), user.id)) redirect("/aceptar");
   return (
     <div className="inicio">
       <Suspense fallback={<div className="dia feed-carga" aria-busy="true"><i /></div>}><TuDia uid={user.id} /></Suspense>

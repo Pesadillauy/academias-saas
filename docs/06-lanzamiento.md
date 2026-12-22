@@ -18,7 +18,7 @@ Railway aplica solo las migraciones nuevas de `supabase/migrations` en cada publ
 Con Mux activo, el docente puede grabar su clase directa si el plan tiene `grabacion_vivos`. La grabación sale del teléfono del docente mientras transmite, así que usa más datos y batería. Si cierra la página antes de terminar la subida, el replay puede perderse.
 
 ## 4. Salas grandes: Daily (opcional)
-Sin proveedor, un vivo admite 4 alumnos. Comparación y costos en `docs/11-vivos.md`.
+Sin proveedor, un vivo admite 4 alumnos. Comparación y costos en `docs/13-vivos.md`.
 1. Variables: `PROVEEDOR_VIVO=daily`, `DAILY_API_KEY`, `DAILY_DOMINIO`.
 2. Crear el webhook por la API de Daily hacia `SITIO/api/webhooks/vivo/daily` con los eventos `meeting.started`, `participant.left` y `recording.ready-to-download`. Guardar el `hmac` en `DAILY_WEBHOOK_SECRET`.
 
@@ -48,6 +48,8 @@ La app envía: compra confirmada, práctica aprobada o a rehacer, y Founder Pass
 Las compras únicas admiten hasta 12 cuotas (`CUOTAS_MAXIMAS`). En Uruguay Mercado Pago solo las muestra si la cuenta que cobra tiene activado "Ofrecer cuotas sin interés" (Comisiones y cuotas, Checkout); si no, el cobro es siempre al contado. Está activado desde el 2026-12-22. El costo es de quien vende: 2,49 % que se suma al 4,99 % por cobro, y se descuenta de la venta. Quien compra no paga interés. Los planes se cobran todos los meses, sin cuotas.
 
 ## 8. Legales
-Textos en `src/contenido/legales.ts`. Son un borrador: los tiene que revisar un abogado antes de vender. `LEGAL_TITULAR`, `LEGAL_IDENTIFICACION`, `LEGAL_DOMICILIO` y `LEGAL_CORREO` completan los datos; mientras falte alguno, las páginas muestran "Versión preliminar". Al cambiar un texto, actualizar `VERSION_LEGAL`.
+Textos en `src/contenido/legales.ts`, escritos según la ley uruguaya. Qué pide cada ley, cómo se cumple y qué trámites quedan: `docs/11-legales-uruguay.md`. `LEGAL_TITULAR`, `LEGAL_IDENTIFICACION`, `LEGAL_DOMICILIO` y `LEGAL_CORREO` completan los datos; mientras falte alguno, las páginas muestran "Versión preliminar". No vender de verdad sin esos datos.
 
-Suponen ley uruguaya. Las comisiones y los plazos salen de la tabla `planes`.
+Al cambiar un texto, actualizar `VERSION_LEGAL`. Si el cambio es importante, también `VERSION_ACEPTACION` (`src/lib/aceptacion.ts`): todas las personas vuelven a aceptar al entrar.
+
+Las comisiones y los plazos salen de la tabla `planes`.

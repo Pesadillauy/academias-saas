@@ -4,8 +4,9 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { MAX_CARRITO, MAX_FOTOS_PRODUCTO, leerProducto, leerVendedor, type TipoConteo } from "@/dominio/tienda";
 import { slugificar } from "@/dominio/slug";
+import { cobrosDePrueba } from "@/lib/env";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
-import { buscarProductos, contextoConTienda, contextoVendedor, type ProductoTarjeta } from "@/lib/tienda";
+import { buscarProductos, contextoConTienda, contextoVendedor, tiendasConPago, type ProductoTarjeta } from "@/lib/tienda";
 import { subirImagen } from "@/servicios/imagenes";
 import { borrarFotos } from "@/servicios/perfil-publico";
 
@@ -105,16 +106,17 @@ export async function contarProducto(id: string, tipo: TipoConteo) {
   await (await crearClienteServidor()).rpc("contar_producto", { p_producto: id, p_tipo: tipo });
 }
 
-export type ProductoCarrito = Pick<ProductoTarjeta, "id" | "nombre" | "precio_centavos" | "moneda" | "disponible"> & { foto: string | null; vendedor: { slug: string; nombre: string; whatsapp: string | null; envios: string | null } };
+export type ProductoCarrito = Pick<ProductoTarjeta, "id" | "nombre" | "precio_centavos" | "moneda" | "disponible"> & { foto: string | null; vendedor: { slug: string; nombre: string; whatsapp: string | null; envios: string | null; pago: boolean } };
 /** Datos y precios de hoy de lo que hay en el carrito. Lo que ya no está a la venta no vuelve. */
 export async function productosCarrito(ids: string[]): Promise<ProductoCarrito[]> {
   const validos = z.array(uuid).max(MAX_CARRITO).safeParse(ids).data;
   if (!validos?.length) return [];
-  const { data, error } = await (await crearClienteServidor()).from("productos").select("id, nombre, precio_centavos, moneda, disponible, fotos, vendedores!inner(slug, nombre, whatsapp, envios, estado)")
+  const { data, error } = await (await crearClienteServidor()).from("productos").select("id, nombre, precio_centavos, moneda, disponible, fotos, vendedor_id, vendedores!inner(slug, nombre, whatsapp, envios, estado)")
     .in("id", validos).eq("publicado", true).eq("oculto", false).eq("vendedores.estado", "aprobado");
   if (error) throw new Error("No pudimos cargar el carrito");
-  return (data as unknown as (Omit<ProductoCarrito, "foto" | "vendedor"> & { fotos: string[]; vendedores: ProductoCarrito["vendedor"] })[])
-    .map(({ fotos, vendedores: v, ...p }) => ({ ...p, precio_centavos: Number(p.precio_centavos), foto: fotos[0] ?? null, vendedor: { slug: v.slug, nombre: v.nombre, whatsapp: v.whatsapp, envios: v.envios } }));
+  const filas = data as unknown as (Omit<ProductoCarrito, "foto" | "vendedor"> & { fotos: string[]; vendedor_id: string; vendedores: Omit<ProductoCarrito["vendedor"], "pago"> })[];
+  const conPago = await tiendasConPago(filas.map((p) => p.vendedor_id));
+  return filas.map(({ fotos, vendedor_id, vendedores: v, ...p }) => ({ ...p, precio_centavos: Number(p.precio_centavos), foto: fotos[0] ?? null, vendedor: { slug: v.slug, nombre: v.nombre, whatsapp: v.whatsapp, envios: v.envios, pago: conPago.has(vendedor_id) } }));
 }
 
 /** Para elegir un producto de la tienda al escribir una receta. */
@@ -144,6 +146,17 @@ export async function moderarProducto(fd: FormData) {
   if (error) volver(ADMIN, "error", error.message);
   revalidatePath("/", "layout");
   volver(ADMIN, "ok", fd.get("oculto") === "1" ? "Producto oculto" : "Producto visible");
+}
+
+/** Abrirla al público es una decisión de administración: pide cobros reales y una tienda lista. */
+export async function cambiarCompraDirecta(fd: FormData) {
+  const modo = z.enum(["apagada", "prueba", "abierta"]).safeParse(fd.get("modo")).data;
+  if (!modo) volver(ADMIN, "error", "Elegí una opción");
+  if (modo === "abierta" && cobrosDePrueba) volver(ADMIN, "error", "Mercado Pago está en modo de prueba. Primero hay que cargar las credenciales reales.");
+  const { data, error } = await (await crearClienteServidor()).from("tienda_config").update({ compra_directa: modo }).eq("id", true).select("id").maybeSingle();
+  if (error || !data) volver(ADMIN, "error", NO_GUARDO());
+  revalidatePath("/", "layout");
+  volver(ADMIN, "ok", modo === "abierta" ? "Listo: ya se puede pagar en PulsoLook" : modo === "prueba" ? "En prueba: solo administración puede comprar" : "La compra directa quedó apagada");
 }
 
 export async function guardarReglasTienda(fd: FormData) {

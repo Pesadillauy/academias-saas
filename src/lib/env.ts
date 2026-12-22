@@ -9,10 +9,13 @@ const esquema = z.object({
   /** "1" mientras la pasarela real use credenciales de prueba: la página avisa que no se mueve dinero. */
   PAGOS_DE_PRUEBA: z.enum(["0", "1"]).default("0"),
   PROVEEDOR_VIDEO: z.enum(["demo", "mux"]).default("demo"),
-  /** "demo": el video va directo del docente a cada alumno, sin proveedor. Ver docs/11-vivos.md. */
+  /** "demo": el video va directo del docente a cada alumno, sin proveedor. Ver docs/13-vivos.md. */
   PROVEEDOR_VIVO: z.enum(["demo", "daily"]).default("demo"),
   MERCADOPAGO_ACCESS_TOKEN: z.string().optional(),
   MERCADOPAGO_WEBHOOK_SECRET: z.string().optional(),
+  /** Aplicación con la que los vendedores conectan su cuenta. Sin las dos, la tienda no puede cobrar. */
+  MERCADOPAGO_CLIENT_ID: z.string().optional(),
+  MERCADOPAGO_CLIENT_SECRET: z.string().optional(),
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   MUX_TOKEN_ID: z.string().optional(),
@@ -52,6 +55,8 @@ export const env = esquema.parse({
   PROVEEDOR_VIVO: process.env.PROVEEDOR_VIVO || undefined,
   MERCADOPAGO_ACCESS_TOKEN: process.env.MERCADOPAGO_ACCESS_TOKEN,
   MERCADOPAGO_WEBHOOK_SECRET: process.env.MERCADOPAGO_WEBHOOK_SECRET,
+  MERCADOPAGO_CLIENT_ID: process.env.MERCADOPAGO_CLIENT_ID || undefined,
+  MERCADOPAGO_CLIENT_SECRET: process.env.MERCADOPAGO_CLIENT_SECRET || undefined,
   STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
   STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
   MUX_TOKEN_ID: process.env.MUX_TOKEN_ID,

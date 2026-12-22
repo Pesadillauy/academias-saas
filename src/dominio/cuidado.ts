@@ -61,16 +61,13 @@ export const nombreTema = (t: string) => nombresTema.get(t) ?? "Consulta";
 export const TEMAS_SIN_CUENTA = TEMAS_AYUDA.filter(([k]) => k !== "devolucion");
 export const esTema = (t: unknown): t is (typeof TEMAS_AYUDA)[number][0] => TEMAS_AYUDA.some(([k]) => k === t);
 
+export const DIAS_ARREPENTIMIENTO = 10;
 /**
- * Último día para arrepentirse de una compra a distancia en Uruguay: 5 días hábiles, contados desde el día siguiente.
- * No descuenta feriados, así que puede terminar antes de lo que corresponde: es una guía, no un rechazo automático.
+ * Hasta cuándo se puede cancelar una compra a distancia en Uruguay: 10 días corridos desde el día siguiente, hora de Montevideo.
+ * Ley 17.250, artículo 16, con el plazo que rige desde el 1/1/2027. Es más largo que el anterior, así que ya se aplica.
+ * La base calcula lo mismo en `en_arrepentimiento` (0070).
  */
 export function ultimoDiaArrepentimiento(compra: string): Date {
   const dia = new Date(Date.parse(compra) - 3 * 3600000);
-  for (let habiles = 0; habiles < 5;) {
-    dia.setUTCDate(dia.getUTCDate() + 1);
-    if (dia.getUTCDay() % 6) habiles++;
-  }
-  // El final de ese día en Montevideo.
-  return new Date(Date.UTC(dia.getUTCFullYear(), dia.getUTCMonth(), dia.getUTCDate() + 1, 3) - 1);
+  return new Date(Date.UTC(dia.getUTCFullYear(), dia.getUTCMonth(), dia.getUTCDate() + DIAS_ARREPENTIMIENTO + 1, 3) - 1);
 }

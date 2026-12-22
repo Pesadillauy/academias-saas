@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icono } from "@/componentes/ui/Icono";
 import { MAX_CARRITO } from "@/dominio/tienda";
@@ -13,6 +14,18 @@ export function BotonCarrito({ id }: { id: string }) {
   return (
     <>
       <button type="button" className="boton-2" onClick={() => { if (cambiar(id, 1)) contar(id, "carrito"); else setLleno(true); }}><Icono n="bolsa" />Agregar al carrito</button>
+      {lleno && <p role="alert" className="nota">Tu carrito ya tiene {MAX_CARRITO} productos. Quitá alguno para sumar este.</p>}
+    </>
+  );
+}
+
+/** Va directo a pagar, con lo que ya haya en el carrito de esa tienda. */
+export function ComprarAhora({ id, slug }: { id: string; slug: string }) {
+  const { items, cambiar } = useCarrito(), ir = useRouter();
+  const [lleno, setLleno] = useState(false);
+  return (
+    <>
+      <button type="button" className="boton" onClick={() => { if (items[id] || cambiar(id, 1)) { contar(id, "carrito"); ir.push(`/tienda/comprar/${slug}`); } else setLleno(true); }}>Comprar ahora</button>
       {lleno && <p role="alert" className="nota">Tu carrito ya tiene {MAX_CARRITO} productos. Quitá alguno para sumar este.</p>}
     </>
   );

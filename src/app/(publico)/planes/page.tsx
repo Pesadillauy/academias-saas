@@ -1,4 +1,5 @@
 import { metadatosPublicos } from "@/lib/seo";
+import Link from "next/link";
 import {cobrosDePrueba} from "@/lib/env";
 import { suscribirmePlan } from "@/acciones/inscripciones";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
@@ -60,6 +61,7 @@ export default async function Planes({ searchParams }: PageProps<"/planes">) {
       <Encabezado titulo="Planes" subtitulo="Para aprender sin límites o para vender tus cursos pagando menos comisión." />
       {cobrosDePrueba&&<p className="my-3 text-sm">Pagos de prueba · No se realizará ningún cargo.</p>}<MensajeError mensaje={typeof sp.error === "string" ? sp.error : undefined} />
       {bloque("alumno", "Para alumnos", "Acceso al catálogo multi-rubro y a clases en vivo.")}
+      <p className="mt-8 text-sm text-suave">El plan se renueva solo cada mes hasta que lo canceles. Lo cancelás cuando quieras desde <Link className="underline underline-offset-4" href="/ayuda/pedir?tema=pago">Ayuda</Link>, y tenés 10 días corridos desde la compra para <Link className="underline underline-offset-4" href="/arrepentimiento">arrepentirte</Link>.</p>
       {bloque("creador", "Para creadores y academias", "Más cursos, salas más grandes, grabación y menor comisión.")}
     </div>
   );

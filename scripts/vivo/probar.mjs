@@ -1,5 +1,5 @@
 // Transmite una clase de verdad en una copia local y le corta la señal a propósito.
-// Uso: node --env-file=.env.local scripts/vivo/probar.mjs <prueba> [turno]   (ver docs/11-vivos.md)
+// Uso: node --env-file=.env.local scripts/vivo/probar.mjs <prueba> [turno]   (ver docs/13-vivos.md)
 // Nunca contra la base real: crea alumnos de prueba y reinicia el servidor.
 import { execFileSync, spawn } from "node:child_process";
 import http from "node:http";

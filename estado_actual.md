@@ -92,10 +92,17 @@
 - **Garantía de 7 días** en cursos online de pago único: hasta el 20 % de los módulos completados y una vez por curso (`dominio/garantia.ts`). Está en la ficha, Ayuda y legales; `/admin/ayuda` dice si cada pedido entra. Cuenta módulos completados, no minutos vistos. Tiene que ser menor que `planes.dias_retencion` (14).
 - Falta probar en producción un reclamo completo y el correo.
 
+## Legales de Uruguay
+- `/arrepentimiento`: Botón de arrepentimiento, 10 días corridos, con o sin cuenta, al pie de todas las páginas. La devolución se sigue haciendo a mano.
+- `/aceptar`: la primera vez que alguien entra dice su fecha de nacimiento y acepta los textos; queda en `aceptaciones_legales`. Menos de 13 no puede, de 13 a 17 declara autorización. Se pide al ingresar y al abrir el inicio con sesión. La edad es una declaración, no se verifica.
+- De un menor no se aprenden gustos (`sumar_gusto`). Sin cuenta, se pregunta antes de guardar la cookie de gustos.
+- `/panel/academia/vendedor`: razón social, RUT, domicilio y correo de quien vende. Se ven en la ficha y en la mentoría antes de pagar.
+- Requiere `0070_legales.sql`, prueba `supabase/tests/legales.sql`. Detalle en `docs/11-legales-uruguay.md`.
+
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
 - Cursos: requisitos por módulo, orden, subida de video y revisión docente. Los módulos sin requisitos obligatorios se completan a mano.
-- Vivos directos, con o sin fecha, para hasta 4 alumnos a la vez. Se reconectan solos y siguen aunque el servidor se reinicie. Cómo probarlos, límites y costos: `docs/11-vivos.md`. Requiere `0061_vivos_directos.sql`.
+- Vivos directos, con o sin fecha, para hasta 4 alumnos a la vez. Se reconectan solos y siguen aunque el servidor se reinicie. Cómo probarlos, límites y costos: `docs/13-vivos.md`. Requiere `0061_vivos_directos.sql`.
 - Vivos: cierre, procesamiento y replay. La grabación necesita `PROVEEDOR_VIDEO=mux` y un plan con `grabacion_vivos`.
 - Correos de compra, corrección y Founder Pass; recuperar contraseña; SEO (sitemap, robots, Open Graph, JSON-LD).
 - Prueba SQL: `supabase/tests/lanzamiento.sql`.
@@ -140,7 +147,7 @@
 - Videollamada privada y paga con un docente que corrige el trabajo del alumno. El docente pone precio y duración en `/panel/mentorias`; el alumno reserva en `/mentoria/[id]` (listado en `/mentorias`, y tarjetas en el perfil, la academia y el curso).
 - Los horarios son los de la agenda de turnos (`/agenda/ajustes`): un turno tapa una mentoría y al revés. El lugar se guarda 30 minutos mientras se paga; si el pago entra tarde y ya no hay lugar, el alumno elige otro horario.
 - El alumno sube hasta 5 fotos o videos (bucket privado `mentorias`, solo los ven los dos) y el docente deja la corrección escrita en `/mentorias/[reserva]`.
-- Reglas: el alumno cambia o cancela con devolución total hasta 24 h antes. Si el docente cancela, el alumno elige otro horario o pide el dinero. Si el docente no entra en 15 minutos, puede pedir la devolución durante 7 días.
+- Reglas: el alumno cambia el horario hasta 24 h antes y cancela con devolución total hasta que empieza (arrepentimiento, `0070_legales.sql`). Si el docente cancela, el alumno elige otro horario o pide el dinero. Si el docente no entra en 15 minutos, puede pedir la devolución durante 7 días.
 - Comisión: la del plan, igual que en los cursos (confirmado 2026-12-22). La retención cuenta desde el día de la llamada.
 - Devoluciones: quedan en `/admin/mentorias`; se hacen a mano en Mercado Pago y se cierran solas con el webhook.
 - Sala: video directo entre los dos dispositivos, sin grabar, abre 10 minutos antes y cierra 15 después. La señalización vive en memoria: funciona con una sola instancia del servidor. En redes muy cerradas puede no conectar; con `PROVEEDOR_VIVO=daily` usa Daily.
@@ -149,7 +156,7 @@
 ## Español y portugués
 - Toda la página en portugués de Brasil además del español, incluidos correos, avisos y currículum. Se elige sola según el celular, se cambia en el pie o en Mi perfil, y `/pt` abre directo en portugués (sirve para compartir). Cómo sumar textos: `docs/10-idiomas.md`.
 - Queda en español lo que escriben las personas, Administración. Los precios siguen en la moneda de cada curso; cobrar en reales pide una cuenta de Mercado Pago de Brasil.
-- Los legales en portugués son una ayuda de lectura: falta adaptarlos a Brasil con un abogado. Conviene que alguien de Brasil lea los textos.
+- Los legales en portugués son una ayuda de lectura: falta adaptarlos a las leyes de Brasil antes de vender ahí. Conviene que alguien de Brasil lea los textos.
 - Google ve el sitio en español. Páginas propias en portugués para el buscador quedan para más adelante.
 - Requiere `0060_idioma.sql` (idioma de cada persona, para escribirle). Sin ella correos y avisos salen en español. Prueba: `supabase/tests/idioma.sql`.
 
@@ -167,10 +174,10 @@
 ## Tienda de marcas y vendedores
 - `/tienda` muestra productos por rubro, primero los de cada persona. Cualquiera arma su tienda en `/vender` (datos, productos, resultados) y **nada se ve hasta que se aprueba en `/admin/tienda`**. Si una tienda rechazada corrige sus datos, vuelve sola a la lista por revisar.
 - La compra se cierra con el vendedor por WhatsApp o en su página. Se cuentan por día vistas, consultas, visitas a su página y agregados al carrito (`producto_conteo`). Son aproximados y no prueban una venta.
-- **La compra directa está a la vista pero apagada**: carrito en el navegador, "Pagar en PulsoLook" deshabilitado y `/vender/ventas` con un ejemplo. No hay pedidos, cobros ni reparto detrás. Falta hacerlos, con envíos, devoluciones y facturación, y hablarlo con un contador.
+- **El pago adentro está hecho y en modo de prueba**: solo administración ve "Comprar" (`tienda_config.compra_directa`). Pedidos, stock, envío, devoluciones y comisión funcionan con la pasarela simulada; **falta probarlo contra Mercado Pago**, para lo que hay que cargar `MERCADOPAGO_CLIENT_ID` y `MERCADOPAGO_CLIENT_SECRET`. Abrirlo al público lo decide Agustín. Cobros, impuestos y pasos: `docs/12-tienda-cobros.md`.
 - La comisión es del 10 % (confirmada el 2026-12-22) y los vendedores ya la ven. Se cambia en `/admin/tienda` y se guarda en `tienda_config`.
 - Una receta puede enlazar un producto (`producto_id`) y muestra "Ver en la tienda" si sigue publicado.
-- Requiere `0055_tienda.sql`, prueba `supabase/tests/tienda.sql`. No cargar marcas inventadas ni sin su permiso.
+- Requiere `0055_tienda.sql` y `0065_tienda_pedidos.sql`, pruebas `supabase/tests/tienda.sql` y `tienda_pedidos.sql`. No cargar marcas inventadas ni sin su permiso.
 
 ## Instalar en el celular
 - La página se instala como app desde el navegador, sin tienda. `src/app/manifest.ts` define nombre, íconos (`public/app/`) y alcance: solo `/academias`, porque el dominio lo comparten otros proyectos. No cambiar su `id` ni mudar de dominio sin avisar: quien ya la instaló tendría que instalarla de nuevo.
@@ -187,7 +194,7 @@
 - Probados en la página el 2026-12-22: ingreso, inscripción, quiz, bloqueo de módulos, entrega con foto y su corrección, publicar trabajo e historia, historia aprobada visible para otra cuenta, mensajes con permiso previo, programar y cancelar un vivo, compra y suscripción simuladas con su reparto en el libro, y verificación de docentes. Falta: tocar Aprobar en una historia desde `/admin`, videos, pedir un retiro (el saldo se libera a los 14 días), publicidad (necesita un curso publicado propio) y transmitir un vivo.
 
 **Más adelante**
-- Dominio `pulsolook.com`, correo (Resend y DNS), WhatsApp y datos legales. Los textos legales son borradores y los tiene que revisar un abogado. Ver `docs/06-lanzamiento.md`.
+- Dominio `pulsolook.com`, correo (Resend y DNS), WhatsApp y datos legales. Los textos legales siguen la ley uruguaya; faltan los datos del titular y los trámites de `docs/11-legales-uruguay.md`.
 - Mux, necesario para subir videos y para el replay. Daily es opcional.
 - Probar Mercado Pago, Stripe, Mux, Daily y Resend: los adaptadores están escritos, sin validar contra las APIs reales.
 - Antes de cobrar de verdad, compensar en el libro el saldo de las ventas simuladas.
