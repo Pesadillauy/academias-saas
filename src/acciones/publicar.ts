@@ -89,9 +89,13 @@ export async function publicarTrabajo(f: FormData): Promise<Resultado> {
     await fotos.remove([ruta]);
     return { error: REINTENTAR };
   }
+  const desafio = campo(f, "desafio", 36);
+  const participa = UUID.test(desafio) ? await db.rpc("desafio_participar", { p_desafio: desafio, p_trabajo: id }) : null;
   despacharAvisos();
   revalidatePath("/", "layout");
-  return { ok: permiso.valor === "menor" ? "Recibimos tu trabajo. Como aparece un menor, lo revisamos antes de mostrarlo." : "Listo, tu trabajo ya está en la comunidad." };
+  if (participa?.error) return { ok: `Recibimos tu trabajo, pero no entró al desafío. ${participa.error.code === "PL001" ? participa.error.message : "Probá presentarlo desde la página del desafío"}.` };
+  if (permiso.valor === "menor") return { ok: "Recibimos tu trabajo. Como aparece un menor, lo revisamos antes de mostrarlo." };
+  return { ok: participa ? "Listo, tu trabajo ya está participando." : "Listo, tu trabajo ya está en la comunidad." };
 }
 
 /** Peso máximo de video que acepta hoy el bucket. */

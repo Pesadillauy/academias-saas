@@ -108,5 +108,14 @@ do $$ begin assert hay_bloqueo('00000000-0000-0000-0000-00000000000a', '00000000
 select pg_temp.soy('c');
 do $$ begin assert not hay_bloqueo('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b'), 'un tercero lo averigua'; end $$;
 reset role;
+
+-- Un trabajo retirado sale del desafío y no puede entrar a otro (0045).
+insert into desafios (id, titulo, consigna, empieza_en, cierra_envios_en, termina_en) values
+  ('d0000000-0000-0000-0000-000000000001', 'Prueba', 'Una consigna de prueba', now() - interval '1 day', now() + interval '1 day', now() + interval '2 days');
+insert into desafio_participaciones (trabajo, desafio, autor) values ('10000000-0000-0000-0000-000000000003', 'd0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a');
+update trabajos set estado = 'retirado' where id = '10000000-0000-0000-0000-000000000003';
+do $$ begin assert (select descalificada from desafio_participaciones), 'el retirado sigue en el desafío'; end $$;
+delete from desafio_participaciones;
+select pg_temp.falla($$insert into desafio_participaciones (trabajo, desafio, autor) values ('10000000-0000-0000-0000-000000000003', 'd0000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a')$$);
 select 'cuidado OK' as resultado;
 rollback;

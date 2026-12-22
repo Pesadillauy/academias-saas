@@ -16,6 +16,7 @@ import {enlacesRedes,vitrinaInstagram} from "@/dominio/redes";
 import {BotonTurno} from "@/componentes/turnos/BotonTurno";
 import {enlaceReserva} from "@/lib/turnos";
 import {Avatar} from "@/componentes/ui/Avatar";
+import {DesafiosGanados} from "@/componentes/desafios/DesafioInicio";
 import {Destacadas} from "@/componentes/red/Historias";
 import {Muro} from "@/componentes/comun/Muro";
 import {Insignias} from "@/componentes/invitar/Insignias";
@@ -57,6 +58,7 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  {p.bio&&<p>{p.bio}</p>}
  <Insignias perfil={p.id}/>
  {lugares?.some(l=>l.academias)&&<ul className="perfil-lugares" aria-label="Academias">{lugares.map(({academias:a})=>a&&<li key={a.slug}><Link href={"/a/"+a.slug}><Avatar nombre={a.nombre} foto={foto(a.logo_url)}/>{a.nombre}</Link></li>)}</ul>}
+ <DesafiosGanados db={db} persona={p.id}/>
  {!mio&&<BotonTurno href={reserva}/>}
  <Redes enlaces={enlaces} verLocal={local&&ruta+"?vista=local"}/>
  <div className="perfil-cuentas">{secciones.includes("trabajos")&&<Link href={ruta+"?vista=trabajos"}><b>{trabajos.count??0}</b>trabajos</Link>}<Link href={ruta+"?vista=seguidores"}><b>{seguidores.count??0}</b>seguidores</Link><Link href={ruta+"?vista=seguidos"}><b>{seguidos.count??0}</b>seguidos</Link></div>

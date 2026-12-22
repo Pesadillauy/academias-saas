@@ -261,7 +261,7 @@ alter table public.red_avisos
 alter table public.red_avisos alter column destino drop not null;
 -- Lo que ya estaba denunciado pasa al formato nuevo.
 do $$ begin
-  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'red_avisos' and column_name = 'trabajo') then
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'red_avisos' and column_name = 'trabajo' and is_generated = 'NEVER') then
     update red_avisos set
       tipo = case when trabajo is not null then 'trabajo' when motivo ~ '^Revisar (historia|toma) [0-9a-f-]{36}$' then 'medio' else 'perfil' end,
       elemento = case when trabajo is not null then trabajo when motivo ~ '^Revisar (historia|toma) [0-9a-f-]{36}$' then right(motivo, 36)::uuid else destino end,
@@ -273,6 +273,8 @@ do $$ begin
     alter table red_avisos drop column trabajo;
   end if;
 end $$;
+-- Se calcula sola: la usan los desafíos (0033).
+alter table public.red_avisos add column if not exists trabajo uuid generated always as (case when tipo = 'trabajo' then elemento end) stored;
 alter table public.red_avisos alter column tipo set not null, alter column elemento set not null;
 revoke all on public.red_avisos from authenticated;
 grant select on public.red_avisos to authenticated;

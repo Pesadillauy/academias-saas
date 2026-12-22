@@ -4,6 +4,7 @@ import { ActivarAvisos } from "@/componentes/avisos/ActivarAvisos";
 import { BotonSeguir } from "@/componentes/trabajo/BotonSeguir";
 import { Leida } from "@/componentes/trabajo/Leida";
 import { Avatar } from "@/componentes/ui/Avatar";
+import { Icono } from "@/componentes/ui/Icono";
 import { agruparAvisos, quienes, rutaTurno, tramo, type Aviso, type GrupoAvisos } from "@/dominio/actividad";
 import { PUNTOS_ACADEMIA, PUNTOS_PERSONA } from "@/dominio/invitaciones";
 import { haceCuanto } from "@/dominio/fecha";
@@ -16,7 +17,7 @@ type Fila = { id: string; tipo: Aviso["tipo"]; actor: string; trabajo: string | 
 
 const detalleTurno = (t: NonNullable<Fila["turnos"]>) => { const zona = t.turnos_agendas?.zona ?? "America/Montevideo"; return `${t.servicio}, ${nombreDia(diaDe(t.inicia, zona), true)} a las ${horaDe(t.inicia, zona)}`; };
 
-function frase(g: GrupoAvisos) {
+function frase(g: GrupoAvisos): React.ReactNode {
   const texto = g.texto && `: ${g.texto}`;
   switch (g.tipo) {
     case "gusta": return g.otras ? " le dieron me gusta a tu trabajo." : " le dio me gusta a tu trabajo.";
@@ -24,6 +25,7 @@ function frase(g: GrupoAvisos) {
     case "respuesta": return <> respondió tu comentario{texto}</>;
     case "mencion": return <> te mencionó{texto || " en su trabajo."}</>;
     case "seguidor": return " empezó a seguirte.";
+    case "desafio": return " Tu trabajo fue el más votado.";
     case "turno_nuevo": return <> reservó un turno{texto}</>;
     case "turno_pedido": return <> pidió un turno{texto}</>;
     case "turno_liberado": return <> canceló su turno{texto}</>;
@@ -72,8 +74,9 @@ export default async function Actividad() {
               const foto = g.trabajo ? fotos.get(g.trabajo) : undefined;
               return (
                 <li key={g.id} data-nueva={!g.leido || undefined}>
-                  <Link className="quien" href={"/perfil/" + g.actor} aria-label={"Perfil de " + g.nombre}><Avatar nombre={g.nombre} foto={g.foto} t={44} /></Link>
-                  <Link className="que" href={g.tipo.startsWith("turno") ? rutaTurno(g.tipo) : g.trabajo ? "/trabajo/" + g.trabajo : g.tipo.startsWith("invitado") ? "/invitar" : "/perfil/" + g.actor}><p><strong>{quienes(g)}</strong>{frase(g)} <time dateTime={g.creado}>{haceCuanto(g.creado, ahora)}</time></p></Link>
+                  {g.tipo === "desafio" ? <span className="premio"><Icono n="trofeo" t={22} /></span>
+                    : <Link className="quien" href={"/perfil/" + g.actor} aria-label={"Perfil de " + g.nombre}><Avatar nombre={g.nombre} foto={g.foto} t={44} /></Link>}
+                  <Link className="que" href={g.tipo.startsWith("turno") ? rutaTurno(g.tipo) : g.trabajo ? "/trabajo/" + g.trabajo : g.tipo.startsWith("invitado") ? "/invitar" : "/perfil/" + g.actor}><p><strong>{g.tipo === "desafio" ? "¡Ganaste el desafío!" : quienes(g)}</strong>{frase(g)} <time dateTime={g.creado}>{haceCuanto(g.creado, ahora)}</time></p></Link>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {foto ? <Link href={"/trabajo/" + g.trabajo} tabIndex={-1} aria-hidden><img src={foto} alt="" loading="lazy" /></Link>
                     : g.tipo === "seguidor" && <BotonSeguir destino={g.actor} sigo={seguidos.has(g.actor)} />}
