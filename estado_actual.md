@@ -104,7 +104,9 @@
 ## Legales de Uruguay
 - `/arrepentimiento`: Botón de arrepentimiento, 10 días corridos, con o sin cuenta, al pie de todas las páginas. La devolución se sigue haciendo a mano.
 - `/aceptar`: la primera vez que alguien entra dice su fecha de nacimiento y acepta los textos; queda en `aceptaciones_legales`. Menos de 13 no puede, de 13 a 17 declara autorización. Se pide al ingresar y al abrir el inicio con sesión. La edad es una declaración, no se verifica.
-- De un menor no se aprenden gustos (`sumar_gusto`). Sin cuenta, se pregunta antes de guardar la cookie de gustos.
+- De un menor no se aprenden gustos (`sumar_gusto`). 
+- Aviso de cookies (`AvisoCookies`, reglas en `dominio/cookies.ts`): a quien navega sin cuenta se le pregunta una vez, No y Sí iguales, y se cambia desde "Cookies" en el pie. Sin un Sí no se guardan los rubros que mira ni el anuncio por el que llegó; el enlace de una academia o de un amigo dura hasta cerrar el navegador. Toda cookie nueva que no haga falta para usar la página tiene que respetar ese permiso.
+- Instagram en las páginas de academias se carga con un toque si no hay sesión ni permiso.
 - `/panel/academia/vendedor`: razón social, RUT, domicilio y correo de quien vende. Se ven en la ficha y en la mentoría antes de pagar.
 - Requiere `0070_legales.sql`, prueba `supabase/tests/legales.sql`. Detalle en `docs/11-legales-uruguay.md`.
 
@@ -166,6 +168,7 @@
 - Cada academia tiene su enlace en `/panel/enlace` (`/con/<academia>` o `/con/<academia>/<curso>`): el alumno paga con descuento y la comisión es del 10 %. La publicidad que paga PulsoLook usa los enlaces de `/admin/campanas` (`/promo/<campaña>`): 50 %. Sin ninguno, la comisión del plan. Reglas en `docs/07-definiciones.md`; los números están en `origen_reglas`.
 - **Un anuncio sin su enlace de campaña no cuenta**: se cobra la comisión normal.
 - El docente ve cada venta con el alumno, el origen, la fecha y hora en que abrió el enlace y la comisión. Origen, comisión y descuento quedan escritos en la orden (`fijar_origen_orden`) y el cobro usa esa comisión.
+- Sin permiso de cookies, un anuncio no se recuerda y la venta cuenta como llegada por su cuenta: `/promo/…` lleva el dato en la dirección hasta que la persona responde el aviso.
 - La llegada se guarda en la cookie `pulso_llegadas` y pasa a la cuenta al ingresar o al comprar. Si alguien abre el enlace en un aparato y compra en otro sin haber ingresado antes, no queda registrado.
 - Requiere `0080_origen_alumnos.sql`, prueba `supabase/tests/origen_alumnos.sql`. Falta probarlo con un pago real de Mercado Pago.
 

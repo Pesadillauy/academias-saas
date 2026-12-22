@@ -1,5 +1,6 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
+import { COOKIE_PERMISO, conAnuncio, duracionEnlace } from "@/dominio/cookies";
 import { COOKIE_LLEGADAS, leerLlegadas, sumarLlegada } from "@/dominio/origen";
 import { env } from "@/lib/env";
 import { BASE_PATH, urlSitio } from "@/lib/rutas";
@@ -26,9 +27,19 @@ export async function llegar(req: NextRequest, enlace: { academia?: string; camp
   });
   if (error) console.error("[origen]", error.message);
   const llegada = (data as { id: string | null; destino: string }[] | null)?.[0];
+  const permiso = req.cookies.get(COOKIE_PERMISO)?.value;
+  // Un anuncio se recuerda solo si la persona aceptó las cookies. Si todavía no respondió, el aviso lo guarda cuando acepte.
+  if (llegada?.id && !user && enlace.campana && permiso !== "si") return seguir(permiso ? llegada.destino : conAnuncio(llegada.destino, llegada.id));
   const respuesta = seguir(llegada?.destino ?? respaldo);
   if (llegada?.id && !user) {
-    respuesta.cookies.set(COOKIE_LLEGADAS, sumarLlegada(previas, llegada.id), { path: BASE_PATH || "/", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 2592000 });
+    respuesta.cookies.set(COOKIE_LLEGADAS, sumarLlegada(previas, llegada.id), { path: BASE_PATH || "/", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", ...duracionEnlace(permiso) });
   }
   return respuesta;
+}
+
+/** De las llegadas de un navegador, las que vienen del enlace de una academia: esas no dependen del permiso de cookies. */
+export async function sinAnuncios(ids: string[]): Promise<string[]> {
+  if (!ids.length) return [];
+  const { data } = await crearClienteAdmin().from("llegadas").select("id").in("id", ids).not("academia_id", "is", null);
+  return ids.filter((id) => data?.some((l) => l.id === id));
 }

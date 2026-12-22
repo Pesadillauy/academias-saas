@@ -70,6 +70,6 @@ html[data-splash=visto] .pl-splash{display:none}
 .idiomas a{display:inline-flex;align-items:center;min-height:44px;padding-right:14px;color:var(--suave)}
 .idiomas a[aria-current]{color:var(--texto,#fff);font-weight:600}
 .pie nav{display:flex;flex-wrap:wrap;gap:0 22px}
-.pie a{display:inline-flex;align-items:center;min-height:44px}
-.pie a:hover{color:var(--texto)}
+.pie a,.pie nav button{display:inline-flex;align-items:center;min-height:44px}
+.pie a:hover,.pie nav button:hover{color:var(--texto)}
 @media(max-width:830px){

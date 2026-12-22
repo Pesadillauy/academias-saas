@@ -1,4 +1,5 @@
 "use client";
+import Link from "@/componentes/ui/Enlace";
 import { useActionState, useState } from "react";
 import { arrepentirse, type EstadoArrepentimiento } from "@/acciones/ayuda";
 
@@ -17,6 +18,7 @@ export function FormularioArrepentimiento({ conCuenta, compras }: { conCuenta: b
         <label>¿Qué compraste y cuándo?<textarea rows={3} minLength={5} maxLength={1500} required {...campo("texto")} /><small>No pongas datos de tu tarjeta.</small></label>
         <label className="trampa" aria-hidden>No completar<input name="sitio" tabIndex={-1} autoComplete="off" /></label>
       </>}
+      {!conCuenta && <p className="text-xs text-suave">Usamos estos datos solo para responderte. Quién los guarda y cómo borrarlos está en <Link className="underline" href="/legales/privacidad">Privacidad</Link>.</p>}
       {estado.error && <p role="alert">{estado.error}</p>}
       <button className="boton" disabled={enviando}>{enviando ? "Enviando…" : "Cancelar la compra"}</button>
     </form>

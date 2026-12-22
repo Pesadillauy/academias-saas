@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_IDIOMA, RUTA_IDIOMA } from "@/idiomas/idioma";
+import { COOKIE_PERMISO, duracionEnlace } from "@/dominio/cookies";
 import { COOKIE_CUENTA, COOKIE_INVITACION } from "@/dominio/invitaciones";
 
 /** Quien arma la vista previa al compartir un enlace no guarda cookies: ve la página sin redirigir. */
@@ -50,7 +51,7 @@ export async function proxy(request: NextRequest) {
   const conocido = request.cookies.has(COOKIE_CUENTA);
   if (uid && !conocido) respuesta.cookies.set(COOKIE_CUENTA, "1", { ...opciones, maxAge: 31536000 });
   const codigo = /^\/invitacion\/([a-f0-9]{10})$/.exec(request.nextUrl.pathname)?.[1];
-  if (codigo && !uid && !conocido) respuesta.cookies.set(COOKIE_INVITACION, codigo, { ...opciones, maxAge: 2592000 });
+  if (codigo && !uid && !conocido) respuesta.cookies.set(COOKIE_INVITACION, codigo, { ...opciones, ...duracionEnlace(request.cookies.get(COOKIE_PERMISO)?.value) });
   return respuesta;
 }
 

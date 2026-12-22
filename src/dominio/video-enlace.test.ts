@@ -8,9 +8,9 @@ it("reconoce los enlaces que da YouTube", () => {
 });
 
 it("reconoce Vimeo y conserva la clave de los ocultos", () => {
-  expect(videoInsertable("https://vimeo.com/76979871")).toBe("https://player.vimeo.com/video/76979871");
-  expect(videoInsertable("https://vimeo.com/76979871/a1b2c3")).toBe("https://player.vimeo.com/video/76979871?h=a1b2c3");
-  expect(videoInsertable("https://player.vimeo.com/video/76979871?h=a1b2c3")).toBe("https://player.vimeo.com/video/76979871?h=a1b2c3");
+  expect(videoInsertable("https://vimeo.com/76979871")).toBe("https://player.vimeo.com/video/76979871?dnt=1");
+  expect(videoInsertable("https://vimeo.com/76979871/a1b2c3")).toBe("https://player.vimeo.com/video/76979871?dnt=1&h=a1b2c3");
+  expect(videoInsertable("https://player.vimeo.com/video/76979871?h=a1b2c3")).toBe("https://player.vimeo.com/video/76979871?dnt=1&h=a1b2c3");
 });
 
 it("lo demás queda como archivo común", () => {

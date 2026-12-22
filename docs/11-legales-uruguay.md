@@ -10,6 +10,7 @@ Investigado el 2026-12-22 en fuentes oficiales (IMPO y gub.uy). Es una lectura d
 | Ley 17.250, arts. 24 a 26 | La publicidad se tiene que poder probar | Términos, publicidad |
 | [Decreto 167/021](https://www.impo.com.uy/bases/decretos-internacional/167-2021/1) y [Decreto 51/026](https://www.impo.com.uy/bases/decretos/51-2026/1) | Precio final, resumen y datos de quien vende antes de pagar, también si hay un intermediario | `/panel/academia/vendedor` y `QuienVende` |
 | [Ley 18.331](https://impo.com.uy/bases/leyes/18331-2008) | Consentimiento con constancia, informar para qué se usan los datos, responder en 5 días hábiles, cuidado al guardar datos afuera | `/aceptar`, `aceptaciones_legales`, Privacidad |
+| [Guía de cookies de la URCDP](https://www.gub.uy/unidad-reguladora-control-datos-personales/sites/unidad-reguladora-control-datos-personales/files/documentos/publicaciones/Guia%2Bcookies%2By%2Bperfiles.pdf) | Informar y pedir permiso antes de instalar cookies. No habla de las necesarias: las que hacen falta para algo que la persona pidió se ponen sin preguntar y se explican | Aviso de cookies y Privacidad, sección 7 |
 | Decreto 64/020 | Avisar una falla de seguridad a la URCDP en 72 horas y tener una evaluación de impacto | Privacidad, sección 12. Evaluación: borrador en los archivos del proyecto |
 | [Resolución 24/026 de la URCDP](https://www.gub.uy/unidad-reguladora-control-datos-personales/institucional/normativa/resolucion-n-24026-sobre-transparencia-responsabilidad-proactiva) | Explicar cómo se ordena lo que se ve y no perfilar a menores. Plazo: alrededor del 18/5/2027 | Privacidad, sección 4, y `sumar_gusto` |
 | Código de la Niñez, art. 11, y Ley 9.739, art. 21 | Cuidar la imagen de menores y pedir consentimiento expreso para usar un retrato | Permiso al publicar, revisión previa y "Sacar una foto mía" |
@@ -28,6 +29,9 @@ Si cambian los pesos de `dominio/gustos.ts` o del sorteo de publicidad, hay que 
 4. **Bolsa de trabajo:** el [Decreto 137/016](https://impo.com.uy/bases/decretos/137-2016) obliga a registrarse a las agencias de empleo y no aclara si alcanza a una página de avisos. Hay que consultarlo con el Ministerio de Trabajo. Si dice que sí, el [registro](https://www.gub.uy/tramites/registro-agencias-empleo-privadas) es gratis, pero pide certificación de un escribano. Mientras tanto, nunca cobrarle a quien busca trabajo.
 5. **Desafíos con premio o sorteo:** antes de hacerlos hay que ver si necesitan autorización de Defensa del Consumidor.
 6. **Vender en Brasil:** textos propios según la ley de ese país.
+
+## Revisado y no obliga
+- **Accesibilidad digital:** el [Decreto 406/022](https://www.impo.com.uy/bases/decretos/406-2022) alcanza al Estado; a los privados solo si se amplía.
 
 ## Lo que no está resuelto
 - La edad y la autorización del tutor son una declaración: no se verifican.

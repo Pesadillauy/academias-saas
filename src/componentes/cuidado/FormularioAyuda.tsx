@@ -31,6 +31,7 @@ export function FormularioAyuda({ tema: inicial, enlace, conCuenta, compras }: {
         {(d.tema === "imagen" || d.tema === "curso") && <label>Enlace de la publicación o del curso<input inputMode="url" maxLength={500} required={d.tema === "imagen"} {...campo("enlace")} /><small>Abrila y copiá la dirección de arriba. Si no podés, escribí el nombre de quien la publicó.</small></label>}
         <label>Contanos<textarea rows={6} minLength={10} maxLength={2000} required {...campo("texto")} />{PISTAS[d.tema] && <small>{PISTAS[d.tema]}</small>}</label>
         <label className="trampa" aria-hidden>No completar<input name="sitio" tabIndex={-1} autoComplete="off" /></label>
+        {!conCuenta && <p className="text-xs text-suave">Usamos estos datos solo para responderte. Quién los guarda y cómo borrarlos está en <Link className="underline" href="/legales/privacidad">Privacidad</Link>.</p>}
         {estado.error && <p role="alert">{estado.error}</p>}
         <button className="boton" disabled={enviando}>{enviando ? "Enviando…" : devolucion ? "Pedir la devolución" : "Enviar"}</button>
       </>}
