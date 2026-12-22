@@ -3,19 +3,29 @@
 export type Participante={cliente:string;oferta?:string};
 /** La clase terminó para todos; no es un problema de conexión. */
 export class ClaseTerminada extends Error {}
-export async function enviar(datos:Record<string,string>,signal?:AbortSignal){
+/** El servidor dijo que no (sin acceso, sala completa): insistir no cambia nada. */
+export class Rechazada extends Error {}
+/** Espera, pero vuelve enseguida si el dispositivo recupera internet o se deja de esperar. */
+export function dormir(ms:number,signal?:AbortSignal){
+ return new Promise<void>(resolve=>{
+  function listo(){clearTimeout(t);window.removeEventListener("online",listo);signal?.removeEventListener("abort",listo);resolve()}
+  const t=setTimeout(listo,ms);window.addEventListener("online",listo);signal?.addEventListener("abort",listo);
+  if(signal?.aborted)listo();
+ });
+}
+export async function enviar(datos:Record<string,string|boolean>,signal?:AbortSignal){
  const limitar=new AbortController();
  const cancelar=()=>limitar.abort();
  if(signal?.aborted)cancelar();
  signal?.addEventListener("abort",cancelar,{once:true});
- const timeout=setTimeout(cancelar,21000);
+ const timeout=setTimeout(cancelar,15000);
  try{
- const r=await fetch(conBase("/api/directo"),{method:"POST",headers:{"content-type":"application/json","x-academias":"directo"},body:JSON.stringify(datos),signal:limitar.signal,keepalive:["fin","salir"].includes(datos.op)});
+ const r=await fetch(conBase("/api/directo"),{method:"POST",headers:{"content-type":"application/json","x-academias":"directo"},body:JSON.stringify(datos),signal:limitar.signal,keepalive:datos.op==="fin"||datos.op==="salir"});
  if(!r.headers.get("content-type")?.includes("application/json"))throw new Error("Verificá tu sesión y tu conexión.");
  const data=await r.json();
- if(!r.ok)throw data.fin?new ClaseTerminada(data.mensaje):new Error(data.mensaje||"No se pudo conectar.");
+ if(!r.ok)throw data.fin?new ClaseTerminada(data.mensaje):[403,409].includes(r.status)?new Rechazada(data.mensaje):new Error(data.mensaje||"No se pudo conectar.");
  return data as {sesion:string;lista:Participante[];mensajes?:{id:string;nombre:string;texto:string;fijada:boolean}[];respuesta?:string};
- }catch(e){if(e instanceof TypeError||limitar.signal.aborted)throw new Error("Se interrumpió la conexión. Volvé a entrar.");throw e}
+ }catch(e){if(e instanceof TypeError||limitar.signal.aborted)throw new Error("Se interrumpió la conexión.");throw e}
  finally{clearTimeout(timeout);signal?.removeEventListener("abort",cancelar)}
 }
 export function conexion(){

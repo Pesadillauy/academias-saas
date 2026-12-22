@@ -5,12 +5,12 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
-import { adaptadorVivo } from "@/adaptadores/vivo";
+import { adaptadorVivo, hayProveedorVivo } from "@/adaptadores/vivo";
 import { estiloDeRubro, leerEstilo } from "@/dominio/estilo";
 import { leerFicha } from "@/dominio/ficha";
 import { TIPOS_CUENTA } from "@/dominio/retiros";
 import { slugificar } from "@/dominio/slug";
-import { capacidadSala } from "@/dominio/planes/limites";
+import { CAPACIDAD_DIRECTO, capacidadSala } from "@/dominio/planes/limites";
 import { contextoConAcademia, contextoCreador } from "@/componentes/creador/contexto";
 import { env } from "@/lib/env";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
@@ -516,7 +516,7 @@ export async function programarVivo(fd: FormData) {
   if (Number.isNaN(inicio.getTime())) fallar(ruta, "Fecha inválida");
   inicio.setMinutes(inicio.getMinutes() + (Number.isFinite(desfase) ? desfase : 0));
 
-  const capacidad = capacidadSala(academia.plan, d.capacidad);
+  const capacidad = capacidadSala(academia.plan, hayProveedorVivo ? d.capacidad : CAPACIDAD_DIRECTO);
   const grabar = d.grabar && academia.plan.grabacion_vivos;
 
   const { data: sesion, error } = await supabase
@@ -528,19 +528,20 @@ export async function programarVivo(fd: FormData) {
       anfitrion_id: usuario.id,
       titulo: d.titulo,
       inicia_en: inicio.toISOString(),
-      duracion_min: d.duracion_min,
+      duracion_min: hayProveedorVivo ? d.duracion_min : 60,
       capacidad,
       grabar,
+      proveedor: hayProveedorVivo ? "daily" : "directo",
     })
     .select("id")
     .single();
   if (error || !sesion) fallar(ruta, traducirError(error?.message ?? "No se pudo programar la sesión"));
 
-  try {
+  if (hayProveedorVivo) try {
     const vivo = adaptadorVivo();
     const expiraEn = new Date(inicio.getTime() + (d.duracion_min + 60) * 60_000);
     const sala = await vivo.crearSala({ sesionId: sesion.id, capacidad, grabar, expiraEn });
-    await supabase.from("sesiones_vivo").update({ sala_id_externo: sala.idExterno, proveedor: vivo.nombre }).eq("id", sesion.id);
+    await supabase.from("sesiones_vivo").update({ sala_id_externo: sala.idExterno }).eq("id", sesion.id);
   } catch (e) {
     fallar(ruta, `La sesión se guardó pero no se pudo crear la sala: ${(e as Error).message}`);
   }

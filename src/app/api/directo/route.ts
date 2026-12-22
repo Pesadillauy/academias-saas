@@ -2,27 +2,34 @@
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { contextoConAcademia } from "@/componentes/creador/contexto";
+import { CAPACIDAD_DIRECTO } from "@/dominio/planes/limites";
+import { sumarAsistencia } from "@/servicios/vivo";
 
 export const runtime = "nodejs";
 const id=z.string().uuid();
 const payload=z.discriminatedUnion("op",[
   z.object({op:z.literal("chat"),sesion:id,texto:z.string().trim().min(1).max(280).optional(),fijar:id.optional(),quitar:id.optional()}),
-  z.object({op:z.literal("iniciar"), academia:id, curso:id, titulo:z.string().trim().min(3).max(90)}),
+  z.object({op:z.literal("iniciar"), academia:id, curso:id, titulo:z.string().trim().min(3).max(90), programada:id.optional()}),
   z.object({op:z.literal("esperar"), sesion:id}),
   z.object({op:z.literal("fin"), sesion:id}),
   z.object({op:z.literal("expulsar"),sesion:id,cliente:id}),
   z.object({op:z.literal("salir"), sesion:id, cliente:id}),
-  z.object({op:z.literal("ver"), sesion:id, cliente:id, oferta:z.string().max(48000).optional()}),
+  z.object({op:z.literal("ver"), sesion:id, cliente:id, oferta:z.string().max(48000).optional(), conectado:z.boolean().optional()}),
   z.object({op:z.literal("respuesta"), sesion:id, cliente:id, respuesta:z.string().max(48000)}),
 ]);
-type Invitado={usuario:string; oferta:string; respuesta?:string; visto:number; aviso?:()=>void};
+type Invitado={usuario:string; oferta:string; respuesta?:string; visto:number; anotado:number; aviso?:()=>void};
 type Mensaje={id:string;nombre:string;texto:string;fijada:boolean};
 type Sala={mensajes?:Mensaje[];ultimo?:Map<string,number>;curso:string; docente:string; hasta:number; cupos:number; visto:number; clientes:Map<string,Invitado>; aviso?:()=>void};
 // Solo señalización efímera. No se guardan paquetes multimedia ni SDP en la base.
+// Si el servidor se reinicia, la sala se rearma sola con la fila de la clase y el aviso de cada persona.
 const salas=new Map<string,Sala>();
+const cerradas=new Set<string>();
+const DURACION=3600000, SIN_DOCENTE=120000, SIN_ALUMNO=40000, MAXIMO=CAPACIDAD_DIRECTO-1;
 const iniciando=new Set<string>();
 const error=(mensaje:string,status=400)=>Response.json({mensaje},{status});
 // `fin` le indica al alumno que la clase terminó (y no que falló su conexión).
+// Falla nuestra o de la base, no de la persona: la pantalla vuelve a probar sola.
+const reintentar=()=>error("No pudimos conectar. Probamos de nuevo…",503);
 const terminada=(mensaje="La clase terminó.")=>Response.json({mensaje,fin:true},{status:410});
 function pausa(obj:{aviso?:()=>void}){
   return new Promise<void>(resolve=>{
@@ -37,7 +44,7 @@ function retirar(s:Sala,clave:string){
 }
 async function cerrar(sesion:string,s:Sala){
   if(salas.get(sesion)!==s)return;
-  salas.delete(sesion);s.aviso?.();
+  cerradas.add(sesion);salas.delete(sesion);s.aviso?.();
   for(const c of s.clientes.values())c.aviso?.();
   await crearClienteAdmin().from("sesiones_vivo").update({estado:"finalizada"})
     .eq("id",sesion).eq("proveedor","directo").eq("anfitrion_id",s.docente).eq("estado","en_curso");
@@ -46,10 +53,34 @@ function vigilar(sesion:string,s:Sala){
   const reloj=setInterval(()=>{
     const ahora=Date.now();
     if(salas.get(sesion)!==s){clearInterval(reloj);return}
-    if(ahora>s.hasta||ahora-s.visto>48000){clearInterval(reloj);void cerrar(sesion,s);return}
-    for(const [clave,c] of s.clientes)if(ahora-c.visto>40000)retirar(s,clave);
+    if(ahora>s.hasta||ahora-s.visto>SIN_DOCENTE){clearInterval(reloj);void cerrar(sesion,s);return}
+    for(const [clave,c] of s.clientes)if(ahora-c.visto>SIN_ALUMNO)retirar(s,clave);
   },5000);
   reloj.unref();
+}
+function abrir(sesion:string,datos:Pick<Sala,"curso"|"docente"|"hasta"|"cupos">){
+  const s:Sala={...datos,visto:Date.now(),clientes:new Map()};
+  salas.set(sesion,s);vigilar(sesion,s);
+  return s;
+}
+/** La sala en memoria o, si el servidor se reinició en plena clase, una nueva armada desde la base. */
+async function buscar(sesion:string){
+  const viva=salas.get(sesion);
+  if(viva||cerradas.has(sesion))return viva;
+  const {data:f,error:fallo}=await crearClienteAdmin().from("sesiones_vivo").select("curso_id,anfitrion_id,inicia_en,capacidad")
+    .eq("id",sesion).eq("proveedor","directo").eq("estado","en_curso").maybeSingle();
+  if(fallo)throw fallo;
+  // Mientras se leía la base, otra persona pudo rearmarla o cerrarla.
+  if(!f||salas.has(sesion)||cerradas.has(sesion))return salas.get(sesion);
+  const hasta=Date.parse(f.inicia_en)+DURACION;
+  if(hasta<=Date.now())return;
+  return abrir(sesion,{curso:f.curso_id,docente:f.anfitrion_id,hasta,cupos:Math.min(MAXIMO,f.capacidad-1)});
+}
+/** La base no respondió: nadie pierde su lugar por eso. */
+function perdonar(s:Sala){
+  s.visto=Date.now();
+  for(const c of s.clientes.values())c.visto=s.visto;
+  return reintentar();
 }
 export async function POST(req:Request){
   if(req.headers.get("x-academias")!=="directo"||!req.headers.get("content-type")?.startsWith("application/json")||Number(req.headers.get("content-length"))>64000)return error("Solicitud inválida.");
@@ -59,34 +90,41 @@ export async function POST(req:Request){
   if(d.op==="iniciar"){
     const {supabase,usuario,academia}=await contextoConAcademia(d.academia);
     if(academia.id!==d.academia||!["propietario","instructor"].includes(academia.rol))return error("Necesitás permiso docente.",403);
-    const cupos=Math.min(4,academia.plan.max_participantes_vivo-1);
+    const cupos=Math.min(MAXIMO,academia.plan.max_participantes_vivo-1);
     if(!(cupos>0))return error("El plan no ofrece lugares para alumnos.",403);
+    // Una clase propia que quedó colgada (se cerró el navegador, se apagó el celular) no impide empezar otra.
+    for(const [clave,s] of salas)if(s.docente===usuario.id&&Date.now()-s.visto>25000)await cerrar(clave,s);
     if(iniciando.has(usuario.id)||Array.from(salas.values()).some(s=>s.docente===usuario.id))return error("Ya hay una clase iniciada. Cerrala o esperá un minuto para volver a empezar.",409);
     iniciando.add(usuario.id);
     try{
       const {data:curso}=await supabase.from("cursos").select("id").eq("id",d.curso).eq("academia_id",academia.id).eq("estado","publicado").maybeSingle();
       if(!curso)return error("Elegí un curso publicado de tu academia.",403);
-      const {data:sesion,error:fallo}=await supabase.from("sesiones_vivo").insert({
-        academia_id:academia.id,curso_id:curso.id,anfitrion_id:usuario.id,titulo:d.titulo,
-        inicia_en:new Date().toISOString(),duracion_min:60,capacidad:cupos+1,estado:"en_curso",proveedor:"directo",grabar:false
-      }).select("id").single();
+      await supabase.from("sesiones_vivo").update({estado:"finalizada"}).eq("anfitrion_id",usuario.id).eq("proveedor","directo").eq("estado","en_curso");
+      const fila={anfitrion_id:usuario.id,inicia_en:new Date().toISOString(),duracion_min:60,capacidad:cupos+1,estado:"en_curso",proveedor:"directo",grabar:false};
+      const tabla=supabase.from("sesiones_vivo");
+      const {data:sesion,error:fallo}=await(d.programada
+        ?tabla.update(fila).eq("id",d.programada).eq("curso_id",curso.id).eq("estado","programada")
+        :tabla.insert({...fila,academia_id:academia.id,curso_id:curso.id,titulo:d.titulo})).select("id").single();
       if(!sesion||fallo)return error("No se pudo abrir la clase. Revisá tus permisos.",409);
-      const s:Sala={curso:d.curso,docente:usuario.id,visto:Date.now(),hasta:Date.now()+3600000,cupos,clientes:new Map()};
-      salas.set(sesion.id,s);vigilar(sesion.id,s);
+      abrir(sesion.id,{curso:d.curso,docente:usuario.id,hasta:Date.now()+DURACION,cupos});
       return Response.json({sesion:sesion.id});
     }finally{iniciando.delete(usuario.id)}
   }
   const db=await crearClienteServidor();
-  const {data:{user}}=await db.auth.getUser();
-  if(!user)return error("Volvé a iniciar sesión.",401);
-  const s=salas.get(d.sesion);
+  const [{data:{user},error:sinSesion},s]=await Promise.all([db.auth.getUser(),buscar(d.sesion).catch(()=>null)]);
+  if(s===null)return reintentar();
+  if(!user){
+    const estado=sinSesion?.status??0;
+    return estado>=400&&estado<500&&estado!==429?error("Volvé a iniciar sesión.",401):s?perdonar(s):reintentar();
+  }
   if(!s||s.hasta<=Date.now())return terminada("La clase terminó o se interrumpió.");
   const docente=s.docente===user.id;
   if(d.op==="fin"){
     if(!docente)return error("Solo el anfitrión puede finalizar.",403);
     await cerrar(d.sesion,s);return Response.json({ok:true});
   }
-  const {data:puede}=await db.rpc(docente?"es_staff_curso":"tiene_acceso_curso",{p_curso:s.curso});
+  const {data:puede,error:sinDato}=await db.rpc(docente?"es_staff_curso":"tiene_acceso_curso",{p_curso:s.curso});
+  if(sinDato)return perdonar(s);
   if(!puede){
     if(docente)await cerrar(d.sesion,s);
     else for(const [clave,c] of s.clientes)if(c.usuario===user.id)retirar(s,clave);
@@ -127,12 +165,19 @@ export async function POST(req:Request){
   if(c&&c.usuario!==user.id)return error("Acceso denegado.",403);
   if(d.op==="salir"){if(c)retirar(s,d.cliente);return Response.json({ok:true})}
   if(!c){
-    if(!d.oferta)return error("Volvé a entrar a la clase.",410);
+    // Ya recibe el video y el servidor no lo conoce (se reinició): recupera su lugar sin cortar la imagen.
+    if(!d.oferta&&!d.conectado)return error("Volvé a entrar a la clase.",410);
     for(const [k,v] of s.clientes)if(v.usuario===user.id)retirar(s,k);
-    if(s.clientes.size>=s.cupos)return error("La sala está completa.",409);
-    c={oferta:d.oferta,usuario:user.id,visto:Date.now()};s.clientes.set(d.cliente,c);s.aviso?.();
+    if(!d.conectado&&s.clientes.size>=s.cupos)return error("La sala está completa.",409);
+    c={oferta:d.oferta??"",...(!d.oferta&&{respuesta:"ya conectado"}),usuario:user.id,visto:Date.now(),anotado:Date.now()};s.clientes.set(d.cliente,c);s.aviso?.();
   }
   c.visto=Date.now();
+  if(!d.conectado)c.anotado=c.visto;
+  else if(c.visto-c.anotado>=60000){
+    const minutos=Math.floor((c.visto-c.anotado)/60000);
+    c.anotado+=minutos*60000;
+    void sumarAsistencia(d.sesion,user.id,minutos).catch(e=>console.error("[vivo] asistencia",e instanceof Error?e.message:e));
+  }
   if(!d.oferta||!c.respuesta)await pausa(c);
   if(!salas.has(d.sesion))return terminada();
   if(!s.clientes.has(d.cliente))return error("La conexión terminó.",410);

@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 const id = z.guid();
 const comun = { reserva: id, cliente: id };
 const pedido = z.discriminatedUnion("op", [
-  z.object({ op: z.literal("entrar"), ...comun }),
+  z.object({ op: z.literal("entrar"), ...comun, ronda: id.optional() }),
   z.object({ op: z.literal("ver"), ...comun }),
   z.object({ op: z.literal("senal"), ...comun, ronda: id, sdp: z.string().max(48000) }),
   z.object({ op: z.literal("reiniciar"), ...comun, ronda: id }),
@@ -24,6 +24,7 @@ const salas = new Map<string, Sala>();
 const AUSENTE = 15_000;
 
 const error = (mensaje: string, status: number, extra: object = {}) => Response.json({ mensaje, ...extra }, { status });
+const reintentar = () => error("No pudimos conectar. Probamos de nuevo…", 503);
 const nuevaRonda = (s: Sala) => { s.ronda = crypto.randomUUID(); s.oferta = s.respuesta = undefined; };
 const presente = (l: Lado | undefined, ahora: number) => !!l && ahora - l.visto < AUSENTE;
 
@@ -33,19 +34,26 @@ export async function POST(req: Request) {
   if (!r.success) return error("Solicitud inválida", 400);
   const d = r.data, ahora = Date.now();
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
-  if (!user) return error("Volvé a iniciar sesión", 401, { fin: true });
+  const { data: { user }, error: sinSesion } = await db.auth.getUser();
+  if (!user) {
+    // Si lo que falló es la base, la llamada no se corta: la pantalla vuelve a probar sola.
+    const estado = sinSesion?.status ?? 0;
+    return estado >= 400 && estado < 500 && estado !== 429 ? error("Volvé a iniciar sesión", 401, { fin: true }) : reintentar();
+  }
 
   if (d.op === "entrar") {
     const { data: rol, error: e } = await db.rpc("mentoria_entrar", { p_reserva: d.reserva });
-    if (e) return error(e.message, 403, { fin: true });
-    const { data: fila } = await db.from("mentoria_reservas").select("termina_en").eq("id", d.reserva).single();
+    // P0001: lo rechazó la función de la base. Cualquier otra cosa es una falla pasajera.
+    if (e) return e.code === "P0001" ? error(e.message, 403, { fin: true }) : reintentar();
+    const { data: fila, error: sinFila } = await db.from("mentoria_reservas").select("termina_en").eq("id", d.reserva).single();
+    if (sinFila) return reintentar();
     if (!fila) return error("Esta videollamada no está disponible", 403, { fin: true });
     for (const [clave, s] of salas) if (s.hasta < ahora) salas.delete(clave);
-    const s = salas.get(d.reserva) ?? { hasta: 0, ronda: "" };
+    const s = salas.get(d.reserva) ?? { hasta: 0, ronda: d.ronda ?? "" };
     s.hasta = cierreSala(fila);
     s[rol as Rol] = { usuario: user.id, cliente: d.cliente, visto: ahora };
-    nuevaRonda(s);
+    // El servidor se reinició y la imagen sigue: se rearma la sala sin cortar la llamada.
+    if (!d.ronda || d.ronda !== s.ronda) nuevaRonda(s);
     salas.set(d.reserva, s);
     return Response.json({ rol });
   }

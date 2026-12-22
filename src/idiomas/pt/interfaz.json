@@ -1631,7 +1631,6 @@
   "Escribí tu pregunta": "Escreva sua pergunta",
   "Verificá tu sesión y tu conexión.": "Verifique sua sessão e sua conexão.",
   "No se pudo conectar.": "Não foi possível conectar.",
-  "Se interrumpió la conexión. Volvé a entrar.": "A conexão foi interrompida. Entre de novo.",
   "No se pudo configurar la transmisión.": "Não foi possível configurar a transmissão.",
   "● EN VIVO": "● AO VIVO",
   "Entrar a la clase": "Entrar na aula",
@@ -2832,5 +2831,18 @@
   "Ver condiciones": "Ver condições",
   "Si el curso no es para vos y todavía no completaste módulos, te devolvemos el total.": "Se o curso não for para você e você ainda não concluiu nenhum módulo, devolvemos o valor total.",
   "Si el curso no es para vos y completaste hasta 1 módulo, te devolvemos el total.": "Se o curso não for para você e você concluiu até 1 módulo, devolvemos o valor total.",
-  "Si el curso no es para vos y completaste hasta {0} módulos, te devolvemos el total.": "Se o curso não for para você e você concluiu até {0} módulos, devolvemos o valor total."
+  "Si el curso no es para vos y completaste hasta {0} módulos, te devolvemos el total.": "Se o curso não for para você e você concluiu até {0} módulos, devolvemos o valor total.",
+  "alumnos a la vez, durante 60 minutos. El día de la clase la empezás desde esta página.": "alunos ao mesmo tempo, durante 60 minutos. No dia da aula, você começa por esta página.",
+  "Preparar y empezar": "Preparar e começar",
+  "Se cortó la señal. Reconectando…": "O sinal caiu. Reconectando…",
+  "No pudimos recuperar la señal. Revisá tu conexión y volvé a entrar.": "Não conseguimos recuperar o sinal. Verifique sua conexão e entre de novo.",
+  "No pudimos conectar. Probá otra red y volvé a entrar.": "Não conseguimos conectar. Tente outra rede e entre de novo.",
+  "Conectando con tu docente…": "Conectando com o professor…",
+  "Empieza el": "Começa em",
+  "Tu docente todavía no empezó. Dejá esta página abierta: cuando empiece, vas a poder entrar desde acá.": "O professor ainda não começou. Deixe esta página aberta: quando começar, você poderá entrar por aqui.",
+  "Tu conexión está fallando. No cierres esta pantalla: la clase sigue y se reconecta sola.": "Sua conexão está falhando. Não feche esta tela: a aula continua e se reconecta sozinha.",
+  "Se apagó tu cámara.": "Sua câmera desligou.",
+  "Volver a prenderla": "Ligar de novo",
+  "Se interrumpió la conexión.": "A conexão foi interrompida.",
+  "No pudimos conectar. Probamos de nuevo…": "Não conseguimos conectar. Tentando de novo…"
 }

@@ -18,6 +18,7 @@ Railway aplica solo las migraciones nuevas de `supabase/migrations` en cada publ
 Con Mux activo, el docente puede grabar su clase directa si el plan tiene `grabacion_vivos`. La grabación sale del teléfono del docente mientras transmite, así que usa más datos y batería. Si cierra la página antes de terminar la subida, el replay puede perderse.
 
 ## 4. Salas grandes: Daily (opcional)
+Sin proveedor, un vivo admite 4 alumnos. Comparación y costos en `docs/11-vivos.md`.
 1. Variables: `PROVEEDOR_VIVO=daily`, `DAILY_API_KEY`, `DAILY_DOMINIO`.
 2. Crear el webhook por la API de Daily hacia `SITIO/api/webhooks/vivo/daily` con los eventos `meeting.started`, `participant.left` y `recording.ready-to-download`. Guardar el `hmac` en `DAILY_WEBHOOK_SECRET`.
 

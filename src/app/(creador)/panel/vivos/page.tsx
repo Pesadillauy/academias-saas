@@ -2,6 +2,8 @@ import { Estudio } from "@/componentes/vivo/Estudio";
 import Link from "next/link";
 import { adaptadorVideo } from "@/adaptadores/video";
 import { cancelarVivo, finalizarVivo, programarVivo } from "@/acciones/creador";
+import { CAPACIDAD_DIRECTO } from "@/dominio/planes/limites";
+import { hayProveedorVivo } from "@/adaptadores/vivo";
 import { faseVivo, type EstadoVideo } from "@/dominio/vivo/fase";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
@@ -32,12 +34,13 @@ export default async function VivosPanel({ searchParams }: { searchParams: Promi
   const listaCursos = (cursos ?? []) as unknown as { id: string; estado:string; titulo: string; modulos: { id: string; titulo: string; orden: number }[] }[];
 
   const publicados=listaCursos.filter(c=>c.estado==="publicado").map(({id,titulo})=>({id,titulo}));
+  const elegida=sesiones.find(s=>s.id===primerValor(sp.sesion)&&s.proveedor==="directo"&&s.fase==="programado");
   return (
     <>
       <Encabezado titulo="Clases en vivo" subtitulo="Prepará tu cámara y elegí un curso para empezar ahora." />
       <Avisos sp={sp} />
       {plan.max_participantes_vivo>1&&["propietario","instructor"].includes(academia.rol)&&publicados.length>0?
-        <Estudio key={usuario.id+academia.id} academia={academia.id} cursos={publicados} cupos={Math.min(4,plan.max_participantes_vivo-1)} grabacion={plan.grabacion_vivos&&adaptadorVideo().admiteSubidas}/>:
+        <Estudio key={usuario.id+academia.id+(elegida?.id??"")} programada={elegida&&{id:elegida.id,titulo:elegida.titulo,curso:elegida.curso_id,grabar:elegida.grabar}} academia={academia.id} cursos={publicados} cupos={Math.min(CAPACIDAD_DIRECTO,plan.max_participantes_vivo)-1} grabacion={plan.grabacion_vivos&&adaptadorVideo().admiteSubidas}/>:
         <p className="mb-5 text-suave">Para transmitir necesitás un curso publicado, permiso de docente y un plan con capacidad para alumnos.</p>}
 
       {plan.max_participantes_vivo > 0 && listaCursos.length > 0 && (
@@ -68,12 +71,12 @@ export default async function VivosPanel({ searchParams }: { searchParams: Promi
             <Campo etiqueta="Fecha y hora">
               <Input name="inicia_en" type="datetime-local" required />
             </Campo>
-            <Campo etiqueta="Duración (minutos)">
+            {hayProveedorVivo ? <><Campo etiqueta="Duración (minutos)">
               <Input name="duracion_min" type="number" min={5} max={480} defaultValue={60} />
             </Campo>
             <Campo etiqueta="Capacidad" ayuda={`Máximo de tu plan: ${plan.max_participantes_vivo}`}>
               <Input name="capacidad" type="number" min={1} max={plan.max_participantes_vivo} defaultValue={Math.min(25, plan.max_participantes_vivo)} />
-            </Campo>
+            </Campo></> : <p className="text-sm text-suave md:col-span-2">Hasta {Math.min(CAPACIDAD_DIRECTO, plan.max_participantes_vivo) - 1} alumnos a la vez, durante 60 minutos. El día de la clase la empezás desde esta página.</p>}
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="grabar" disabled={!plan.grabacion_vivos} />
               Grabar y dejar el replay en el módulo {!plan.grabacion_vivos && <span className="text-suave">(plan Pro o superior)</span>}
@@ -103,6 +106,7 @@ export default async function VivosPanel({ searchParams }: { searchParams: Promi
                 <Etiqueta color={ESTADO[s.estado][1]}>{ESTADO[s.estado][0]}</Etiqueta>
                 {s.estado === "finalizada" && s.fase === "procesando" && <Etiqueta color="ambar">Preparando replay</Etiqueta>}
                 {s.estado === "finalizada" && s.fase === "replay" && <Link href={`/aula/${s.curso_id}/vivo/${s.id}/replay`} className="text-sm underline">Ver replay</Link>}
+                {s.proveedor === "directo" && s.fase === "programado" && <Link href={`/panel/vivos?academia=${academia.id}&sesion=${s.id}`} className="text-sm underline">Preparar y empezar</Link>}
                 {s.proveedor !== "directo" && s.sala_id_externo && (s.estado === "programada" || s.estado === "en_curso") && <Link href={`/aula/${s.curso_id}/vivo/${s.id}`} className="text-sm underline">Entrar a la sala</Link>}
                 {s.proveedor !== "directo" && (s.estado === "en_curso" || (s.estado === "programada" && Date.parse(s.inicia_en) <= new Date().getTime())) && (
                   <form action={finalizarVivo}>

@@ -83,7 +83,6 @@ await curso({ academia_id: nail, rubro_id: await rubro("unas"), instructor_id: d
 const m3 = ok(await admin.from("modulos").select("id").eq("curso_id", fade).eq("orden", 3).single());
 if (!(await admin.from("sesiones_vivo").select("id").eq("curso_id", fade).maybeSingle()).data) {
   const inicio = new Date(Date.now() + 2 * 86400000);
-  const s = ok(await admin.from("sesiones_vivo").insert({ academia_id: fadeLab, curso_id: fade, modulo_id: m3.id, anfitrion_id: docente, titulo: "Skin fade en vivo con Martín", inicia_en: inicio.toISOString(), duracion_min: 60, capacidad: 50 }).select("id").single());
-  ok(await admin.from("sesiones_vivo").update({ sala_id_externo: `academias-demo-${s.id.slice(0, 8)}` }).eq("id", s.id));
+  ok(await admin.from("sesiones_vivo").insert({ academia_id: fadeLab, curso_id: fade, modulo_id: m3.id, anfitrion_id: docente, titulo: "Skin fade en vivo con Martín", inicia_en: inicio.toISOString(), duracion_min: 60, capacidad: 5, proveedor: "directo" }));
 }
 console.log("Datos de ejemplo listos. Usuarios (clave en DEMO_CLAVE): docente@demo.com, unas@demo.com, alumna@demo.com");

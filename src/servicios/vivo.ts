@@ -22,6 +22,16 @@ export async function estadoSesion(supabase: SupabaseClient, sesionId: string, c
   return { sesion, video, fase: faseVivo(sesion, video?.estado ?? null) };
 }
 
+/** Suma minutos de asistencia y revisa si con eso cumple el requisito del módulo. */
+export async function sumarAsistencia(sesionId: string, perfilId: string, minutos: number) {
+  const db = crearClienteAdmin();
+  const { data: previa } = await db.from("asistencias_vivo").select("minutos").eq("sesion_id", sesionId).eq("perfil_id", perfilId).maybeSingle();
+  const { error } = await db.from("asistencias_vivo").upsert({ sesion_id: sesionId, perfil_id: perfilId, minutos: (previa?.minutos ?? 0) + minutos }, { onConflict: "sesion_id,perfil_id" });
+  if (error) throw new Error(error.message);
+  const { error: e } = await db.rpc("procesar_asistencia", { p_sesion: sesionId, p_perfil: perfilId });
+  if (e) throw new Error(e.message);
+}
+
 async function aplicarEvento(ev: EventoVivo) {
   const db = crearClienteAdmin();
   const { data: s, error } = await db.from("sesiones_vivo").select("id, academia_id, anfitrion_id, inicia_en, estado, grabacion_asset_id").eq("sala_id_externo", ev.sala).eq("proveedor", "daily").maybeSingle();
@@ -35,11 +45,7 @@ async function aplicarEvento(ev: EventoVivo) {
   }
   if (ev.tipo === "participante_salio") {
     if (!ev.perfilId || ev.perfilId === s.anfitrion_id) return;
-    const { data: previa } = await db.from("asistencias_vivo").select("minutos").eq("sesion_id", s.id).eq("perfil_id", ev.perfilId).maybeSingle();
-    const { error: e } = await db.from("asistencias_vivo").upsert({ sesion_id: s.id, perfil_id: ev.perfilId, minutos: (previa?.minutos ?? 0) + Math.round(ev.segundos / 60) }, { onConflict: "sesion_id,perfil_id" });
-    if (e) throw new Error(e.message);
-    const { error: e2 } = await db.rpc("procesar_asistencia", { p_sesion: s.id, p_perfil: ev.perfilId });
-    if (e2) throw new Error(e2.message);
+    await sumarAsistencia(s.id, ev.perfilId, Math.round(ev.segundos / 60));
     return;
   }
 
@@ -50,7 +56,7 @@ async function aplicarEvento(ev: EventoVivo) {
     const { data: actual } = await db.from("video_assets").select("metadata").eq("id", s.grabacion_asset_id).maybeSingle();
     if (((actual?.metadata as { duracion?: number } | null)?.duracion ?? 0) >= ev.duracionSeg) return;
   }
-  const url = await adaptadorVivo("daily").urlGrabacion(ev.grabacionId);
+  const url = await adaptadorVivo().urlGrabacion(ev.grabacionId);
   const { data: v, error: ev1 } = await db.from("video_assets").insert({ academia_id: s.academia_id, proveedor: adaptadorVideo().nombre, estado: "procesando", origen: "grabacion_vivo", metadata: { grabacion: ev.grabacionId, duracion: ev.duracionSeg } }).select("id").single();
   if (ev1) throw new Error(ev1.message);
   try {
@@ -65,7 +71,7 @@ async function aplicarEvento(ev: EventoVivo) {
 }
 
 export async function procesarWebhookVivo(proveedor: "daily", cuerpo: string, headers: Headers) {
-  const ev = await adaptadorVivo(proveedor).interpretarWebhook(cuerpo, headers);
+  const ev = await adaptadorVivo().interpretarWebhook(cuerpo, headers);
   if (!ev) return { ignorado: true };
   return unaVez({ proveedor, id: ev.idEvento, tipo: ev.tipo, payload: ev.crudo }, () => aplicarEvento(ev));
 }
