@@ -21,6 +21,11 @@
 - Prueba SQL: `supabase/tests/perfiles_estilo.sql`.
 
 ## Red social
+- Inicio con cuenta: círculos de historias, un solo editor (`componentes/red/Publicar.tsx`, se abre con `/?publicar=trabajo|historia|toma`), muro y "Tu día" según el rol (`componentes/inicio/TuDia.tsx`). Sin cuenta: `componentes/inicio/Bienvenida.tsx`.
+- Explorar es `/descubrir` (cuadrícula, tomas y búsqueda); cada publicación tiene su página en `/trabajo/[id]`. `/explorar` sigue siendo el catálogo de cursos.
+- Las fotos se achican en el navegador antes de subir. Los videos suben directo a Storage con URL firmada; el máximo es el del bucket `red-medios` (5 MB, 50 MB con `0014_publicar.sql`).
+- `0014_publicar.sql` suma además música y lugar a los trabajos. Sin ella el editor oculta esas dos opciones.
+- Las historias de quien administra se publican sin revisión previa.
 - Historias (24 h desde su aprobación) y tomas con editor, mensajes con permiso previo y verificación profesional. Necesitan `0009_publicaciones.sql`; sin esa migración el inicio y el muro siguen funcionando, pero `/historias` y `/mensajes` no.
 - Prueba SQL: `supabase/tests/flujo_red.sql`. Sin validar todavía con cuentas reales.
 
@@ -32,6 +37,7 @@
 - Prueba SQL: `supabase/tests/lanzamiento.sql`.
 
 ## Pendiente
+- Aplicar `0014_publicar.sql` en el Supabase de producción.
 - Aplicar `0009_publicaciones.sql` en el Supabase de producción (no está confirmado).
 - Crear proyecto Supabase y aplicar `supabase/migrations/*` + `seed.sql`.
 - Aplicar `0012_lanzamiento.sql` y completar la configuración de `docs/06-lanzamiento.md`.

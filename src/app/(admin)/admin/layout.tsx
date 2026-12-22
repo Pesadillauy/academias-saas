@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { NavSeccion } from "@/componentes/comun/NavSeccion";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
-
-const MENU = [["/admin", "Métricas"], ["/admin/cursos", "Cursos"], ["/admin/academias", "Academias"], ["/admin/liquidaciones", "Retiros"]] as const;
+import { pendientesAdmin } from "@/servicios/pendientes";
 
 export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
   const supabase = await crearClienteServidor();
@@ -10,12 +9,11 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
   if (!auth.user) redirect("/ingresar?siguiente=/admin");
   const { data: p } = await supabase.from("perfiles").select("rol").eq("id", auth.user.id).single();
   if (p?.rol !== "admin") redirect("/");
+  const pendientes = await pendientesAdmin(supabase);
+  const cuantos = (href: string) => pendientes.filter((x) => x.href.split("#")[0] === href).reduce((n, x) => n + x.cantidad, 0);
   return (
-    <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 md:grid-cols-[200px_1fr]">
-      <nav className="space-y-1">
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-red-700">Administración</p>
-        {MENU.map(([href, t]) => <Link key={href} href={href} className="block rounded-lg px-3 py-2 text-sm hover:bg-stone-100">{t}</Link>)}
-      </nav>
+    <div className="mx-auto grid w-full min-w-0 max-w-7xl gap-6 px-4 py-6 md:grid-cols-[200px_minmax(0,1fr)] md:gap-8 md:py-8">
+      <NavSeccion titulo="Administración" enlaces={[["/admin", "Resumen"], ["/admin/cursos", "Cursos"], ["/admin/academias", "Academias"], ["/admin/liquidaciones", "Retiros"]].map(([href, texto]) => ({ href, texto, cantidad: cuantos(href) }))} />
       <div className="min-w-0">{children}</div>
     </div>
   );

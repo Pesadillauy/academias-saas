@@ -14,7 +14,7 @@ export async function CuadriculaTrabajos({ perfil, ruta, pagina, mio }: { perfil
   const { data, error } = await db.from("trabajos").select("id,texto").eq("autor", perfil).order("creado", { ascending: false }).range(desde, desde + POR_PAGINA);
   if (error) return <Vacia titulo="No pudimos cargar los trabajos" texto="Volvé a intentarlo en unos minutos." />;
   const lista = data.slice(0, POR_PAGINA);
-  if (!lista.length) return <Vacia titulo="Todavía no hay trabajos" texto={mio ? "Subí la foto de tu último trabajo y contá qué técnica usaste." : "Cuando publique un trabajo lo vas a ver acá."} accion={mio && <Link className="primary-link" href="/comunidad?publicar=1">Publicar un trabajo</Link>} />;
+  if (!lista.length) return <Vacia titulo="Todavía no hay trabajos" texto={mio ? "Subí la foto de tu último trabajo y contá qué técnica usaste." : "Cuando publique un trabajo lo vas a ver acá."} accion={mio && <Link className="primary-link" href="/?publicar=trabajo">Publicar un trabajo</Link>} />;
   const { data: fotos } = await db.storage.from("trabajos").createSignedUrls(lista.map((t) => `${perfil}/${t.id}.webp`), 3600);
   return (
     <>

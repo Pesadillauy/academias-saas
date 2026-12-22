@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { conBase } from "@/lib/rutas";
 
@@ -15,7 +14,6 @@ export function Presentacion() {
   return (
     <section className="pl-promo">
       <video ref={video} muted playsInline preload="metadata" poster={conBase("/marca/promo-poster.jpg")} src={conBase("/marca/promo.mp4")} aria-label="PulsoLook: barbería, peluquería, colorimetría, uñas y estética en un solo lugar" />
-      <div><p>Cursos, academias y trabajos de barbería, peluquería, colorimetría, uñas y estética.</p><Link className="primary-link" href="/registro">Crear cuenta</Link></div>
     </section>
   );
 }
