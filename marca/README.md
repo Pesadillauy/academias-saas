@@ -6,6 +6,7 @@ Reglas de uso: `docs/05-marca.md`. La app no carga nada de esta carpeta; usa `sr
 - `video/`: splash, carga, cierre de vivo y promo (16:9 y 9:16) en MP4.
 - `web/`: las mismas animaciones en HTML que funciona sin conexión.
 - `fuente/`: archivos para editarlas.
+- `publicidad/`: genera los videos, imágenes y textos para redes y anuncios (ver su `README.md`).
 - `referencias/`: guía de marca e imagen original del logo.
 
 La promo completa muestra academias, fotos y cifras de ejemplo. No publicarla como si fueran reales; la de la portada (`public/marca/promo.mp4`) ya las omite.
