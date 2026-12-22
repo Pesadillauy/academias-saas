@@ -166,7 +166,7 @@
 - `/tienda` muestra productos por rubro, primero los de cada persona. Cualquiera arma su tienda en `/vender` (datos, productos, resultados) y **nada se ve hasta que se aprueba en `/admin/tienda`**. Si una tienda rechazada corrige sus datos, vuelve sola a la lista por revisar.
 - La compra se cierra con el vendedor por WhatsApp o en su página. Se cuentan por día vistas, consultas, visitas a su página y agregados al carrito (`producto_conteo`). Son aproximados y no prueban una venta.
 - **La compra directa está a la vista pero apagada**: carrito en el navegador, "Pagar en PulsoLook" deshabilitado y `/vender/ventas` con un ejemplo. No hay pedidos, cobros ni reparto detrás. Falta hacerlos, con envíos, devoluciones y facturación, y hablarlo con un contador.
-- La comisión está en `tienda_config` (10 % propuesto). Los vendedores ven "A confirmar" hasta que en `/admin/tienda` se marque mostrarla.
+- La comisión es del 10 % (confirmada el 2026-12-22) y los vendedores ya la ven. Se cambia en `/admin/tienda` y se guarda en `tienda_config`.
 - Una receta puede enlazar un producto (`producto_id`) y muestra "Ver en la tienda" si sigue publicado.
 - Requiere `0055_tienda.sql`, prueba `supabase/tests/tienda.sql`. No cargar marcas inventadas ni sin su permiso.
 
