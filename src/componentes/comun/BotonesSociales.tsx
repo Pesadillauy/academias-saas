@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { entrarConProveedor } from "@/acciones/auth";
+import { CampoAnuncio } from "@/componentes/comun/CampoAnuncio";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { PROVEEDORES, proveedoresActivos, type ProveedorSocial } from "@/lib/proveedores";
 
@@ -45,6 +46,7 @@ export async function BotonesSociales({ origen, siguiente }: { origen: "ingresar
       <div className="space-y-3">
         {activos.map((p) => (
           <form key={p} action={entrarConProveedor}>
+            <CampoAnuncio />
             <input type="hidden" name="proveedor" value={p} />
             <input type="hidden" name="origen" value={origen} />
             <input type="hidden" name="siguiente" value={siguiente ?? ""} />

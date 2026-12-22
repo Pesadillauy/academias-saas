@@ -1,5 +1,6 @@
 import Link from "@/componentes/ui/Enlace";
 import { BotonesSociales } from "@/componentes/comun/BotonesSociales";
+import { CampoAnuncio } from "@/componentes/comun/CampoAnuncio";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { Campo, Input, MensajeError, Tarjeta } from "@/componentes/ui/basicos";
 
@@ -18,6 +19,7 @@ export function FormAuth({ modo, accion, error, ok, siguiente }: {
         </div>)}
         <BotonesSociales origen={modo} siguiente={siguiente} />
         <form action={accion} className="space-y-4">
+          <CampoAnuncio />
           <input type="hidden" name="siguiente" value={siguiente ?? ""} />
           {registro && <Campo etiqueta="Nombre"><Input name="nombre" required autoComplete="name" /></Campo>}
           <Campo etiqueta="Email"><Input name="email" type="email" required autoComplete="email" /></Campo>

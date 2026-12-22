@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
+import { sacarAnuncio } from "@/dominio/cookies";
 import { COOKIE_GUSTOS, leerGustos, rubrosDe } from "@/dominio/gustos";
 import { idiomaActual } from "@/idiomas/idioma";
 import { faltaAceptar } from "@/lib/aceptacion";
@@ -24,10 +25,14 @@ export async function faltaElegir(db: Awaited<ReturnType<typeof crearClienteServ
 }
 
 /** Después de ingresar: anota quién invitó, con qué enlace llegó y en qué idioma escribirle. Si falta, primero acepta los textos legales y elige sus intereses. No interrumpe a quien viene por un curso o a cambiar su clave. */
-export async function trasIngresar(db: Awaited<ReturnType<typeof crearClienteServidor>>, siguiente: string): Promise<string> {
+export async function trasIngresar(db: Awaited<ReturnType<typeof crearClienteServidor>>, destino: string): Promise<string> {
+  const { ruta: siguiente, anuncio } = sacarAnuncio(destino);
   const { data: { user } } = await db.auth.getUser();
-  if (user) await Promise.all([anotarInvitacion(db, user), vincularLlegadas(db), db.from("idiomas_perfil").upsert({ perfil_id: user.id, idioma: idiomaActual() })]);
-  if (user && !siguiente.startsWith("/clave-nueva") && (await faltaAceptar(db, user.id))) return `/aceptar?siguiente=${encodeURIComponent(siguiente)}`;
+  const falta = !!user && (await faltaAceptar(db, user.id));
+  // El anuncio pasa a la cuenta recién cuando aceptó la Política de privacidad, que lo explica. Mientras tanto sigue en la dirección.
+  const visita = falta ? undefined : (anuncio ?? user?.user_metadata.anuncio);
+  if (user) await Promise.all([anotarInvitacion(db, user), vincularLlegadas(db, visita), db.from("idiomas_perfil").upsert({ perfil_id: user.id, idioma: idiomaActual() })]);
+  if (falta && !siguiente.startsWith("/clave-nueva")) return `/aceptar?siguiente=${encodeURIComponent(destino)}`;
   if (/^\/(a|aula|checkout|clave-nueva|intereses|panel|admin)(\/|\?|$)/.test(siguiente)) return siguiente;
   return user && (await faltaElegir(db, user.id)) ? `/intereses?siguiente=${encodeURIComponent(siguiente)}` : siguiente;
 }

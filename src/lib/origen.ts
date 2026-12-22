@@ -12,9 +12,9 @@ export const reglasOrigen = cache(async (): Promise<ReglasOrigen | null> =>
 /** Los enlaces de academias o campañas que se abrieron en este navegador. */
 export const llegadasGuardadas = async (): Promise<string[]> => leerLlegadas((await cookies()).get(COOKIE_LLEGADAS)?.value);
 
-/** Pasa a la cuenta lo que se abrió antes de ingresar. Si falla, el ingreso sigue igual. */
-export async function vincularLlegadas(db: Db) {
-  const { error } = await db.rpc("vincular_llegadas", { p_ids: await llegadasGuardadas() });
+/** Pasa a la cuenta lo que se abrió antes de ingresar, más el anuncio de esta visita. Si falla, el ingreso sigue igual. */
+export async function vincularLlegadas(db: Db, anuncio?: unknown) {
+  const { error } = await db.rpc("vincular_llegadas", { p_ids: [...(await llegadasGuardadas()), ...leerLlegadas(String(anuncio ?? ""))] });
   if (error) console.error("[origen]", error.message);
 }
 
