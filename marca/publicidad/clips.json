@@ -1,0 +1,11 @@
+{
+ "nuca":{"url":"4177894/4177894-hd_1080_1920_30fps.mp4","desde":3,"dura":9},
+ "barbero":{"url":"4178099/4178099-hd_1920_1080_30fps.mp4","desde":0,"dura":7,"x":0.45},
+ "barba":{"url":"4178140/4178140-hd_1920_1080_30fps.mp4","desde":0,"dura":10,"x":0.56},
+ "tijera":{"url":"7686515/7686515-hd_1920_1080_24fps.mp4","desde":0,"dura":7,"x":0.55},
+ "corte":{"url":"5450148/5450148-uhd_3840_2160_30fps.mp4","desde":0,"dura":9,"x":0.45},
+ "maquilladora":{"url":"7514465/7514465-uhd_2160_3840_25fps.mp4","desde":1,"dura":7},
+ "cejas":{"url":"3181733/3181733-uhd_3840_2160_25fps.mp4","desde":4,"dura":14,"x":0.66},
+ "esmaltado":{"url":"3997849/3997849-hd_1080_2048_25fps.mp4","desde":1,"dura":14},
+ "pomo":{"url":"3996890/3996890-hd_1080_2048_25fps.mp4","desde":0,"dura":8}
+}
