@@ -1,6 +1,6 @@
 # Lanzamiento: qué configurar
 
-`SITIO` es la URL pública con su prefijo, por ejemplo `https://noxpory.com/academias` o `https://pulsolook.com`. Las claves se cargan en Railway, nunca en el repo. Railway no despliega solo al fusionar en `main`: hay que lanzar el despliegue.
+`SITIO` es la URL pública con su prefijo, por ejemplo `https://noxpory.com/academias` o `https://pulsolook.com`. Las claves se cargan en Railway, nunca en el repo. Railway publica solo cada cambio que se fusiona en `main`.
 
 ## 1. Base de datos
 Aplicar en orden las migraciones que falten de `supabase/migrations`, hasta `0012_lanzamiento.sql`. Si `DATABASE_URL` es correcta, el predeploy las aplica; si no, pegarlas en el SQL Editor de Supabase.

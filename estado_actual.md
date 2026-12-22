@@ -27,7 +27,7 @@
 - `0014_publicar.sql` suma además música y lugar a los trabajos. Sin ella el editor oculta esas dos opciones.
 - Las historias de quien administra se publican sin revisión previa.
 - Historias (24 h desde su aprobación) y tomas con editor, mensajes con permiso previo y verificación profesional. Necesitan `0009_publicaciones.sql`; sin esa migración el inicio y el muro siguen funcionando, pero `/historias` y `/mensajes` no.
-- Prueba SQL: `supabase/tests/flujo_red.sql`. Sin validar todavía con cuentas reales.
+- Prueba SQL: `supabase/tests/flujo_red.sql`.
 
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
@@ -43,29 +43,15 @@
 - Prueba SQL: `supabase/tests/publicidad.sql`.
 
 ## Publicación
-- Página: https://noxpory.com/academias. **Fusionar en `main` no publica**: el servicio `academias` de Railway se despliega con su CLI, `railway up` desde un clon actualizado de `main`, vinculado a ese servicio y a producción.
-- Al 2026-12-22 está publicado `1234d81` (PR 9). Falta publicar lo posterior: PR 10 (lanzamiento), PR 11 (estilo propio), PR 12 (publicidad), PR 13 (inicio nuevo) y lo que se sume a `main`. Comprobación: `/academias/fundadores` tiene que abrir.
-- Railway no logra conectarse a la base: `DATABASE_URL` tiene mal la contraseña. El despliegue sigue igual, pero las migraciones se pegan a mano en Supabase (`supabase/pegar/`).
-
-| Migración | En producción al 2026-12-22 |
-|---|---|
-| `0001` a `0006` | No se revisó una por una; la página usa sus tablas |
-| `0007`, `0008` | Aplicadas a mano, según el registro del trabajo anterior |
-| `0009` | Sin confirmar: abrir `/historias` con una cuenta. "No se pudo abrir la bandeja" indica que falta |
-| `0010` | Aplicada; sin confirmar que figure en `schema_migrations` |
-| `0011` | No existe: el número quedó sin usar |
-| `0012` | Aplicada |
-| `0013` | Aplicada, sin anotar en `schema_migrations` |
-| `0014` | Sin aplicar: música y lugar en los trabajos, videos de hasta 50 MB |
-| `0015` | Sin confirmar |
-
-Antes de corregir `DATABASE_URL`, comprobar que todas las aplicadas figuren en `supabase_migrations.schema_migrations`. Si falta una, `scripts/migrar.mjs` la repite, puede fallar y frena la publicación. Los archivos de `supabase/pegar/` las anotan sin volver a aplicarlas.
+- Página: https://noxpory.com/academias. **Fusionar en `main` publica solo** desde el 2026-12-22: el servicio `academias` de Railway sigue la rama `main` de este repo. Antes tenía el repo sin rama y no se enteraba de los cambios. No usar `railway up`: publica por fuera de `main`.
+- Migraciones `0001` a `0015` aplicadas en producción y anotadas en `supabase_migrations.schema_migrations` (la `0011` no existe). Verificado el 2026-12-22.
+- `DATABASE_URL` tiene mal la contraseña: Railway publica igual, pero no aplica migraciones. Hasta corregirla, las nuevas se pegan a mano (`supabase/pegar/`).
 
 ## Pendiente
 **Ahora**
-- Publicar `main` en Railway y revisar la página.
-- Correr en Supabase los archivos de `supabase/pegar/` que falten. Repetir uno ya aplicado no cambia nada y lo deja anotado.
-- Probar con cuentas reales historias, mensajes, verificación, billetera, retiros, publicidad y vivos.
+- Corregir `DATABASE_URL` en Railway.
+- Dar rol de administrador a una cuenta: hoy no hay ninguna, así que nadie puede aprobar historias, verificar ni liquidar.
+- Probados en la página: ingreso, inscripción, quiz, publicar trabajo e historia (queda pendiente de revisión). Falta: entrega de práctica con foto y su corrección, videos, mensajes, verificación, compra, billetera, retiros, publicidad y vivos.
 
 **Más adelante**
 - Dominio `pulsolook.com`, correo (Resend y DNS), WhatsApp y datos legales. Los textos legales son borradores y los tiene que revisar un abogado. Ver `docs/06-lanzamiento.md`.
