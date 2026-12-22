@@ -1,0 +1,37 @@
+/* Modelos y bolsa de trabajo. */
+.oportunidades .filtro-rubros{margin:16px -3px}
+.op-buscar{display:flex;gap:8px;margin-top:4px}
+.op-buscar input{flex:1;min-width:0;min-height:46px;border:1px solid #343b48;border-radius:14px;padding:0 14px;font-size:16px}
+.op-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px;margin-top:18px}
+.op-tarjeta{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;height:100%;padding:12px;border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta)}
+.op-tarjeta:hover{border-color:#3b4352}
+.op-foto{border-radius:12px;background:#0f1216 center/cover;min-height:112px}
+.op-tarjeta div{min-width:0;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.op-tarjeta h2{font-size:16px;letter-spacing:-.02em;line-height:1.3}
+.op-tarjeta p{font-size:14px;line-height:1.4;color:#c8cbd0}
+.op-tarjeta .op-tipo,.op-cabeza .op-tipo{font-size:13px;font-weight:600;color:var(--oro)}
+.op-tarjeta .op-precio{margin-top:auto;padding-top:4px;font-weight:700;color:var(--texto)}
+.op-tarjeta .op-estado{color:var(--electrico);font-weight:600}
+.op-detalle{display:grid;gap:18px;margin-top:8px}
+.op-cabeza h1{margin-top:6px;overflow-wrap:anywhere}.op-cabeza p{color:var(--suave);font-size:15px;margin-top:6px}
+.op-texto{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.6}
+.op-datos{border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta);padding:4px 16px}
+.op-datos div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px 0;font-size:15px;line-height:1.45}
+.op-datos div+div{border-top:1px solid var(--borde)}
+.op-datos dt{color:var(--suave)}.op-datos dd{overflow-wrap:anywhere}.op-datos dd::first-letter{text-transform:uppercase}
+.op-persona{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px}.op-persona strong,.op-persona small{display:block}.op-persona small{color:var(--suave);font-size:13px;margin-top:2px}
+.op-caja{border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta);padding:16px;display:grid;gap:12px}
+.op-caja h2{font-size:18px}.op-caja>p{font-size:15px;line-height:1.5;color:#c8cbd0;overflow-wrap:anywhere}
+.op-caja form{display:grid;gap:12px;justify-items:start}.op-caja form>label{width:100%}
+.op-botones{display:flex;flex-wrap:wrap;gap:8px}.op-caja .op-botones form{display:contents}
+.op-cuidado{border-left:3px solid var(--oro);padding:2px 0 2px 14px;font-size:14px;line-height:1.55;color:#c8cbd0}.op-cuidado strong{color:var(--texto)}.op-cuidado ul{margin-top:4px;display:grid;gap:3px}
+.op-certificados{display:grid;gap:6px;font-size:14px}.op-certificados a{color:var(--electrico);font-weight:600;min-height:32px;display:inline-flex;align-items:center}
+.op-trabajos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.op-trabajos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+.op-tipos{display:grid;gap:10px;margin-top:20px}.op-tipos a{display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta)}.op-tipos a:hover{border-color:var(--electrico)}
+.op-tipos span{flex:1}.op-tipos small{display:block;color:var(--suave);font-size:14px;margin-top:3px}
+.op-form{display:grid;gap:18px;margin-top:20px}.op-dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.op-form :is(input:not([type=checkbox]),select,textarea),.op-caja :is(input,textarea){font-size:16px;min-height:46px}
+.op-puertas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.op-puertas a{display:flex;flex-direction:column;justify-content:flex-end;min-height:230px;padding:22px;border-radius:22px;background:var(--tarjeta) center/cover}.op-puertas a:hover{outline:2px solid var(--oro);outline-offset:2px}
+.op-puertas p{margin-top:8px;color:#d5d8dd;line-height:1.5;max-width:40ch}
+@media(max-width:620px){.op-dos,.op-puertas{grid-template-columns:minmax(0,1fr)}.op-puertas a{min-height:190px}.op-datos div{grid-template-columns:96px minmax(0,1fr)}}

@@ -32,6 +32,7 @@ export async function TuDia({ uid }: { uid: string }) {
       {academias.length > 0 && <Ensenar db={db} academia={academias[0]} />}
       <Aprender db={db} uid={uid} sugerir={!admin && !academias.length} />
       <DesafioInicio db={db} uid={uid} />
+      <div className="bloque"><Fila href="/oportunidades" titulo="Modelos, empleos y sillones" valor="Ver" /></div>
     </section>
   );
 }

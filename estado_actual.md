@@ -50,6 +50,13 @@
 - La verificación profesional se pide en `/perfil/editar/verificacion`.
 - Prueba SQL: `supabase/tests/flujo_red.sql`.
 
+## Modelos y bolsa de trabajo
+- `/oportunidades`: búsquedas de modelos, empleos y alquiler de sillón, con filtro por rubro y ciudad; primero las de la ciudad de quien mira. Se publica en `/oportunidades/nueva` y se sigue en `/oportunidades/mias`.
+- Solo mayores de 18 para publicar y anotarse. Se pregunta la fecha de nacimiento una vez; `mayoria_edad` guarda solo desde qué día puede. Es una declaración, no se comprueba con documento. Si alguien se equivocó de fecha, hay que borrar su renglón a mano.
+- Se muestra ciudad y barrio, nunca dirección. El formulario rechaza teléfonos, correos y enlaces. Sin cuenta no se ve quién publica. Quién se anotó lo ve solo quien publicó; en un trabajo ve también certificados y últimos trabajos.
+- Al aceptar a alguien se abren los mensajes entre los dos. Una búsqueda de modelo se cierra sola al completar los lugares o pasar la fecha; el resto, a los 30 días (45 los trabajos).
+- Al postularse se puede adjuntar el currículum. Se denuncia con el botón común (tipo `oportunidad`): se esconde sola con una denuncia por menores o con tres personas distintas, y también mientras la cuenta esté suspendida. Requiere `0028` y `0029_oportunidades.sql`, prueba `supabase/tests/oportunidades.sql`.
+
 ## Desafío de la semana
 - `/desafios` y `/desafios/[id]`: administración propone una consigna para un rubro o para todos, la gente presenta un trabajo (nuevo o ya publicado) y vota. Puede haber varios a la vez. El inicio muestra el que más le interesa a cada persona.
 - Votos: 3 por persona, en trabajos distintos, nunca en el propio, con cuenta de al menos un día. Los números no se ven hasta el final y los trabajos salen en un orden distinto para cada persona. Todo lo valida la base (`desafio_votar`).

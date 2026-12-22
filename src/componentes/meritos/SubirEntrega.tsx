@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useTransition } from "react";
 import { crearEntrega } from "@/acciones/aula";
 import { AreaTexto, Boton, MensajeError } from "@/componentes/ui/basicos";
@@ -49,6 +50,7 @@ export function SubirEntrega({ requisitoId, uid, ruta, tipos = ["image", "video"
         {archivos.length ? `${archivos.length} archivo(s): ${archivos.map((a) => a.name).join(", ")}` : `Elegí hasta ${maxArchivos} fotos o videos de tu práctica`}
       </label>
       <AreaTexto placeholder="Contale al docente qué hiciste (opcional)" value={comentario} onChange={(e) => setComentario(e.target.value)} />
+      <p className="text-sm text-suave">¿No tenés con quién practicar? <Link className="font-semibold text-electrico" href="/oportunidades/nueva?tipo=modelo">Buscá un modelo en tu zona</Link></p>
       <MensajeError mensaje={error} />
       <Boton disabled={!archivos.length || enviando} onClick={enviar}>{progreso ?? (enviando ? "Enviando…" : "Enviar a revisión")}</Boton>
     </div>
