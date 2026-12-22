@@ -6,7 +6,7 @@ import { contextoConAcademia, primerValor } from "@/componentes/creador/contexto
 import { Boton, BotonLink, Campo, Encabezado, Etiqueta, Input, MensajeError, Selector, Tarjeta, Vacio } from "@/componentes/ui/basicos";
 import { firmaPrecio, importe } from "@/dominio/local";
 import { aCentavos, puestoEstimado, quedanLugares, type Lugar } from "@/dominio/publicidad";
-import { env } from "@/lib/env";
+import { cobrosDePrueba } from "@/lib/env";
 import { precioCurso } from "@/lib/precios";
 import { reglasPublicidad } from "@/lib/publicidad";
 
@@ -113,7 +113,7 @@ export default async function PublicidadPanel({ searchParams }: PageProps<"/pane
                   <input type="hidden" name="precio_visto" value={firmaPrecio(precio.cobro)} />
                   <BotonEnvio className="w-full" textoCargando="Abriendo el pago…">Pagar {importe(precio.cobro)}</BotonEnvio>
                 </form>
-                {env.PROVEEDOR_PAGOS === "demo" && <p className="mt-3 text-sm font-medium">Modo de prueba: no se cobra dinero real.</p>}
+                {cobrosDePrueba && <p className="mt-3 text-sm font-medium">Modo de prueba: no se cobra dinero real.</p>}
               </Tarjeta>
             )}
           </div>
