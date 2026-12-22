@@ -7,6 +7,8 @@ import { GrillaCursos } from "@/componentes/catalogo/TarjetaCurso";
 import { Denunciar } from "@/componentes/cuidado/Denunciar";
 import { Instagram } from "@/componentes/perfil/Instagram";
 import { Local } from "@/componentes/perfil/Local";
+import { TarjetaMentoria } from "@/componentes/mentoria/TarjetaMentoria";
+import "@/componentes/mentoria/mentoria.css";
 import { Redes } from "@/componentes/perfil/Redes";
 import { CabeceraPerfil } from "@/componentes/tema/CabeceraPerfil";
 import { ProveedorTema } from "@/componentes/tema/ProveedorTema";
@@ -14,6 +16,7 @@ import { Vacio } from "@/componentes/ui/basicos";
 import { normalizarEstilo, SECCIONES_ACADEMIA, seccionesVisibles } from "@/dominio/estilo";
 import { comoLlegar, normalizarLocal } from "@/dominio/ficha-local";
 import { enlacesRedes, vitrinaInstagram } from "@/dominio/redes";
+import { ofertasMentoria } from "@/lib/mentorias";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { enlaceReserva } from "@/lib/turnos";
 import { BotonTurno } from "@/componentes/turnos/BotonTurno";
@@ -41,7 +44,7 @@ export default async function Academia({ params }: PageProps<"/a/[academia]">) {
   const a = await cargar(slug);
   if (!a) notFound();
   const estilo = normalizarEstilo(a.tema), secciones = seccionesVisibles(estilo, SECCIONES_ACADEMIA);
-  const [{ data: cursos }, { data: vivos }, { data: equipo }, { data: fisico }, reserva] = await Promise.all([
+  const [{ data: cursos }, { data: vivos }, { data: equipo }, { data: fisico }, reserva, mentorias] = await Promise.all([
     supabase.from("cursos").select(SELECT_TARJETA).eq("academia_id", a.id).eq("estado", "publicado").order("publicado_en", { ascending: false }),
     supabase.from("sesiones_vivo").select("id, titulo, inicia_en, estado, cursos!inner(slug, titulo, estado)").eq("academia_id", a.id).eq("cursos.estado", "publicado")
       .or(`estado.eq.en_curso,and(estado.eq.programada,inicia_en.gte.${new Date().toISOString()})`).order("inicia_en").limit(4).returns<Vivo[]>(),
@@ -49,6 +52,7 @@ export default async function Academia({ params }: PageProps<"/a/[academia]">) {
     // Consulta aparte: sin la migración 0021 la vitrina sigue abriendo.
     supabase.from("academias").select("local_fisico").eq("id", a.id).maybeSingle(),
     enlaceReserva(supabase, { academia_id: a.id }),
+    ofertasMentoria(supabase, { academiaId: a.id }),
   ]);
   const rubros = ((a.academias_rubros ?? []) as unknown as { rubros: { nombre: string; imagen_url?: string | null } }[]).map((r) => r.rubros);
   const personas = (equipo ?? []).filter((m) => m.perfiles);
@@ -105,6 +109,12 @@ export default async function Academia({ params }: PageProps<"/a/[academia]">) {
             {contenido[s]}
           </section>
         ))}
+        {mentorias.length > 0 && (
+          <section className="mt-10">
+            <h2 className="mb-4 font-display text-xl font-semibold">Mentorías uno a uno</h2>
+            <ul className="grid gap-3 sm:grid-cols-2">{mentorias.map((o) => <li key={o.id}><TarjetaMentoria oferta={o} /></li>)}</ul>
+          </section>
+        )}
         {instagram && (
           <section className="mt-10">
             <h2 className="mb-4 font-display text-xl font-semibold">Trabajos en Instagram</h2>

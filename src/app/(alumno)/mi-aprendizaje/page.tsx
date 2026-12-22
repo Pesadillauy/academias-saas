@@ -26,7 +26,7 @@ export default async function MiAprendizaje() {
   const porOpinar = ((ins ?? []) as unknown as Fila[]).filter((i) => i.cursos.estado === "publicado" && completados.has(i.curso_id) && !conOpinion.has(i.curso_id)).slice(0, 3);
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <Encabezado titulo={`Hola, ${perfil?.nombre ?? ""}`} subtitulo={`Tenés ${perfil?.puntos_reputacion ?? 0} puntos de reputación`} accion={<BotonLink href="/explorar" variante="secundario">Explorar más cursos</BotonLink>} />
+      <Encabezado titulo={`Hola, ${perfil?.nombre ?? ""}`} subtitulo={`Tenés ${perfil?.puntos_reputacion ?? 0} puntos de reputación`} accion={<div className="flex flex-wrap gap-2"><BotonLink href="/mentorias" variante="secundario">Mentorías</BotonLink><BotonLink href="/explorar" variante="secundario">Explorar más cursos</BotonLink></div>} />
       <ActualizarVivos />
       <EnCurso cursos={(ins??[]).map(i=>i.curso_id)} />
       {!(ins ?? []).length ? (

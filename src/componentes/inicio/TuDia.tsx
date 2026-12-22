@@ -27,6 +27,7 @@ export async function TuDia({ uid }: { uid: string }) {
       <h1>Hola{perfil?.nombre ? ", " + perfil.nombre.trim().split(/\s+/)[0] : ""}</h1>
       {preguntar && <Link className="fila gustos" href="/intereses?siguiente=/"><span>Elegí qué te interesa y vas a verlo primero</span><strong>Elegir</strong><Icono n="flecha" t={16} /></Link>}
       {admin && <Administrar db={db} />}
+      <Mentoria db={db} uid={uid} />
       <Turnos db={db} uid={uid} />
       {academias.length > 0 && <Ensenar db={db} academia={academias[0]} />}
       <Aprender db={db} uid={uid} sugerir={!admin && !academias.length} />
@@ -64,6 +65,25 @@ async function Administrar({ db }: { db: Db }) {
     <div className="bloque">
       <h2><Link href="/admin">Administración</Link></h2>
       {pendientes.length ? pendientes.map((p) => <Fila key={p.titulo} href={p.href} titulo={p.titulo} valor={String(p.cantidad)} />) : <p>No hay nada esperando tu revisión.</p>}
+    </div>
+  );
+}
+
+/** La próxima mentoría, como docente o como alumno. Sin la migración 0035 no dibuja nada. */
+async function Mentoria({ db, uid }: { db: Db; uid: string }) {
+  const ahora = new Date().getTime();
+  const { data } = await db.from("mentoria_reservas").select("id,estado,inicia_en,termina_en,alumno_id,docente:perfiles!docente_id(nombre),alumno:perfiles!alumno_id(nombre)")
+    .or(`and(estado.eq.confirmada,termina_en.gte.${new Date(ahora).toISOString()}),and(estado.eq.sin_horario,alumno_id.eq.${uid})`)
+    .or(`alumno_id.eq.${uid},docente_id.eq.${uid}`).order("inicia_en").limit(2);
+  const filas = (data ?? []) as unknown as { id: string; estado: string; inicia_en: string; alumno_id: string; docente: { nombre: string | null } | null; alumno: { nombre: string | null } | null }[];
+  if (!filas.length) return null;
+  return (
+    <div className="bloque">
+      <h2>Mentorías</h2>
+      {filas.map((r) => {
+        const vivo = r.estado === "confirmada" && Date.parse(r.inicia_en) - 10 * 60000 <= ahora;
+        return <Fila key={r.id} href={`/mentorias/${r.id}`} titulo={"Con " + ((r.alumno_id === uid ? r.docente : r.alumno)?.nombre || "tu " + (r.alumno_id === uid ? "docente" : "alumno"))} vivo={vivo} valor={r.estado === "sin_horario" ? "Elegir horario" : vivo ? "Entrar" : cuando(r.inicia_en)} />;
+      })}
     </div>
   );
 }

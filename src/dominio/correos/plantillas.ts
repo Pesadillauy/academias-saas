@@ -1,5 +1,6 @@
 export type DatosCorreo =
   | { tipo: "compra"; curso: string; monto: string; url: string }
+  | { tipo: "mentoria"; para: "alumno" | "docente"; confirmada: boolean; con: string; cuando: string; url: string }
   | { tipo: "entrega"; aprobada: boolean; practica: string; feedback: string | null; url: string }
   | { tipo: "ayuda"; url: string }
   | { tipo: "fundador"; academia: string; hasta: string; url: string };
@@ -10,6 +11,11 @@ function contenido(d: DatosCorreo): { asunto: string; titulo: string; parrafos: 
   switch (d.tipo) {
     case "compra":
       return { asunto: `Ya tenés acceso a ${d.curso}`, titulo: "Tu compra está confirmada", parrafos: [`Curso: ${d.curso}`, `Total: ${d.monto}`, "Podés empezar cuando quieras."], boton: "Ir al curso" };
+    case "mentoria":
+      if (!d.confirmada) return { asunto: `Elegí otro horario para tu mentoría con ${d.con}`, titulo: "Tu pago está confirmado", parrafos: ["El horario que habías elegido se ocupó antes de que entrara el pago.", "Elegí otro o pedí la devolución de tu dinero."], boton: "Elegir horario" };
+      return d.para === "alumno"
+        ? { asunto: `Tu mentoría con ${d.con} está confirmada`, titulo: "Mentoría confirmada", parrafos: [`Con ${d.con}`, d.cuando, "Subí fotos o un video de tu trabajo antes de la videollamada, así lo ven juntos."], boton: "Mandar mi trabajo" }
+        : { asunto: `${d.con} reservó una mentoría con vos`, titulo: "Nueva mentoría", parrafos: [`Con ${d.con}`, d.cuando], boton: "Ver la reserva" };
     case "entrega":
       return d.aprobada
         ? { asunto: `Aprobaron tu práctica: ${d.practica}`, titulo: "Práctica aprobada", parrafos: [d.practica, ...(d.feedback ? [`Tu docente escribió: ${d.feedback}`] : [])], boton: "Seguir el curso" }
