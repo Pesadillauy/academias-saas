@@ -1,36 +1,89 @@
-import {redirect} from "next/navigation";
 import Link from "next/link";
-import {crearClienteServidor} from "@/lib/supabase/servidor";
-import {mensaje,verificar} from "@/acciones/social";
-import {relacion} from "@/acciones/red";
-export default async function Mensajes({searchParams}:PageProps<"/mensajes">){
- const sp=await searchParams,db=await crearClienteServidor(),{data:{user}}=await db.auth.getUser();
- if(!user)redirect("/ingresar?siguiente=/mensajes");
- const con=typeof sp.con==="string"&&/^[a-f0-9-]{36}$/i.test(sp.con)&&sp.con!==user.id?sp.con:"";
- const {data:permisos}=await db.from("red_permisos").select("emisor,receptor,estado");
- const ids=Array.from(new Set([...(permisos??[]).filter(x=>x.estado!=="rechazado").map(x=>x.emisor===user.id?x.receptor:x.emisor),...(con?[con]:[])]));
- const {data:personas}=await db.from("perfiles").select("id,nombre").in("id",ids.length?ids:[user.id]);
- const otra=con&&(await db.rpc("red_visible",{otro:con})).data?personas?.find(u=>u.id===con):null;
- const salida=permisos?.find(p=>p.receptor===con),entrada=permisos?.find(p=>p.emisor===con);
- const {data:textos}=otra?await db.from("red_mensajes").select("id,emisor,texto").or("emisor.eq."+con+",receptor.eq."+con).order("creado",{ascending:false}).limit(60):{data:[]};
- const {data:v}=await db.from("red_verificacion").select("estado,tipo").eq("perfil",user.id).maybeSingle();
- return <section className="vista"><h1>Mensajes</h1><p>Elegí quién puede escribirte. Cada persona autoriza por separado los mensajes que recibe.</p>
- {sp.error&&<p role="alert">No se guardó el cambio. Revisá los permisos y esperá unos segundos.</p>}
- <nav className="redTabs">{ids.map(id=><Link key={id} href={"/mensajes?con="+id}>{personas?.find(u=>u.id===id)?.nombre||"Miembro"}{permisos?.some(p=>p.emisor===id&&p.estado==="pendiente")?" · Solicitud":""}</Link>)}</nav>
- {otra?<><Link className="panel-link" href={"/perfil/"+con}>{otra.nombre} · Ver perfil</Link>
- <form action={mensaje} className="redTabs"><input type="hidden" name="otro" value={con}/>
- {entrada?.estado==="pendiente"&&<><button name="op" value="aceptado">Permitir mensajes</button><button name="op" value="rechazado">Rechazar</button></>}
- {entrada?.estado==="aceptado"&&<button name="op" value="rechazado">Retirar permiso</button>}
- {entrada?.estado==="rechazado"&&<button name="op" value="aceptado">Volver a permitir</button>}
- {!salida&&<button name="op" value="pedir">Pedir permiso para escribir</button>}
- {salida?.estado==="pendiente"&&<small>Esperando autorización</small>}
- {salida?.estado==="rechazado"&&<small>Mensajes no autorizados</small>}</form>
- {textos?.slice().reverse().map(t=><p key={t.id} className="break-words"><b>{t.emisor===user.id?"Vos":otra.nombre} · </b>{t.texto}</p>)}
- {salida?.estado==="aceptado"&&<form className="redForm" action={mensaje}><input type="hidden" name="otro" value={con}/><input name="texto" required maxLength={500} placeholder="Escribí tu mensaje"/><button className="primary-link" name="op" value="enviar">Enviar</button></form>}
- <form action={relacion} className="redTabs"><input type="hidden" name="destino" value={con}/><input type="hidden" name="motivo" value="Acoso en mensajes"/><button name="accion" value="bloquear">Bloquear</button><button name="accion" value="denunciar">Denunciar acoso</button><a href={"?con="+con}>Actualizar</a></form>
- </>:<p>Para iniciar una conversación, entrá al perfil de la persona.</p>}
- <details className="panel-link" id="verificacion"><summary>Verificación profesional</summary>{v?<p>{v.tipo} · Solicitud {v.estado}</p>:<form action={verificar} className="redForm">
- <label>Tipo de perfil<select name="tipo"><option>Docente</option><option>Empresa</option></select></label>
- <label>Referencia profesional o enlace público<textarea name="respaldo" required maxLength={400} placeholder="Evitá datos privados o documentos personales"/></label>
- <button className="primary-link">Solicitar revisión</button></form>}</details></section>
+import { redirect } from "next/navigation";
+import { relacion } from "@/acciones/red";
+import { mensaje } from "@/acciones/social";
+import { Chat } from "@/componentes/mensajes/Chat";
+import { Avatar } from "@/componentes/ui/Avatar";
+import { Icono } from "@/componentes/ui/Icono";
+import { haceCuanto } from "@/dominio/fecha";
+import { leerMensajes } from "@/lib/mensajes";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
+
+export const metadata = { title: "Mensajes" };
+
+type Db = Awaited<ReturnType<typeof crearClienteServidor>>;
+interface Renglon { persona: string; texto: string | null; trabajo: string | null; mio: boolean | null; creado: string | null; sin_leer: number; solicitud: boolean; espera: boolean }
+
+export default async function Mensajes({ searchParams }: PageProps<"/mensajes">) {
+  const sp = await searchParams;
+  const db = await crearClienteServidor();
+  const { data: { user } } = await db.auth.getUser();
+  const con = typeof sp.con === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sp.con) ? sp.con : "";
+  if (!user) redirect("/ingresar?siguiente=" + encodeURIComponent("/mensajes" + (con && "?con=" + con)));
+  return con && con !== user.id ? <Conversacion db={db} yo={user.id} con={con} error={!!sp.error} /> : <Bandeja db={db} />;
+}
+
+function resumen(r: Renglon) {
+  if (r.solicitud) return "Quiere escribirte";
+  if (!r.creado) return r.espera ? "Esperando que te acepte" : "Ya pueden escribirse";
+  return (r.mio ? "Vos: " : "") + (r.texto || (r.trabajo ? "Compartió un trabajo" : "Mensaje"));
+}
+
+async function Bandeja({ db }: { db: Db }) {
+  const { data, error } = await db.rpc("red_bandeja").returns<Renglon[]>();
+  const filas = (Array.isArray(data) ? data : []) as Renglon[];
+  const { data: personas } = filas.length ? await db.from("perfiles").select("id,nombre,avatar_url").in("id", filas.map((f) => f.persona)) : { data: [] };
+  const ahora = new Date().getTime();
+  return (
+    <section className="vista">
+      <h1>Mensajes</h1>
+      {error ? <p role="alert">No pudimos abrir tus mensajes. Volvé a intentarlo en unos minutos.</p>
+        : !filas.length ? <div className="feed-aviso mt-5"><h2>Todavía no tenés conversaciones</h2><p>Entrá al perfil de alguien y tocá Mensaje. Cuando te acepte, van a poder escribirse.</p><Link className="primary-link" href="/descubrir">Explorar</Link></div>
+          : <ul className="bandeja mt-3">{filas.map((f) => {
+            const p = personas?.find((x) => x.id === f.persona);
+            return (
+              <li key={f.persona} data-nuevo={f.sin_leer > 0 || f.solicitud || undefined}>
+                <Link href={"/mensajes?con=" + f.persona}>
+                  <Avatar nombre={p?.nombre} foto={p?.avatar_url} t={52} />
+                  <span><strong>{p?.nombre || "Miembro"}</strong><small>{resumen(f)}</small></span>
+                  {f.creado && <time dateTime={f.creado}>{haceCuanto(f.creado, ahora).replace("hace ", "")}</time>}
+                  {(f.sin_leer > 0 || f.solicitud) && <b aria-label={f.solicitud ? "Solicitud" : f.sin_leer + " sin leer"}>{f.solicitud ? "Nueva" : f.sin_leer}</b>}
+                </Link>
+              </li>
+            );
+          })}</ul>}
+    </section>
+  );
+}
+
+async function Conversacion({ db, yo, con, error }: { db: Db; yo: string; con: string; error: boolean }) {
+  const [{ data: visible }, { data: otra }, { data: permisos }] = await Promise.all([
+    db.rpc("red_visible", { otro: con }),
+    db.from("perfiles").select("nombre,avatar_url").eq("id", con).maybeSingle(),
+    db.from("red_permisos").select("emisor,estado").or(`and(emisor.eq.${con},receptor.eq.${yo}),and(emisor.eq.${yo},receptor.eq.${con})`),
+  ]);
+  if (!visible || !otra) return <section className="vista"><h1>Mensajes</h1><p>Esa conversación no está disponible.</p><Link className="primary-link" href="/mensajes">Ver mis mensajes</Link></section>;
+  const salida = permisos?.find((p) => p.emisor === yo)?.estado, entrada = permisos?.find((p) => p.emisor === con)?.estado;
+  const nombre = otra.nombre || "Miembro", corto = nombre.split(" ")[0];
+  const mensajes = await leerMensajes(db, yo, con);
+  return (
+    <section className="vista chat">
+      <header>
+        <Link href="/mensajes" aria-label="Volver a mis mensajes"><Icono n="atras" t={24} /></Link>
+        <Link className="con" href={"/perfil/" + con}><Avatar nombre={nombre} foto={otra.avatar_url} t={38} />{nombre}</Link>
+        <details className="menu"><summary aria-label="Opciones"><Icono n="opciones" /></summary>
+          <div className="menu-caja">
+            {(entrada === "aceptado" || entrada === "rechazado") && <form action={mensaje}><input type="hidden" name="otro" value={con} /><button name="op" value={entrada === "aceptado" ? "rechazado" : "aceptado"}>{entrada === "aceptado" ? "No recibir más mensajes" : "Volver a recibir mensajes"}</button></form>}
+            <form action={relacion}><input type="hidden" name="destino" value={con} /><input type="hidden" name="motivo" value="Acoso en mensajes" /><button name="accion" value="denunciar">Denunciar acoso</button><button className="peligro" name="accion" value="bloquear">Bloquear</button></form>
+          </div>
+        </details>
+      </header>
+      {error && <p className="chat-error" role="alert">No se guardó el cambio. Probá de nuevo.</p>}
+      {entrada === "pendiente" && <form action={mensaje} className="chat-permiso"><input type="hidden" name="otro" value={con} />{nombre} quiere escribirte. Si aceptás, los dos van a poder enviarse mensajes.<div><button className="boton" name="op" value="aceptado">Aceptar</button><button className="boton-2" name="op" value="rechazado">Rechazar</button></div></form>}
+      {!salida && entrada !== "pendiente" && <form action={mensaje} className="chat-permiso"><input type="hidden" name="otro" value={con} />Para escribirle, primero {corto} tiene que aceptarte.<div><button className="boton" name="op" value="pedir">Pedir permiso para escribir</button></div></form>}
+      {salida === "pendiente" && entrada !== "pendiente" && <p className="chat-permiso">Le avisamos a {corto} que querés escribirle. Cuando acepte, vas a poder hacerlo acá.</p>}
+      {salida === "rechazado" && <p className="chat-permiso">{corto} no recibe mensajes tuyos.</p>}
+      <Chat key={con} con={con} iniciales={mensajes} puedeEscribir={salida === "aceptado"} />
+    </section>
+  );
 }

@@ -32,6 +32,9 @@
 - Publicaciones (`componentes/trabajo`): hasta 10 fotos (`autor/id.webp`, `autor/id-2.webp`…), me gusta con doble toque, compartir, respuestas, menciones con `@usuario`, edición del texto y hasta 3 fijados en el perfil. Lo que se toca cambia al instante y se guarda después (`acciones/interactuar.ts`). El muro sigue solo al bajar (`acciones/muro.ts`).
 - `/actividad` y el corazón de la barra: avisos de me gusta, comentarios, respuestas, menciones y seguidores. Los escribe solo la base, en `red_actividad`.
 - Todas las personas tienen `usuario`: se arma del nombre al registrarse. Requiere `0019_interaccion.sql`, prueba `supabase/tests/interaccion.sql`.
+- Mensajes (`/mensajes`): bandeja y conversación con lo que falta leer, "Visto" y trabajos compartidos. Sigue haciendo falta que acepten la solicitud; al aceptar, pueden escribirse los dos. La conversación consulta cada 6 segundos.
+- Historias: aro apagado si ya se vio, reacciones, respuesta por mensaje, mantener apretado para frenar y lista de quién la miró (solo la ve quien publicó). Las destacadas se arman en `/perfil/editar/destacadas` y quedan en el perfil. Requiere `0020_mensajes_historias.sql`, prueba `supabase/tests/mensajes_historias.sql`.
+- La verificación profesional se pide en `/perfil/editar/verificacion`.
 - Prueba SQL: `supabase/tests/flujo_red.sql`.
 
 ## Lanzamiento
