@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { GrillaCursos } from "@/componentes/catalogo/TarjetaCurso";
 import { Muestra } from "@/componentes/landing/InicioAcademia";
+import { Puertas } from "@/componentes/oportunidades/Puertas";
 import { Presentacion } from "@/componentes/marca/Presentacion";
 import { Destacados } from "@/componentes/publicidad/Destacados";
 import { buscarCursos, listarRubros } from "@/lib/catalogo";
@@ -24,6 +25,7 @@ export async function Bienvenida({ rubro }: { rubro?: string }) {
       <Rubros rubros={rubros} />
       <Suspense fallback={null}><Destacados /></Suspense>
       {cursos.length > 0 && <section><div className="linea"><h2>Cursos para empezar</h2><Link href="/explorar">Ver todos</Link></div><GrillaCursos cursos={cursos} /></section>}
+      <Puertas />
       <Muestra rubro={rubro} />
       <section className="ensenar" style={{ backgroundImage: `linear-gradient(90deg,#0b0c0ef5 20%,#0b0c0e66),url(${conBase("/landing/cursos/barberia-3.jpg")})` }}>
         <h2>¿Enseñás el oficio?</h2>

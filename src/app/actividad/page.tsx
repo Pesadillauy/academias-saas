@@ -10,7 +10,7 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Actividad" };
 
-type Fila = { id: string; tipo: Aviso["tipo"]; actor: string; trabajo: string | null; creado: string; leido: boolean; perfiles: { nombre: string; avatar_url: string | null } | null; trabajos: { autor: string } | null; respuestas: { texto: string } | null; reaccion: string | null };
+type Fila = { id: string; tipo: Aviso["tipo"]; actor: string; trabajo: string | null; oportunidad: string | null; oportunidades: { titulo: string } | null; creado: string; leido: boolean; perfiles: { nombre: string; avatar_url: string | null } | null; trabajos: { autor: string } | null; respuestas: { texto: string } | null; reaccion: string | null };
 
 function frase(g: GrupoAvisos) {
   const texto = g.texto && `: ${g.texto}`;
@@ -20,6 +20,8 @@ function frase(g: GrupoAvisos) {
     case "respuesta": return <> respondió tu comentario{texto}</>;
     case "mencion": return <> te mencionó{texto || " en su trabajo."}</>;
     case "seguidor": return " empezó a seguirte.";
+    case "postulacion": return <> se anotó en tu publicación{texto}</>;
+    case "postulacion_aceptada": return <> te aceptó{texto}</>;
     case "reaccion": return <> reaccionó {g.texto} a tu historia.</>;
   }
 }
@@ -29,10 +31,10 @@ export default async function Actividad() {
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/ingresar?siguiente=/actividad");
   const { data, error } = await db.from("red_actividad")
-    .select("id,tipo,actor,trabajo,creado,leido,perfiles!red_actividad_actor_fkey(nombre,avatar_url),trabajos(autor),respuestas(texto),reaccion")
+    .select("id,tipo,actor,trabajo,oportunidad,oportunidades(titulo),creado,leido,perfiles!red_actividad_actor_fkey(nombre,avatar_url),trabajos(autor),respuestas(texto),reaccion")
     .order("creado", { ascending: false }).limit(100).returns<Fila[]>();
   const filas = data ?? [];
-  const grupos = agruparAvisos(filas.map((f) => ({ ...f, nombre: f.perfiles?.nombre || "Miembro", foto: f.perfiles?.avatar_url ?? null, texto: f.respuestas?.texto ?? f.reaccion })));
+  const grupos = agruparAvisos(filas.map((f) => ({ ...f, nombre: f.perfiles?.nombre || "Miembro", foto: f.perfiles?.avatar_url ?? null, texto: f.respuestas?.texto ?? f.reaccion ?? f.oportunidades?.titulo ?? null })));
   const autores = new Map(filas.flatMap((f) => (f.trabajo && f.trabajos ? [[f.trabajo, f.trabajos.autor] as const] : [])));
   const trabajos = [...autores];
   const [{ data: urls }, { data: sigo }] = await Promise.all([
@@ -59,7 +61,7 @@ export default async function Actividad() {
               return (
                 <li key={g.id} data-nueva={!g.leido || undefined}>
                   <Link className="quien" href={"/perfil/" + g.actor} aria-label={"Perfil de " + g.nombre}><Avatar nombre={g.nombre} foto={g.foto} t={44} /></Link>
-                  <Link className="que" href={g.trabajo ? "/trabajo/" + g.trabajo : "/perfil/" + g.actor}><p><strong>{quienes(g)}</strong>{frase(g)} <time dateTime={g.creado}>{haceCuanto(g.creado, ahora)}</time></p></Link>
+                  <Link className="que" href={g.trabajo ? "/trabajo/" + g.trabajo : g.oportunidad ? "/oportunidades/" + g.oportunidad : "/perfil/" + g.actor}><p><strong>{quienes(g)}</strong>{frase(g)} <time dateTime={g.creado}>{haceCuanto(g.creado, ahora)}</time></p></Link>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {foto ? <Link href={"/trabajo/" + g.trabajo} tabIndex={-1} aria-hidden><img src={foto} alt="" loading="lazy" /></Link>
                     : g.tipo === "seguidor" && <BotonSeguir destino={g.actor} sigo={seguidos.has(g.actor)} />}

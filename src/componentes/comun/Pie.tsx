@@ -13,6 +13,7 @@ export function Pie() {
       <div><Logo /><p>El ritmo detrás de cada look.</p></div>
       <nav aria-label="Información">
         {env.FOUNDER_PASS === "1" && <Link href="/fundadores">Enseñar en PulsoLook</Link>}
+        <Link href="/oportunidades">Modelos y trabajo</Link>
         <Link href="/guias">Guías del oficio</Link>
         <Link className="solo-navegador" href="/instalar">Instalar en el celular</Link>
         {ENLACES.map(([t, h]) => <Link key={h} href={h}>{t}</Link>)}

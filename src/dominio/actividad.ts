@@ -1,5 +1,5 @@
-export type TipoAviso = "gusta" | "comentario" | "respuesta" | "mencion" | "seguidor" | "reaccion";
-export interface Aviso { id: string; tipo: TipoAviso; actor: string; nombre: string; foto: string | null; trabajo: string | null; texto: string | null; creado: string; leido: boolean }
+export type TipoAviso = "gusta" | "comentario" | "respuesta" | "mencion" | "seguidor" | "reaccion" | "postulacion" | "postulacion_aceptada";
+export interface Aviso { id: string; tipo: TipoAviso; actor: string; nombre: string; foto: string | null; trabajo: string | null; oportunidad?: string | null; texto: string | null; creado: string; leido: boolean }
 export interface GrupoAvisos extends Aviso { otras: number; segunda: string | null }
 
 /** Junta los me gusta de un mismo trabajo: "Ana, Beto y 3 más". Espera los avisos del más nuevo al más viejo. */

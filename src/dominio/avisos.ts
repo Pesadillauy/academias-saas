@@ -7,7 +7,7 @@ export interface AvisoCelular { titulo: string; cuerpo: string; ruta: string; te
 
 /** Grupos que cada persona puede apagar; coinciden con las columnas de `avisos_preferencias`. */
 export const GRUPOS_AVISOS = [
-  ["mensajes", "Mensajes y pedidos para escribirte"],
+  ["mensajes", "Mensajes, pedidos para escribirte y personas que se anotan"],
   ["comentarios", "Comentarios, respuestas y menciones"],
   ["gusta", "Me gusta y reacciones a tus historias"],
   ["seguidores", "Personas que empiezan a seguirte"],
@@ -27,6 +27,8 @@ export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendien
     case "mencion": return { ...conTexto("te mencionó"), ...deTrabajo };
     case "gusta": return { titulo: "PulsoLook", cuerpo: `A ${quien} le gusta tu trabajo`, ...deTrabajo };
     case "reaccion": return { titulo: "PulsoLook", cuerpo: `${quien} reaccionó ${texto ?? ""} a tu historia`.replace("  ", " "), ruta: "/actividad", tema: "reaccion-" + actor };
+    case "postulacion": return { titulo: quien, cuerpo: "Se anotó en lo que publicaste. Mirá su perfil y respondele.", ruta: "/oportunidades/mias", tema: "postulacion-" + actor };
+    case "postulacion_aceptada": return { titulo: quien, cuerpo: "Te aceptó. Ya pueden escribirse para arreglar el lugar y la hora.", ...chat };
     case "seguidor": return { titulo: "PulsoLook", cuerpo: `${quien} empezó a seguirte`, ruta: "/perfil/" + actor, tema: "seguidor-" + actor };
   }
 }

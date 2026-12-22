@@ -8,6 +8,7 @@ const enlaces = [
   { href: "/panel/cursos", texto: "Cursos" },
   { href: "/panel/entregas", texto: "Entregas" },
   { href: "/panel/vivos", texto: "Vivos" },
+  { href: "/oportunidades/mias", texto: "Modelos y trabajo" },
   { href: "/panel/publicidad", texto: "Publicidad" },
   { href: "/panel/ingresos", texto: "Billetera" },
   { href: "/guia-docente", texto: "Guía para enseñar" },

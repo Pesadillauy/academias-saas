@@ -13,6 +13,10 @@ describe("armarAviso", () => {
     expect(uno.tema).toBe(otro.tema);
     expect(uno.ruta).toBe("/trabajo/t1");
   });
+  it("si te aceptan abre la conversación y si se anotan lleva a tus publicaciones", () => {
+    expect(armarAviso({ ...base, tipo: "postulacion_aceptada" }).ruta).toBe("/mensajes?con=a1");
+    expect(armarAviso({ ...base, tipo: "postulacion" }).ruta).toBe("/oportunidades/mias");
+  });
   it("sin nombre dice Alguien", () => {
     expect(armarAviso({ ...base, nombre: " ", tipo: "seguidor" }).cuerpo).toBe("Alguien empezó a seguirte");
   });

@@ -49,6 +49,13 @@
 - La verificación profesional se pide en `/perfil/editar/verificacion`.
 - Prueba SQL: `supabase/tests/flujo_red.sql`.
 
+## Modelos y bolsa de trabajo
+- `/oportunidades`: búsquedas de modelos, empleos y alquiler de sillón, con filtro por rubro y ciudad; primero las de la ciudad de quien mira. Se publica en `/oportunidades/nueva` y se sigue en `/oportunidades/mias`.
+- Solo mayores de 18 para publicar y anotarse. Se pregunta la fecha de nacimiento una vez; `mayoria_edad` guarda solo desde qué día puede. Es una declaración, no se comprueba con documento. Si alguien se equivocó de fecha, hay que borrar su renglón a mano.
+- Se muestra ciudad y barrio, nunca dirección. El formulario rechaza teléfonos, correos y enlaces. Sin cuenta no se ve quién publica. Quién se anotó lo ve solo quien publicó; en un trabajo ve también certificados y últimos trabajos.
+- Al aceptar a alguien se abren los mensajes entre los dos. Una búsqueda de modelo se cierra sola al completar los lugares o pasar la fecha; el resto, a los 30 días (45 los trabajos).
+- `postulaciones.curriculum_codigo` queda listo para el currículum automático. Requiere `0028` y `0029_oportunidades.sql`, prueba `supabase/tests/oportunidades.sql`.
+
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
 - Cursos: requisitos por módulo, orden, subida de video y revisión docente. Los módulos sin requisitos obligatorios se completan a mano.
