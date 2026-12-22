@@ -1,0 +1,20 @@
+# Definiciones cerradas de PulsoLook
+
+Decididas por el dueño del proyecto. No volver a proponer alternativas descartadas. Marca: `docs/05-marca.md`.
+
+- **Producto:** red social y SaaS multi-academia, primero en web móvil, para barbería, peluquería, colorimetría, uñas y estética.
+- **Stack:** Next.js App Router y Tailwind; Supabase (Auth, RLS, migraciones); Railway y Cloudflare; video y vivos en proveedores externos; Mercado Pago y Stripe con webhooks idempotentes. Funciones por academia y plan.
+- **Roles:** `student`, `instructor`, `academy_admin`, `platform_admin`.
+- **Founder Pass:** 3 meses sin costo fijo para quienes se sumen al inicio.
+
+| Plan | Comisión sobre venta neta | Retiro |
+|---|---|---|
+| Founder / Starter | 15 a 20 % | mensual |
+| Academia Pro | 8 a 12 % | quincenal |
+| Partner / Multi-Sede | 5 a 8 % o pactada | semanal |
+
+**Dinero:** el libro solo agrega asientos. El neto queda retenido de 7 a 14 días y después pasa a disponible. El retiro pide un mínimo (ej. USD 50), cuenta verificada e identificación fiscal. El admin liquida con comprobante. Un reembolso de algo ya liquidado queda como saldo negativo.
+
+## Cómo quedó implementado
+- `payout_accounts`, `ledger_entries` y `payout_requests` son `cuentas_cobro`, `movimientos_saldo` con `transacciones`, y `liquidaciones`. El libro y las liquidaciones ya existían.
+- Valores elegidos dentro de esos rangos, a confirmar: comisión 20, 10 y 8 %; retiro cada 30, 15 y 7 días; retención de 14 días; mínimo de USD 50 o equivalente. Son datos en `planes` y `minimos_retiro`.

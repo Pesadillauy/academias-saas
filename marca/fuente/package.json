@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5",
+    "@fontsource-variable/plus-jakarta-sans": "^5",
+    "gsap": "^3",
+    "playwright": "^1.63.0"
+  }
+}
