@@ -15,9 +15,10 @@ export default async function Perfil(){
   </>:<><p>Ingresá para ver tus clases, tus puntos y los certificados de tu cuenta.</p><div className="acciones">
   <Link href="/ingresar?siguiente=/perfil" className="primary-link">Ingresar</Link>
   <Link href="/registro?siguiente=/perfil">Crear cuenta</Link></div></>}
-  <Link className="panel-link" href="/probar-camara">Probar cámara y micrófono</Link>
+  <Link className="panel-link" href="/laboratorio">Probar perfiles, cursos e historias</Link>  <Link className="panel-link" href="/probar-camara">Probar cámara y micrófono</Link>
   <Link className="panel-link" href="/planes">Planes de alumnos y docentes</Link>
   <Link className="panel-link" href="/taller?abrir=seguridad">Probar las herramientas de seguridad</Link>
   {user&&<form action={salir}><button className="panel-link w-full">Cerrar sesión</button></form>}
  </div>
 }
+

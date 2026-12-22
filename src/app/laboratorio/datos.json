@@ -1,0 +1,164 @@
+{
+  "personas": [
+    {
+      "n": 1,
+      "u": "luz.corta",
+      "nombre": "Luz Acuña",
+      "oficio": "barberia",
+      "ciudad": "Salto",
+      "bio": "Enseño degradados y dirección del pelo.",
+      "rubro": "Barbería"
+    },
+    {
+      "n": 2,
+      "u": "mara.trazos",
+      "nombre": "Mara Vidal",
+      "oficio": "unas",
+      "ciudad": "Montevideo",
+      "bio": "Diseño a mano alzada y práctica guiada.",
+      "rubro": "Uñas"
+    },
+    {
+      "n": 3,
+      "u": "violeta.luz",
+      "nombre": "Violeta Gil",
+      "oficio": "colorimetria",
+      "ciudad": "Colonia",
+      "bio": "Trabajo con cartas de color y fotografía.",
+      "rubro": "Colorimetría"
+    },
+    {
+      "n": 4,
+      "u": "ines.piel",
+      "nombre": "Inés Silva",
+      "oficio": "estetica",
+      "ciudad": "Maldonado",
+      "bio": "Enseño a preparar una consulta.",
+      "rubro": "Estética"
+    },
+    {
+      "n": 5,
+      "u": "joa.forma",
+      "nombre": "Joa Paz",
+      "oficio": "peluqueria-femenina",
+      "ciudad": "Salto",
+      "bio": "Practico capas en maniquí.",
+      "rubro": "Peluquería femenina"
+    },
+    {
+      "n": 6,
+      "u": "lara.tint",
+      "nombre": "Lara Rey",
+      "oficio": "maquillaje",
+      "ciudad": "Montevideo",
+      "bio": "Armo mi primer portafolio editorial.",
+      "rubro": "Maquillaje"
+    },
+    {
+      "n": 7,
+      "u": "nico.lineas",
+      "nombre": "Nico Ríos",
+      "oficio": "barberia",
+      "ciudad": "Rocha",
+      "bio": "Estoy mejorando mis transiciones.",
+      "rubro": "Barbería"
+    },
+    {
+      "n": 8,
+      "u": "sol.minis",
+      "nombre": "Sol Sosa",
+      "oficio": "unas",
+      "ciudad": "Durazno",
+      "bio": "Aprendiendo líneas finas.",
+      "rubro": "Uñas"
+    }
+  ],
+  "cursos": [
+    {
+      "n": 1,
+      "academia": "Corte Sur",
+      "titulo": "Degradado bajo en maniquí",
+      "guias": [
+        "Marcá la línea guía en una foto de perfil y compará ambos laterales.",
+        "Entregá dos ejemplos de transiciones. Anotá una diferencia y justificá tu elección. Logro al recibir aprobación docente."
+      ]
+    },
+    {
+      "n": 2,
+      "academia": "Trazo Mini",
+      "titulo": "Flores en miniatura",
+      "guias": [
+        "Sobre un tip dibujá cinco puntos y uní los pétalos hacia el centro.",
+        "Entregá dos ejemplos de flores. Anotá una diferencia y justificá tu elección. Logro al recibir aprobación docente."
+      ]
+    },
+    {
+      "n": 3,
+      "academia": "Luz y Tono",
+      "titulo": "Lectura de reflejos",
+      "guias": [
+        "Fotografiá la misma carta sobre fondo gris con luz cálida y neutra.",
+        "Entregá dos ejemplos de reflejos. Anotá una diferencia y justificá tu elección. Logro al recibir aprobación docente."
+      ]
+    },
+    {
+      "n": 4,
+      "academia": "Piel Estudio",
+      "titulo": "La primera entrevista estética",
+      "guias": [
+        "Simulá una entrevista sin datos reales. Separá expectativas y preguntas.",
+        "Entregá dos ejemplos de preguntas abiertas. Anotá una diferencia y justificá tu elección. Logro al recibir aprobación docente."
+      ]
+    }
+  ],
+  "posts": [
+    {
+      "n": 1,
+      "texto": "Acá marqué la primera guía. ¿Dónde empezarían a difuminar? #barberia"
+    },
+    {
+      "n": 2,
+      "texto": "Cinco puntos para armar cada flor. #unas"
+    },
+    {
+      "n": 3,
+      "texto": "Misma mecha, dos luces. Miren el reflejo. #colorimetria"
+    },
+    {
+      "n": 4,
+      "texto": "Compartí mi ficha de entrevista en el módulo inicial. #estetica"
+    },
+    {
+      "n": 5,
+      "texto": "¿Se nota el cambio de largo en las capas? #peluqueria"
+    },
+    {
+      "n": 6,
+      "texto": "Probé un delineado berenjena para la sesión. #maquillaje"
+    },
+    {
+      "n": 7,
+      "texto": "Segunda práctica con la guía más baja. #barberia"
+    },
+    {
+      "n": 8,
+      "texto": "Me cuesta repetir el ancho del trazo. ¿Consejos? #unas"
+    },
+    {
+      "n": 1,
+      "texto": "En la próxima clase revisamos las patillas. #barberia"
+    },
+    {
+      "n": 5,
+      "texto": "Esta vez sequé sin cepillo para ver la caída. #peluqueria"
+    },
+    {
+      "n": 3,
+      "texto": "Sumé una referencia gris a la foto. #colorimetria"
+    },
+    {
+      "n": 6,
+      "texto": "Boceto de cejas para mi portafolio. #maquillaje"
+    }
+  ]
+}
