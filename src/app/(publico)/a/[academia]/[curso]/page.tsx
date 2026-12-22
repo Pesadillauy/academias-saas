@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { comprarCurso, inscribirme } from "@/acciones/inscripciones";
+import {precioCurso} from "@/lib/precios";
+import {firmaPrecio} from "@/dominio/local";
 import { precioTexto } from "@/componentes/catalogo/TarjetaCurso";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { ProveedorTema, type Tema } from "@/componentes/tema/ProveedorTema";
@@ -29,6 +31,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
     supabase.from("requisitos_modulo").select("modulo_id, tipo, modulos!inner(curso_id)").eq("modulos.curso_id", c.id),
     supabase.from("sesiones_vivo").select("id, titulo, inicia_en").eq("curso_id", c.id).eq("estado", "programada").gte("inicia_en", new Date().toISOString()).order("inicia_en").limit(3),
   ]);
+  const precio = ["pago_unico","pago_unico_o_suscripcion"].includes(c.modelo_acceso)?await precioCurso(c):null;
   const user = auth.user;
   let inscripto = false;
   let tieneSuscripcion = false;
@@ -68,7 +71,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
             {c.estado !== "publicado" && <p className="mt-3"><Etiqueta color="ambar">Vista previa: {c.estado.replace("_", " ")}</Etiqueta></p>}
           </div>
           <Tarjeta className="self-start p-5 text-texto">
-            <p className="text-2xl font-semibold">{precioTexto(c)}</p>
+            <p className="text-2xl font-semibold">{precio?.texto??precioTexto(c)}</p>{precio?.cambio&&<a className="block mt-2 text-xs underline" target="_blank" rel="noreferrer" href="https://www.exchangerate-api.com">Cambio de referencia · ExchangeRate-API</a>}
             <div className="mt-4 space-y-2">
               <MensajeError mensaje={error} />
               {accion === "ir_al_aula" && <BotonLink href={`/aula/${c.id}`} className="w-full">Ir al aula</BotonLink>}
@@ -77,7 +80,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
                 <form action={inscribirme}><input type="hidden" name="curso_id" value={c.id} /><input type="hidden" name="ruta" value={ruta} /><BotonEnvio className="w-full" textoCargando="Inscribiendo…">Empezar ahora</BotonEnvio></form>
               )}
               {accion === "comprar" && (
-                <form action={comprarCurso}><input type="hidden" name="curso_id" value={c.id} /><input type="hidden" name="ruta" value={ruta} /><BotonEnvio className="w-full" textoCargando="Abriendo pago…">Comprar curso</BotonEnvio></form>
+                <form action={comprarCurso}>{precio&&<input type="hidden" name="precio_visto" value={firmaPrecio(precio.cobro)} />}<input type="hidden" name="curso_id" value={c.id} /><input type="hidden" name="ruta" value={ruta} /><BotonEnvio className="w-full" textoCargando="Abriendo pago…">Comprar curso</BotonEnvio></form>
               )}
               {(accion === "suscribirse" || (accion === "comprar" && c.modelo_acceso === "pago_unico_o_suscripcion")) && (
                 <BotonLink href="/planes" variante="secundario" className="w-full">Ver planes con catálogo incluido</BotonLink>

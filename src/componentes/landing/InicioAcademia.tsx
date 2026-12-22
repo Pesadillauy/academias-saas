@@ -2,7 +2,7 @@
 import { conBase } from "@/lib/rutas";
 import { buscarCursos } from "@/lib/catalogo";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
-import { precioTexto } from "@/componentes/catalogo/TarjetaCurso";
+import { PrecioVisible } from "@/componentes/catalogo/TarjetaCurso";
 
 const oficios=[["unas","Uñas"],["barberia","Barbería"],["estetica","Estética"],["colorimetria","Colorimetría"],["peluqueria-femenina","Peluquería"],["maquillaje","Maquillaje"]];
 export function Oficios(){
@@ -26,9 +26,9 @@ export async function Sugerencias(){
   return <section className="suggest"><div className="linea"><h2>Para vos</h2><Link href="/explorar">Ver cursos</Link></div>
     {cursos.map(c=><Link key={c.id} href={"/a/"+c.academias?.slug+"/"+c.slug} className="course-mini">
       <span className="miniatura" style={{backgroundImage:"url("+conBase(c.portada_url||c.rubros?.imagen_url)+")"}}/>
-      <span><small>{c.academias?.nombre}</small><strong>{c.titulo}</strong><em>{precioTexto(c)}</em></span>
+      <span><small>{c.academias?.nombre}</small><strong>{c.titulo}</strong><em><PrecioVisible curso={c}/></em></span>
     </Link>)}
-    <Link className="panel-link" href="/planes">Planes y membresías</Link>
+    <Link className="panel-link" href="/planes">Planes y membresías</Link><a className="block mt-2 text-xs underline" target="_blank" rel="noreferrer" href="https://www.exchangerate-api.com">Cambio de referencia · ExchangeRate-API</a>
   </section>
 }
 export function Practicas(){
@@ -43,3 +43,4 @@ export function Muestra(){
       <div className="linea"><Link href="/ingresar?siguiente=/comunidad">Ingresá para participar</Link><Link href="/taller?abrir=desafio">Practicar</Link></div></article>)}
     </section>
 }
+

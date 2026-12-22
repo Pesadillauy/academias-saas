@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { pagarDemo } from "@/acciones/checkout-demo";
 import { Boton, Tarjeta } from "@/componentes/ui/basicos";
-import { formatearMonto } from "@/dominio/dinero";
+import { importe } from "@/dominio/local";
 import { env } from "@/lib/env";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
@@ -18,7 +18,7 @@ export default async function CheckoutDemo({ searchParams }: PageProps<"/checkou
     <div className="mx-auto max-w-sm px-4 py-20">
       <Tarjeta className="p-6 text-center">
         <p className="text-xs uppercase tracking-widest text-suave">Pasarela de prueba</p>
-        <p className="mt-3 text-3xl font-semibold">{formatearMonto({ centavos: o.monto_centavos, moneda: o.moneda })}</p>
+        <p className="mt-3 text-3xl font-semibold">{importe({ centavos: o.monto_centavos, moneda: o.moneda })}</p>
         <form action={pagarDemo} className="mt-6 grid gap-2">
           <input type="hidden" name="orden_id" value={o.id} />
           <Boton name="resultado" value="ok">Simular pago aprobado</Boton>

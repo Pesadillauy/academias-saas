@@ -1,4 +1,5 @@
-﻿import type { Metadata } from "next";
+﻿import { Region } from "@/componentes/comun/Region";
+import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { Cabecera } from "@/componentes/comun/Cabecera";
 import { supabaseConfigurado } from "@/lib/env";
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col font-sans">
         {supabaseConfigurado ? (
           <>
-            <Cabecera />
+            <Region /><Cabecera />
             <main className="flex-1">{children}</main>
           </>
         ) : (

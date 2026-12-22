@@ -1,5 +1,6 @@
 ﻿"use client";
 import {useState} from "react";
+import pistas from "./temas.json";
 import Link from "next/link";
 import {conBase} from "@/lib/rutas";
 import {personas,cursos,posts} from "./datos.json";
@@ -15,14 +16,14 @@ function Historia({n}:{n:number}){
  const curso=cursos[n-1],p=personas[n-1];
  const [url,setUrl]=useState("https://noxpory.com/academias/explorar?rubro="+p.oficio),[label,setLabel]=useState("Ver cursos");
  const [zona,setZona]=useState(curso.academia+" · "+p.ciudad),[tema,setTema]=useState(n%2?"Pulso":"Brisa"),[q,setQ]=useState("");
- const link=destino(url), temas=["Brisa","Pulso"].filter(t=>limpio(t).includes(limpio(q)));
+ const link=destino(url), temas=pistas.filter(t=>limpio(t.titulo+" "+t.genero+" "+t.bpm).includes(limpio(q))).map(t=>t.titulo);
  return <div className="lbStudio">
  <div className="lbStory" style={fondo(n)}><b>@{p.u}</b><div>
  <h2>{curso.titulo}</h2>
  {zona&&<a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(zona.split(" · ").at(-1)+", Uruguay")} target="_blank" rel="noopener noreferrer">⌖ {zona}</a>}
  {link&&<a href={link.href} target="_blank" rel="noopener noreferrer">↗ {label.trim()||link.hostname}</a>}
  {link&&<small>{link.hostname}</small>}
- {tema&&<><strong>♫ {tema}</strong><audio key={tema} controls preload="none" src={conBase("/laboratorio/"+tema.toLowerCase()+".wav")}/></>}
+ {tema&&<><strong>♫ {tema}</strong><audio key={tema} controls preload="none" src={conBase("/laboratorio/"+pistas.find(t=>t.titulo===tema)?.archivo)}/></>}
  </div></div>
  <div className="lbFields"><h2>Creá tu historia</h2><p>Vista previa · Elegí una de las cuatro portadas de arriba.</p>
  <label>Texto del enlace<input value={label} maxLength={48} onChange={e=>setLabel(e.target.value)}/></label>
@@ -31,9 +32,9 @@ function Historia({n}:{n:number}){
  <label>Ubicación<input list="sedes" placeholder="Buscá una sede" value={zona} onChange={e=>setZona(e.target.value)} maxLength={54}/></label>
  <datalist id="sedes">{cursos.map(c=><option key={c.n} value={c.academia+" · "+personas[c.n-1].ciudad}/>)}</datalist>
  <small>Las sedes son ficticias. El mapa abre la ciudad.</small>
- <label>Música<input type="search" value={q} placeholder="Buscá Brisa o Pulso" onChange={e=>setQ(e.target.value)}/></label>
- <div className="lbRow">{temas.map(t=><button key={t} aria-pressed={tema===t} onClick={()=>setTema(t)}>♫ {t}</button>)}<button onClick={()=>setTema("")}>Sin música</button></div>
- {!temas.length&&<p>Sin coincidencias en las dos pistas de prueba.</p>}
+ <label>Música · 50 instrumentales<input type="search" value={q} placeholder="Buscar por título, género o BPM" onChange={e=>setQ(e.target.value)}/></label>
+ <div className="lbRow lbTracks">{temas.map(t=><button key={t} aria-pressed={tema===t} onClick={()=>setTema(t)}>♫ {t}</button>)}<button onClick={()=>setTema("")}>Sin música</button></div>
+ {!temas.length&&<p>Sin coincidencias en el catálogo.</p>}
  <Link href="/taller?abrir=historia">Usar mi foto en el taller ↗</Link></div></div>
 }
 export default function Prueba(){

@@ -1,3 +1,4 @@
+﻿import {precioCurso} from "@/lib/precios";
 import Link from "next/link";
 import { formatearMonto } from "@/dominio/dinero";
 import { NIVELES, type CursoTarjeta } from "@/lib/tipos";
@@ -7,6 +8,11 @@ export function precioTexto(c: Pick<CursoTarjeta, "modelo_acceso" | "precio_cent
   if (c.modelo_acceso === "gratis") return "Gratis";
   if (c.modelo_acceso === "suscripcion") return "Incluido en Pro";
   return formatearMonto({ centavos: c.precio_centavos, moneda: c.moneda });
+}
+
+export async function PrecioVisible({curso}:{curso:Pick<CursoTarjeta,"modelo_acceso"|"precio_centavos"|"moneda">}){
+  if(curso.modelo_acceso==="gratis"||curso.modelo_acceso==="suscripcion")return precioTexto(curso);
+  return (await precioCurso(curso)).texto;
 }
 
 export function TarjetaCurso({ curso }: { curso: CursoTarjeta }) {
@@ -28,12 +34,13 @@ export function TarjetaCurso({ curso }: { curso: CursoTarjeta }) {
         </p>
         <h3 className="font-semibold leading-snug">{curso.titulo}</h3>
         {curso.subtitulo && <p className="line-clamp-2 text-sm text-suave">{curso.subtitulo}</p>}
-        <p className="pt-1 text-sm font-semibold">{precioTexto(curso)}</p>
+        <p className="pt-1 text-sm font-semibold"><PrecioVisible curso={curso}/></p>
       </div>
     </Link>
   );
 }
 
 export function GrillaCursos({ cursos }: { cursos: CursoTarjeta[] }) {
-  return <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{cursos.map((c) => <TarjetaCurso key={c.id} curso={c} />)}</div>;
+  return <><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{cursos.map((c) => <TarjetaCurso key={c.id} curso={c} />)}</div><a className="block mt-2 text-xs underline" target="_blank" rel="noreferrer" href="https://www.exchangerate-api.com">Cambio de referencia · ExchangeRate-API</a></>;
 }
+

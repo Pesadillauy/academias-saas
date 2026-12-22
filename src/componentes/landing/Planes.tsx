@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { IconoCheck } from "./Iconos";
-import { SelectorPais, precioMensual, useMoneda } from "./Moneda";
+import { precioMensual, useMoneda } from "./Moneda";
 
 /** Montos en centavos, espejo de planes_precios (alumno-total / alumno-pro). */
 const PASE_TOTAL = { USD: 1900, UYU: 79000 };
@@ -28,10 +28,7 @@ export function Planes() {
           <h2 className="font-display text-3xl font-extrabold tracking-tight text-texto sm:text-4xl">Pagá por una academia o tené el pase total</h2>
           <p className="mt-3 text-suave">Empezás gratis. Cuando quieras más, elegís cómo seguir.</p>
         </div>
-        <label className="flex items-center gap-2 text-sm text-suave">
-          Ver precios para
-          <SelectorPais id="pais-planes" className="h-11 rounded-xl border border-borde bg-white px-3 text-base font-medium text-texto sm:text-sm" />
-        </label>
+        
       </div>
 
       <div className="mt-10 grid gap-5 lg:grid-cols-2">

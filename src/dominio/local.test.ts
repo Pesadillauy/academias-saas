@@ -1,0 +1,11 @@
+﻿import {expect,it} from "vitest";
+import {divisa,convertir,tarifaPlan,importe} from "./local";
+const base={moneda:"USD",centavos:2900};
+const opciones=[{activo:true,moneda:"USD",proveedor:"stripe",monto_centavos:900},{activo:true,moneda:"UYU",proveedor:"mercadopago",monto_centavos:39000}];
+it("respeta país de perfil y tolera señales ausentes",()=>{expect(divisa("uy","AR")).toBe("UYU");expect(divisa(null,"AR")).toBe("ARS");expect(divisa("XX")).toBe("USD")});
+it("elige el precio local configurado sin convertir dos veces",()=>{expect(tarifaPlan(opciones,"UYU",()=>"demo")).toEqual({moneda:"UYU",centavos:39000})});
+it("excluye tarifas inactivas",()=>expect(tarifaPlan(opciones.map(o=>({...o,activo:false})),"UYU",()=>"demo")).toBeUndefined());
+it("no inventa importes sin cambio",()=>expect(convertir(base,"UYU",{})).toEqual(base));
+it("calcula con centavos y tasas cruzadas",()=>{expect(convertir(base,"UYU",{USD:1,UYU:41.62619})).toEqual({moneda:"UYU",centavos:120716});expect(convertir({moneda:"UYU",centavos:4000},"ARS",{UYU:40,ARS:1100}).centavos).toBe(110000)});
+it("identifica los pesos uruguayos sin ambigüedad",()=>expect(importe({moneda:"UYU",centavos:39000})).toBe("UYU 390"));
+it("no redirige a un proveedor distinto",()=>expect(tarifaPlan(opciones,"UYU",()=>"stripe")?.moneda).toBe("USD"));

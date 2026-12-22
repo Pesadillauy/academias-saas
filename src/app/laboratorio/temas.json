@@ -1,0 +1,302 @@
+[
+  {
+    "titulo": "Brisa",
+    "genero": "Ambient",
+    "bpm": 80,
+    "archivo": "brisa.wav"
+  },
+  {
+    "titulo": "Pulso",
+    "genero": "Electrónica",
+    "bpm": 120,
+    "archivo": "pulso.wav"
+  },
+  {
+    "titulo": "Cobalto",
+    "genero": "Lo-fi",
+    "bpm": 74,
+    "archivo": "toma-1.mp3"
+  },
+  {
+    "titulo": "Buena tarde",
+    "genero": "Lo-fi",
+    "bpm": 76,
+    "archivo": "toma-2.mp3"
+  },
+  {
+    "titulo": "Postales",
+    "genero": "Lo-fi",
+    "bpm": 78,
+    "archivo": "toma-3.mp3"
+  },
+  {
+    "titulo": "Rincón",
+    "genero": "Lo-fi",
+    "bpm": 80,
+    "archivo": "toma-4.mp3"
+  },
+  {
+    "titulo": "En pausa",
+    "genero": "Lo-fi",
+    "bpm": 82,
+    "archivo": "toma-5.mp3"
+  },
+  {
+    "titulo": "Luz de patio",
+    "genero": "Lo-fi",
+    "bpm": 84,
+    "archivo": "toma-6.mp3"
+  },
+  {
+    "titulo": "Menta",
+    "genero": "Lo-fi",
+    "bpm": 86,
+    "archivo": "toma-7.mp3"
+  },
+  {
+    "titulo": "Papel",
+    "genero": "Lo-fi",
+    "bpm": 88,
+    "archivo": "toma-8.mp3"
+  },
+  {
+    "titulo": "Costa sur",
+    "genero": "House",
+    "bpm": 114,
+    "archivo": "toma-9.mp3"
+  },
+  {
+    "titulo": "Cruce",
+    "genero": "House",
+    "bpm": 116,
+    "archivo": "toma-10.mp3"
+  },
+  {
+    "titulo": "Luna nueva",
+    "genero": "House",
+    "bpm": 118,
+    "archivo": "toma-11.mp3"
+  },
+  {
+    "titulo": "Prisma",
+    "genero": "House",
+    "bpm": 120,
+    "archivo": "toma-12.mp3"
+  },
+  {
+    "titulo": "Marea",
+    "genero": "House",
+    "bpm": 122,
+    "archivo": "toma-13.mp3"
+  },
+  {
+    "titulo": "Destello",
+    "genero": "House",
+    "bpm": 124,
+    "archivo": "toma-14.mp3"
+  },
+  {
+    "titulo": "Noche azul",
+    "genero": "House",
+    "bpm": 126,
+    "archivo": "toma-15.mp3"
+  },
+  {
+    "titulo": "Velocidad",
+    "genero": "House",
+    "bpm": 128,
+    "archivo": "toma-16.mp3"
+  },
+  {
+    "titulo": "Faro",
+    "genero": "Urbano",
+    "bpm": 90,
+    "archivo": "toma-17.mp3"
+  },
+  {
+    "titulo": "Ritual",
+    "genero": "Urbano",
+    "bpm": 92,
+    "archivo": "toma-18.mp3"
+  },
+  {
+    "titulo": "Vuelta",
+    "genero": "Urbano",
+    "bpm": 94,
+    "archivo": "toma-19.mp3"
+  },
+  {
+    "titulo": "Sol de enero",
+    "genero": "Urbano",
+    "bpm": 96,
+    "archivo": "toma-20.mp3"
+  },
+  {
+    "titulo": "Canela",
+    "genero": "Urbano",
+    "bpm": 98,
+    "archivo": "toma-21.mp3"
+  },
+  {
+    "titulo": "Avenida",
+    "genero": "Urbano",
+    "bpm": 100,
+    "archivo": "toma-22.mp3"
+  },
+  {
+    "titulo": "Malecón",
+    "genero": "Urbano",
+    "bpm": 102,
+    "archivo": "toma-23.mp3"
+  },
+  {
+    "titulo": "Calor",
+    "genero": "Urbano",
+    "bpm": 104,
+    "archivo": "toma-24.mp3"
+  },
+  {
+    "titulo": "Nube baja",
+    "genero": "Ambient",
+    "bpm": 65,
+    "archivo": "toma-25.mp3"
+  },
+  {
+    "titulo": "Espejo",
+    "genero": "Ambient",
+    "bpm": 67,
+    "archivo": "toma-26.mp3"
+  },
+  {
+    "titulo": "Pétalos",
+    "genero": "Ambient",
+    "bpm": 69,
+    "archivo": "toma-27.mp3"
+  },
+  {
+    "titulo": "Azul claro",
+    "genero": "Ambient",
+    "bpm": 71,
+    "archivo": "toma-28.mp3"
+  },
+  {
+    "titulo": "Agua dulce",
+    "genero": "Ambient",
+    "bpm": 73,
+    "archivo": "toma-29.mp3"
+  },
+  {
+    "titulo": "Lluvia lenta",
+    "genero": "Ambient",
+    "bpm": 75,
+    "archivo": "toma-30.mp3"
+  },
+  {
+    "titulo": "Mediodía",
+    "genero": "Ambient",
+    "bpm": 77,
+    "archivo": "toma-31.mp3"
+  },
+  {
+    "titulo": "Arena",
+    "genero": "Ambient",
+    "bpm": 79,
+    "archivo": "toma-32.mp3"
+  },
+  {
+    "titulo": "Movimiento",
+    "genero": "Groove",
+    "bpm": 97,
+    "archivo": "toma-33.mp3"
+  },
+  {
+    "titulo": "Tinta",
+    "genero": "Groove",
+    "bpm": 99,
+    "archivo": "toma-34.mp3"
+  },
+  {
+    "titulo": "Rebote",
+    "genero": "Groove",
+    "bpm": 101,
+    "archivo": "toma-35.mp3"
+  },
+  {
+    "titulo": "Cambio de aire",
+    "genero": "Groove",
+    "bpm": 103,
+    "archivo": "toma-36.mp3"
+  },
+  {
+    "titulo": "Calle nueve",
+    "genero": "Groove",
+    "bpm": 105,
+    "archivo": "toma-37.mp3"
+  },
+  {
+    "titulo": "Oro",
+    "genero": "Groove",
+    "bpm": 107,
+    "archivo": "toma-38.mp3"
+  },
+  {
+    "titulo": "Órbita",
+    "genero": "Groove",
+    "bpm": 109,
+    "archivo": "toma-39.mp3"
+  },
+  {
+    "titulo": "Magenta",
+    "genero": "Groove",
+    "bpm": 111,
+    "archivo": "toma-40.mp3"
+  },
+  {
+    "titulo": "Fuego",
+    "genero": "Electro",
+    "bpm": 126,
+    "archivo": "toma-41.mp3"
+  },
+  {
+    "titulo": "Neón",
+    "genero": "Electro",
+    "bpm": 128,
+    "archivo": "toma-42.mp3"
+  },
+  {
+    "titulo": "Satélite",
+    "genero": "Electro",
+    "bpm": 130,
+    "archivo": "toma-43.mp3"
+  },
+  {
+    "titulo": "Medianoche",
+    "genero": "Electro",
+    "bpm": 132,
+    "archivo": "toma-44.mp3"
+  },
+  {
+    "titulo": "Altura",
+    "genero": "Electro",
+    "bpm": 134,
+    "archivo": "toma-45.mp3"
+  },
+  {
+    "titulo": "Motor",
+    "genero": "Electro",
+    "bpm": 136,
+    "archivo": "toma-46.mp3"
+  },
+  {
+    "titulo": "Mirador",
+    "genero": "Electro",
+    "bpm": 138,
+    "archivo": "toma-47.mp3"
+  },
+  {
+    "titulo": "Viaje",
+    "genero": "Electro",
+    "bpm": 140,
+    "archivo": "toma-48.mp3"
+  }
+]

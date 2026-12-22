@@ -1,4 +1,6 @@
 import "server-only";
+import { precioCurso, precioPlan } from "@/lib/precios";
+import { firmaPrecio } from "@/dominio/local";
 import { adaptadorPagos, proveedorParaMoneda, type EventoPago, type ProveedorPago } from "@/adaptadores/pagos";
 import { calcularComision } from "@/dominio/comisiones/calcular";
 import { env } from "@/lib/env";
@@ -8,26 +10,34 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 interface Orden { id: string; tipo: "curso" | "suscripcion"; academia_id: string | null; moneda: string; monto_centavos: number; plan_id: string | null; curso_id: string | null }
 
 /** Crea la orden (precio desde la DB) y devuelve la URL de pago del proveedor. */
-export async function iniciarCheckout(entrada: { cursoId?: string; planId?: string; academiaId?: string; moneda?: string }) {
+export async function iniciarCheckout(entrada: { cursoId?: string; planId?: string; academiaId?: string; visto: string }) {
   const supabase = await crearClienteServidor();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error("Tenés que ingresar para comprar");
 
   let orden: Orden;
+  let precio:Awaited<ReturnType<typeof precioCurso>>;
+  const revisar="El precio cambió. Revisá el importe actualizado antes de continuar.";
   let titulo: string;
   let intervalo: "mes" | "anio" | undefined;
   if (entrada.cursoId) {
-    const { data: curso } = await supabase.from("cursos").select("titulo, moneda").eq("id", entrada.cursoId).single();
+    const { data: curso } = await supabase.from("cursos").select("titulo, moneda, precio_centavos").eq("id", entrada.cursoId).single();
     if (!curso) throw new Error("Curso no encontrado");
+    precio=await precioCurso(curso);
+    if(firmaPrecio(precio.cobro)!==entrada.visto)throw new Error(revisar);
     const proveedor = proveedorParaMoneda(curso.moneda);
     const { data, error } = await supabase.rpc("crear_orden_curso", { p_curso: entrada.cursoId, p_proveedor: proveedor });
     if (error) throw new Error(error.message);
     orden = data as Orden;
     titulo = curso.titulo;
   } else if (entrada.planId) {
-    const moneda = entrada.moneda ?? "USD";
-    const { data: plan } = await supabase.from("planes").select("nombre, intervalo").eq("id", entrada.planId).single();
+    
+    const { data: plan } = await supabase.from("planes").select("nombre, intervalo, planes_precios(moneda, monto_centavos, proveedor, activo)").eq("id", entrada.planId).single();
     if (!plan) throw new Error("Plan no encontrado");
+    const tarifa=await precioPlan(plan.planes_precios);
+    if(!tarifa||firmaPrecio(tarifa.cobro)!==entrada.visto)throw new Error(revisar);
+    precio=tarifa;
+    const moneda=precio.base.moneda;
     const { data, error } = await supabase.rpc("crear_orden_plan", {
       p_plan: entrada.planId, p_proveedor: proveedorParaMoneda(moneda), p_moneda: moneda, p_academia: entrada.academiaId ?? null,
     });
@@ -37,6 +47,15 @@ export async function iniciarCheckout(entrada: { cursoId?: string; planId?: stri
     intervalo = plan.intervalo;
   } else throw new Error("Nada para comprar");
 
+  if(orden.moneda!==precio.base.moneda||orden.monto_centavos!==precio.base.centavos)throw new Error(revisar);
+  // Sólo simulación. Las pasarelas reales conservan la tarifa contractual de la base.
+  if(env.PROVEEDOR_PAGOS==="demo"&&precio.cambio){
+    const {data,error}=await crearClienteAdmin().from("ordenes").update({moneda:precio.cobro.moneda,monto_centavos:precio.cobro.centavos})
+      .eq("id",orden.id).eq("comprador_id",auth.user.id).eq("estado","pendiente").eq("proveedor","demo")
+      .eq("moneda",precio.base.moneda).eq("monto_centavos",precio.base.centavos).select("id").single();
+    if(error||!data)throw new Error(revisar);
+    orden={...orden,moneda:precio.cobro.moneda,monto_centavos:precio.cobro.centavos};
+  }
   const proveedor = proveedorParaMoneda(orden.moneda);
   const base = env.NEXT_PUBLIC_SITIO_URL;
   const { idExterno, urlPago } = await adaptadorPagos(proveedor).crearCheckout({

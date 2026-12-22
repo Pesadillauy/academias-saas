@@ -34,13 +34,3 @@ export function precioMensual(montos: Record<string, number>, moneda: string) {
   return { moneda: m, valor };
 }
 
-export function SelectorPais({ id, className }: { id: string; className?: string }) {
-  const { pais, setPais } = useMoneda();
-  return (
-    <select id={id} value={pais.codigo} onChange={(e) => setPais(e.target.value)} className={className}>
-      {PAISES.map((p) => (
-        <option key={p.codigo} value={p.codigo}>{p.nombre} · {p.moneda}</option>
-      ))}
-    </select>
-  );
-}

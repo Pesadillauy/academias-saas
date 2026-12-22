@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { IconoFlecha, IconoGlobo } from "./Iconos";
-import { SelectorPais } from "./Moneda";
 import { Logo } from "./Navbar";
 import { MARCA } from "./marca";
 
@@ -35,9 +34,7 @@ export function Footer() {
           ))}
           <div>
             <h3 className="text-sm font-semibold text-white">País y moneda</h3>
-            <label htmlFor="pais-footer" className="mt-4 flex items-center gap-2 text-sm text-white/60"><IconoGlobo width={16} height={16} />Precios y medios de pago</label>
-            <SelectorPais id="pais-footer" className="mt-2 h-11 w-full rounded-xl border border-white/15 bg-white/5 px-3 text-base text-white [&>option]:text-tinta sm:text-sm" />
-            <p className="mt-3 text-xs leading-relaxed text-white/45">Mercado Pago en Latinoamérica, tarjeta internacional en el resto.</p>
+            <p className="mt-4 text-sm text-white/60"><IconoGlobo width={16} height={16} /> Moneda automática según tu país</p>
           </div>
         </div>
 

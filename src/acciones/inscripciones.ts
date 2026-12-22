@@ -21,7 +21,7 @@ export async function comprarCurso(formData: FormData) {
   const ruta = String(formData.get("ruta") ?? "/explorar");
   let url: string;
   try {
-    url = await iniciarCheckout({ cursoId });
+    url = await iniciarCheckout({ cursoId, visto:String(formData.get("precio_visto")) });
   } catch (e) {
     return volver(ruta, (e as Error).message);
   }
@@ -30,11 +30,11 @@ export async function comprarCurso(formData: FormData) {
 
 export async function suscribirmePlan(formData: FormData) {
   const planId = String(formData.get("plan_id"));
-  const moneda = String(formData.get("moneda") ?? "USD");
+  const visto = String(formData.get("precio_visto"));
   const academiaId = formData.get("academia_id") ? String(formData.get("academia_id")) : undefined;
   let url: string;
   try {
-    url = await iniciarCheckout({ planId, moneda, academiaId });
+    url = await iniciarCheckout({ planId, visto, academiaId });
   } catch (e) {
     return volver("/planes", (e as Error).message);
   }
