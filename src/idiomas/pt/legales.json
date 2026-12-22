@@ -74,7 +74,7 @@
   "Lo que publicás en Modelos y trabajo lo puede ver cualquiera, con la ciudad y la zona pero sin tu nombre; tu nombre lo ven quienes tienen cuenta. Quién se anotó lo ve solo quien publicó.": "O que você publica em Modelos e trabalho pode ser visto por qualquer pessoa, com a cidade e a região mas sem seu nome; seu nome é visto por quem tem conta. Quem se inscreveu só é visto por quem publicou.",
   "En las clases en vivo directas, el docente y los alumnos conectados podrían conocer la dirección IP del otro.": "Nas aulas ao vivo diretas, o professor e os alunos conectados poderiam conhecer o endereço IP um do outro.",
   "Supabase: base de datos, ingreso y archivos.": "Supabase: banco de dados, acesso e arquivos.",
-  "Railway y Cloudflare: alojamiento y seguridad.": "Railway e Cloudflare: hospedagem e segurança.",
+  "Railway y Cloudflare: alojamiento y seguridad. Cloudflare también cuenta las visitas y mide la velocidad de la página, sin cookies.": "Railway e Cloudflare: hospedagem e segurança. A Cloudflare também conta as visitas e mede a velocidade da página, sem cookies.",
   "Mercado Pago y Stripe: cobros, cuando estén habilitados.": "Mercado Pago e Stripe: cobranças, quando estiverem habilitados.",
   "Proveedores de video y salas en vivo, para procesar y reproducir clases.": "Provedores de vídeo e salas ao vivo, para processar e reproduzir aulas.",
   "Proveedor de correo, para enviarte avisos.": "Provedor de e-mail, para enviar avisos.",
