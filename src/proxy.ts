@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_CUENTA, COOKIE_INVITACION } from "@/dominio/invitaciones";
 
-const RUTAS_PRIVADAS = ["/comunidad", "/descubrir", "/trabajo", "/recetario", "/actividad", "/turnos", "/agenda", "/aula", "/mi-aprendizaje", "/panel", "/admin", "/cuenta", "/invitar"];
+const RUTAS_PRIVADAS = ["/comunidad", "/descubrir", "/trabajo", "/recetario", "/actividad", "/turnos", "/agenda", "/aula", "/mi-aprendizaje", "/panel", "/admin", "/cuenta", "/invitar", "/mentorias/"];
 
 export async function proxy(request: NextRequest) {
   let respuesta = NextResponse.next({ request });

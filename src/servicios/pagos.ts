@@ -8,15 +8,20 @@ import { formatearMonto } from "@/dominio/dinero";
 import { env } from "@/lib/env";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { despacharAvisos } from "@/servicios/avisos";
 import { avisar } from "@/servicios/correo";
 import { procesarUnaVez, type RegistroEventos } from "@/servicios/idempotencia";
 
-interface Orden { id: string; tipo: "curso" | "suscripcion" | "promocion"; academia_id: string | null; moneda: string; monto_centavos: number; plan_id: string | null; curso_id: string | null }
+interface Orden { id: string; tipo: "curso" | "suscripcion" | "promocion" | "mentoria"; academia_id: string | null; moneda: string; monto_centavos: number; plan_id: string | null; curso_id: string | null }
 
 export interface CompraPromocion { academiaId: string; cursoId: string | null; diarioCentavos: number; dias: number; moneda: string }
+export interface CompraMentoria { id: string; inicio: string; pedido: string }
+
+/** Lo que vende una academia: descuenta la comisión del plan y deja el neto en su billetera. */
+const VENTAS = ["curso", "mentoria"];
 
 /** Crea la orden (precio desde la DB) y devuelve la URL de pago del proveedor. */
-export async function iniciarCheckout(entrada: { cursoId?: string; planId?: string; academiaId?: string; promocion?: CompraPromocion; visto: string }) {
+export async function iniciarCheckout(entrada: { cursoId?: string; planId?: string; academiaId?: string; promocion?: CompraPromocion; mentoria?: CompraMentoria; visto: string }) {
   const supabase = await crearClienteServidor();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error("Tenés que ingresar para comprar");
@@ -61,6 +66,16 @@ export async function iniciarCheckout(entrada: { cursoId?: string; planId?: stri
     if (error) throw new Error(error.message);
     orden = data as Orden;
     titulo = `Publicidad por ${p.dias} días`;
+  } else if (entrada.mentoria) {
+    const { id, inicio, pedido } = entrada.mentoria;
+    const { data: m } = await supabase.from("mentorias").select("moneda, precio_centavos, perfiles(nombre)").eq("id", id).maybeSingle();
+    if (!m) throw new Error("Esta mentoría no está disponible");
+    precio = await precioCurso(m);
+    if (firmaPrecio(precio.cobro) !== entrada.visto) throw new Error(revisar);
+    const { data, error } = await supabase.rpc("crear_orden_mentoria", { p_mentoria: id, p_inicio: inicio, p_proveedor: proveedorParaMoneda(m.moneda), p_pedido: pedido });
+    if (error) throw new Error(error.message);
+    orden = data as Orden;
+    titulo = `Mentoría con ${(m.perfiles as unknown as { nombre: string | null } | null)?.nombre || "tu docente"}`;
   } else throw new Error("Nada para comprar");
 
   if(orden.moneda!==precio.base.moneda||orden.monto_centavos!==precio.base.centavos)throw new Error(revisar);
@@ -124,20 +139,32 @@ async function avisarCompra(ordenId: string) {
   await avisar(o.comprador_id, `compra-${ordenId}`, { tipo: "compra", curso, monto: formatearMonto({ centavos: o.monto_centavos, moneda: o.moneda }), ruta: `/aula/${o.curso_id}` });
 }
 
+async function avisarMentoria(ordenId: string) {
+  despacharAvisos();
+  const { data } = await crearClienteAdmin().from("mentoria_reservas").select("id, estado, inicia_en, docente_id, alumno_id, docente:perfiles!docente_id(nombre), alumno:perfiles!alumno_id(nombre)").eq("orden_id", ordenId).maybeSingle();
+  const r = data as unknown as { id: string; estado: string; inicia_en: string; docente_id: string; alumno_id: string; docente: { nombre: string | null } | null; alumno: { nombre: string | null } | null } | null;
+  if (!r) return;
+  const cuando = new Date(r.inicia_en).toLocaleString("es-UY", { dateStyle: "full", timeStyle: "short", timeZone: "America/Montevideo" }) + " (hora de Uruguay)";
+  const confirmada = r.estado === "confirmada", ruta = `/mentorias/${r.id}`;
+  await avisar(r.alumno_id, `mentoria-${r.id}`, { tipo: "mentoria", para: "alumno", confirmada, con: r.docente?.nombre || "tu docente", cuando, ruta });
+  if (confirmada) await avisar(r.docente_id, `mentoria-docente-${r.id}`, { tipo: "mentoria", para: "docente", confirmada, con: r.alumno?.nombre || "un alumno", cuando, ruta });
+}
+
 async function aplicarEvento(proveedor: ProveedorPago, ev: EventoPago) {
   const db = crearClienteAdmin();
   if (ev.tipo === "pago_aprobado" && ev.ordenId) {
     const { data: orden } = await db.from("ordenes").select("id, tipo, academia_id, moneda, monto_centavos, proveedor").eq("id", ev.ordenId).single();
     if (!orden || orden.proveedor!==proveedor) throw new Error("Orden no disponible para este proveedor");
     let bps = 0;
-    if (orden.tipo === "curso" && orden.academia_id) {
+    const venta = VENTAS.includes(orden.tipo);
+    if (venta && orden.academia_id) {
       const { data: ac } = await db.from("academias").select("planes(comision_bps)").eq("id", orden.academia_id).single();
       const plan = ac?.planes as unknown as { comision_bps: number } | null;
       if (!plan) throw new Error("No se pudo leer la comisión del plan");
       bps = plan.comision_bps;
     }
     const monto = ev.montoCentavos ?? orden.monto_centavos;
-    const c = orden.tipo === "curso"
+    const c = venta
       ? calcularComision({ brutoCentavos: monto, comisionPlanBps: bps, comisionProveedorCentavos: ev.comisionProveedorCentavos ?? 0 })
       : { comisionProveedorCentavos: ev.comisionProveedorCentavos ?? 0, comisionPlataformaCentavos: monto, netoCreadorCentavos: 0, comisionBpsAplicada: 10000 };
     const { error } = await db.rpc("aplicar_pago_aprobado", {
@@ -148,6 +175,7 @@ async function aplicarEvento(proveedor: ProveedorPago, ev: EventoPago) {
     });
     if (error) throw new Error(error.message);
     if (orden.tipo === "curso") await avisarCompra(orden.id);
+    if (orden.tipo === "mentoria") await avisarMentoria(orden.id);
   } else if ((ev.tipo === "reembolso" || ev.tipo === "contracargo") && ev.idPagoExterno) {
     const { error } = await db.rpc("aplicar_reembolso", { p_proveedor: proveedor, p_id_pago: ev.idPagoExterno, p_payload: ev.crudo as object, p_tipo: ev.tipo });
     if (error) throw new Error(error.message);
