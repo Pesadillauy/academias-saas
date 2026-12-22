@@ -36,12 +36,12 @@ export default async function ReservaMentoria({ params, searchParams }: PageProp
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
-      <Link href={docente ? "/panel/mentorias" : "/mentorias"} className="text-sm underline">{docente ? "Volver a mis mentorías" : "Todas mis mentorías"}</Link>
+      <Link href={docente ? "/panel/mentorias" : "/mentorias"} className="mb-4 inline-block text-sm underline">{docente ? "Volver a mis mentorías" : "Todas mis mentorías"}</Link>
       <Avisos sp={sp} />
       <Tarjeta className="p-5">
         <div className="flex flex-wrap items-center gap-4">
           <Avatar nombre={quien} foto={otro?.avatar_url} t={56} />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-48">
             <h1 className="font-display text-xl font-semibold">Mentoría con <Link className="hover:underline" href={`/perfil/${otro?.usuario || otro?.id}`}>{quien}</Link></h1>
             {s !== "sin_horario" && <p className="mt-1 text-suave"><Hora inicio={r.inicia_en} fin={r.termina_en} /></p>}
           </div>

@@ -11,5 +11,5 @@ export function Hora({ inicio, fin }: { inicio: string; fin?: string }) {
   const timeZone = useZona();
   const hora = (f: string) => new Date(f).toLocaleTimeString("es-UY", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone });
   const dia = new Date(inicio).toLocaleDateString("es-UY", { weekday: "long", day: "numeric", month: "long", timeZone });
-  return <time dateTime={inicio}><span className="inline-block first-letter:uppercase">{dia}</span>, {hora(inicio)}{fin && ` a ${hora(fin)}`}</time>;
+  return <time dateTime={inicio}>{dia[0].toUpperCase() + dia.slice(1)}, <span className="whitespace-nowrap">{hora(inicio)}{fin && ` a ${hora(fin)}`}</span></time>;
 }

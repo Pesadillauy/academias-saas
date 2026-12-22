@@ -135,8 +135,9 @@ returns boolean language plpgsql security definer set search_path = public as $$
 declare v_agenda uuid;
 begin
   -- De a una por docente: dos pagos simultáneos no ven el mismo horario libre.
-  select id into v_agenda from turnos_agendas where perfil_id = p_docente for update;
+  select id into v_agenda from turnos_agendas where perfil_id = p_docente;
   if v_agenda is null then return false; end if;
+  perform agenda_trabar(v_agenda);
   if exists (select 1 from mentoria_reservas r where r.docente_id = p_docente and r.id <> p_reserva
       and (r.estado = 'confirmada' or (r.estado = 'pendiente' and r.vence_en > now()))
       and r.inicia_en < p_inicio + make_interval(mins => p_minutos) and r.termina_en > p_inicio) then
@@ -387,7 +388,7 @@ returns boolean language sql stable security definer set search_path = public as
   select exists (
     select 1 from mentoria_reservas r
      where r.id::text = split_part(p_ruta, '/', 1)
-       and case when p_escribir then r.alumno_id = auth.uid() and r.estado in ('confirmada', 'sin_horario') and r.termina_en > now()
+       and case when p_escribir then r.alumno_id = auth.uid() and (r.estado = 'sin_horario' or (r.estado = 'confirmada' and r.termina_en > now()))
                 else auth.uid() in (r.alumno_id, r.docente_id) end)
 $$;
 create function public.mentoria_cantidad_archivos(p_ruta text)

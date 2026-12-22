@@ -98,6 +98,24 @@
 - Las historias no tienen rubro propio: se usa el rubro principal de quien publica (`rubro_de_personas`).
 - Requiere `0017_gustos.sql`; sin ella todo se ve por fecha, como antes. Prueba SQL: `supabase/tests/gustos.sql`.
 
+## Turnos
+- Botón "Reservar turno" en el perfil y en la vitrina cuando la agenda está activa. Reserva en `/reservar/[agenda]`, turnos propios en `/turnos`, agenda de quien atiende en `/agenda` y servicios, horarios, descansos y reglas en `/agenda/ajustes`.
+- Una agenda por perfil y una por academia. La de la academia la configura quien es propietario y la atiende todo el equipo; los avisos le llegan al propietario. "Personas que atienden a la vez" permite varios turnos a la misma hora; todavía no se elige con quién.
+- No cobra: sin seña, pago ni comisión hasta que Agustín lo decida.
+- Todo se escribe con funciones de la base, con una traba por agenda para que dos personas no tomen la misma hora. Un bloqueo esconde la agenda y cancela los turnos entre los dos. Topes: 3 turnos próximos por agenda y 10 en total por persona.
+- Otras partes ocupan la misma agenda con `agenda_libres`, `agenda_apartar` y `agenda_soltar`.
+- El recordatorio sale solo dentro de las 24 h previas, si se reservó con más de 26 h. Requiere `0031_turnos.sql`, prueba `supabase/tests/turnos.sql`.
+
+## Mentoría uno a uno
+- Videollamada privada y paga con un docente que corrige el trabajo del alumno. El docente pone precio y duración en `/panel/mentorias`; el alumno reserva en `/mentoria/[id]` (listado en `/mentorias`, y tarjetas en el perfil, la academia y el curso).
+- Los horarios son los de la agenda de turnos (`/agenda/ajustes`): un turno tapa una mentoría y al revés. El lugar se guarda 30 minutos mientras se paga; si el pago entra tarde y ya no hay lugar, el alumno elige otro horario.
+- El alumno sube hasta 5 fotos o videos (bucket privado `mentorias`, solo los ven los dos) y el docente deja la corrección escrita en `/mentorias/[reserva]`.
+- Reglas: el alumno cambia o cancela con devolución total hasta 24 h antes. Si el docente cancela, el alumno elige otro horario o pide el dinero. Si el docente no entra en 15 minutos, puede pedir la devolución durante 7 días.
+- Comisión: la del plan, igual que en los cursos (a confirmar). La retención cuenta desde el día de la llamada.
+- Devoluciones: quedan en `/admin/mentorias`; se hacen a mano en Mercado Pago y se cierran solas con el webhook.
+- Sala: video directo entre los dos dispositivos, sin grabar, abre 10 minutos antes y cierra 15 después. La señalización vive en memoria: funciona con una sola instancia del servidor. En redes muy cerradas puede no conectar; con `PROVEEDOR_VIVO=daily` usa Daily.
+- Requiere `0031_turnos.sql` y `0035_mentoria.sql`, prueba `supabase/tests/mentoria.sql`. Falta probarla con dos celulares reales y con un pago real de Mercado Pago.
+
 ## Que Google nos encuentre
 - `/rubros/<slug>` es la página de entrada de cada rubro (cursos, temas y guías). Su texto es `rubros.descripcion` (`0023`). `/explorar?rubro=` queda para filtrar y le indica a Google que la principal es `/rubros`.
 - `/guias`: notas de técnica y de trabajo, en `src/contenido/guias.ts`. Sumar una es agregar un objeto: entra sola en el listado, en su rubro y en `sitemap.xml`. Las 10 primeras las escribió Claude; conviene que las lea alguien de cada oficio.

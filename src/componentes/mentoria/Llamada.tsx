@@ -86,7 +86,11 @@ export function Llamada({ reserva, con }: { reserva: string; con: string }) {
         if (!activo) break;
         fallas = 0;
         if (v.reentrar) { rol = (await pedir({ op: "entrar", reserva, cliente })).rol; continue; }
-        if (v.ronda !== ronda) { ronda = v.ronda!; intento = ""; }
+        if (v.ronda !== ronda) {
+          ronda = v.ronda!; intento = "";
+          // Salió a propósito: no queda su última imagen congelada.
+          if (!v.otro) { par.current?.close(); par.current = null; }
+        }
         const conectado = par.current?.connectionState === "connected";
         if (!v.otro && !conectado) { reunir(false); avisar(`Esperando a ${con}…`); }
         if (rol === "docente") {

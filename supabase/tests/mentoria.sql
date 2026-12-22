@@ -8,7 +8,7 @@ insert into academias (id, slug, nombre, propietario_id, plan_id, verificada)
 values ('10000000-0000-0000-0000-00000000000a', 'lab', 'Lab', '00000000-0000-0000-0000-00000000000a', (select id from planes where slug = 'creador-gratis'), true);
 insert into turnos_agendas (perfil_id) values ('00000000-0000-0000-0000-00000000000a');
 -- Abierto todos los días de 9 a 20.
-insert into turnos_horarios (agenda, dia, desde, hasta) select a.id, d, '09:00', '20:00' from turnos_agendas a, generate_series(0, 6) d;
+insert into turnos_horarios (agenda_id, dia, desde, hasta) select a.id, d, '09:00', '20:00' from turnos_agendas a, generate_series(1, 7) d;
 create function pg_temp.falla(q text, que text) returns void language plpgsql as $$
 begin
   begin execute q; exception when others then raise notice 'OK % : %', que, sqlerrm; return; end;
@@ -107,7 +107,7 @@ select pg_temp.soy('b');
 select id as o2 from crear_orden_mentoria(:'m', :'h2', 'demo') \gset
 reset role;
 update mentoria_reservas set vence_en = now() - interval '1 minute' where orden_id = :'o2';
-update agenda_apartados set vence = now() - interval '1 minute' where origen = 'mentoria';
+update agenda_apartados set vence_en = now() - interval '1 minute' where origen = 'mentoria';
 set local role authenticated;
 select pg_temp.soy('c');
 select id as o3 from crear_orden_mentoria(:'m', :'h2', 'demo') \gset
