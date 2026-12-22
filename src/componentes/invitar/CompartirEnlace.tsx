@@ -3,9 +3,8 @@ import { useState } from "react";
 import { Icono } from "@/componentes/ui/Icono";
 import { textoInvitacion } from "@/dominio/invitaciones";
 
-export function CompartirEnlace({ url }: { url: string }) {
+export function CompartirEnlace({ url, texto = textoInvitacion(url) }: { url: string; texto?: string }) {
   const [aviso, setAviso] = useState("");
-  const texto = textoInvitacion(url);
   async function copiar() {
     try { await navigator.clipboard.writeText(url); setAviso("Enlace copiado."); } catch { setAviso("No pudimos copiarlo. Mantené apretado el enlace para copiarlo."); }
   }

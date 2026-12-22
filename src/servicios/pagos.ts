@@ -1,5 +1,6 @@
 import "server-only";
 import {urlSitio} from "@/lib/rutas";
+import { descuentoDeEnlace, vincularLlegadas } from "@/lib/origen";
 import { precioCurso, precioPlan } from "@/lib/precios";
 import { firmaPrecio } from "@/dominio/local";
 import { adaptadorPagos, proveedorParaMoneda, type EventoPago, type ProveedorPago } from "@/adaptadores/pagos";
@@ -19,7 +20,7 @@ interface Orden { id: string; tipo: "curso" | "suscripcion" | "promocion" | "men
 export interface CompraPromocion { academiaId: string; cursoId: string | null; diarioCentavos: number; dias: number; moneda: string }
 export interface CompraMentoria { id: string; inicio: string; pedido: string }
 
-/** Lo que vende una academia: descuenta la comisión del plan y deja el neto en su billetera. */
+/** Lo que vende una academia: descuenta la comisión y deja el neto en su billetera. */
 const VENTAS = ["curso", "mentoria"];
 
 /** Crea la orden (precio desde la DB) y devuelve la URL de pago del proveedor. */
@@ -28,15 +29,17 @@ export async function iniciarCheckout(entrada: { cursoId?: string; planId?: stri
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error("Tenés que ingresar para comprar");
 
+  await vincularLlegadas(supabase);
+
   let orden: Orden;
   let precio:Awaited<ReturnType<typeof precioCurso>>;
   const revisar="El precio cambió. Revisá el importe actualizado antes de continuar.";
   let titulo: string;
   let intervalo: "mes" | "anio" | undefined;
   if (entrada.cursoId) {
-    const { data: curso } = await supabase.from("cursos").select("titulo, moneda, precio_centavos").eq("id", entrada.cursoId).single();
+    const { data: curso } = await supabase.from("cursos").select("titulo, moneda, precio_centavos, academia_id").eq("id", entrada.cursoId).single();
     if (!curso) throw new Error("Curso no encontrado");
-    precio=await precioCurso(curso);
+    precio=await precioCurso(curso,await descuentoDeEnlace(supabase,curso.academia_id));
     if(firmaPrecio(precio.cobro)!==entrada.visto)throw new Error(revisar);
     const proveedor = proveedorParaMoneda(curso.moneda);
     const { data, error } = await supabase.rpc("crear_orden_curso", { p_curso: entrada.cursoId, p_proveedor: proveedor });
@@ -131,11 +134,13 @@ async function avisarMentoria(ordenId: string) {
 async function aplicarEvento(proveedor: ProveedorPago, ev: EventoPago) {
   const db = crearClienteAdmin();
   if (ev.tipo === "pago_aprobado" && ev.ordenId) {
-    const { data: orden } = await db.from("ordenes").select("id, tipo, academia_id, moneda, monto_centavos, proveedor").eq("id", ev.ordenId).single();
+    const { data: orden } = await db.from("ordenes").select("id, tipo, academia_id, moneda, monto_centavos, proveedor, comision_bps").eq("id", ev.ordenId).single();
     if (!orden || orden.proveedor!==proveedor) throw new Error("Orden no disponible para este proveedor");
     let bps = 0;
     const venta = VENTAS.includes(orden.tipo);
-    if (venta && orden.academia_id) {
+    // La comisión quedó escrita en la orden según de dónde llegó el alumno. Las órdenes viejas usan la del plan.
+    if (venta && orden.comision_bps != null) bps = orden.comision_bps;
+    else if (venta && orden.academia_id) {
       const { data: ac } = await db.from("academias").select("planes(comision_bps)").eq("id", orden.academia_id).single();
       const plan = ac?.planes as unknown as { comision_bps: number } | null;
       if (!plan) throw new Error("No se pudo leer la comisión del plan");

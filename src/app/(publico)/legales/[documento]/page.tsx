@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { porcentajeComision } from "@/dominio/planes/limites";
+import { reglasOrigen } from "@/lib/origen";
 import { LEGALES, textoComisiones, textoRetiros, VERSION_LEGAL } from "@/contenido/legales";
 import { enPortugues } from "@/idiomas/idioma";
 import { env } from "@/lib/env";
@@ -21,13 +23,14 @@ export default async function Legal({ params }: PageProps<"/legales/[documento]"
   const { documento: slug } = await params;
   const doc = documento(slug);
   if (!doc) notFound();
-  const planes = await planesCreador();
+  const [planes, origen] = await Promise.all([planesCreador(), reglasOrigen()]);
+  const pct = (bps: number) => porcentajeComision({ comision_bps: bps });
   const t = titularLegal();
   const completo = Boolean(t.nombre && t.identificacion && t.domicilio && t.correo);
   const secciones = doc.secciones({
     titular: t.nombre ? [t.nombre, t.identificacion, t.domicilio && `con domicilio en ${t.domicilio}`].filter(Boolean).join(", ") : "el titular de PulsoLook",
     contacto: t.correo ?? `la página de Ayuda (${urlSitio("/ayuda", env.NEXT_PUBLIC_SITIO_URL)})`,
-    comisiones: textoComisiones(planes), retencion: diasRetencion(planes), retiros: textoRetiros(planes),
+    comisiones: textoComisiones(planes), porEnlace: pct(origen?.docente_bps ?? 1000), porPublicidad: pct(origen?.publicidad_bps ?? 5000), diasPublicidad: origen?.dias ?? 30, retencion: diasRetencion(planes), retiros: textoRetiros(planes),
   });
   return (
     <article className="mx-auto max-w-[720px] px-5 pb-20 pt-9">

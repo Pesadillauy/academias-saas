@@ -157,6 +157,13 @@
 - Sala: video directo entre los dos dispositivos, sin grabar, abre 10 minutos antes y cierra 15 después. La señalización vive en memoria: funciona con una sola instancia del servidor. En redes muy cerradas puede no conectar; con `PROVEEDOR_VIVO=daily` usa Daily.
 - Requiere `0031_turnos.sql` y `0035_mentoria.sql`, prueba `supabase/tests/mentoria.sql`. Falta probarla con dos celulares reales y con un pago real de Mercado Pago.
 
+## De dónde llega cada alumno
+- Cada academia tiene su enlace en `/panel/enlace` (`/con/<academia>` o `/con/<academia>/<curso>`): el alumno paga con descuento y la comisión es del 10 %. La publicidad que paga PulsoLook usa los enlaces de `/admin/campanas` (`/promo/<campaña>`): 50 %. Sin ninguno, la comisión del plan. Reglas en `docs/07-definiciones.md`; los números están en `origen_reglas`.
+- **Un anuncio sin su enlace de campaña no cuenta**: se cobra la comisión normal.
+- El docente ve cada venta con el alumno, el origen, la fecha y hora en que abrió el enlace y la comisión. Origen, comisión y descuento quedan escritos en la orden (`fijar_origen_orden`) y el cobro usa esa comisión.
+- La llegada se guarda en la cookie `pulso_llegadas` y pasa a la cuenta al ingresar o al comprar. Si alguien abre el enlace en un aparato y compra en otro sin haber ingresado antes, no queda registrado.
+- Requiere `0075_origen_alumnos.sql`, prueba `supabase/tests/origen_alumnos.sql`. Falta probarlo con un pago real de Mercado Pago.
+
 ## Español y portugués
 - Toda la página en portugués de Brasil además del español, incluidos correos, avisos y currículum. Se elige sola según el celular, se cambia en el pie o en Mi perfil, y `/pt` abre directo en portugués (sirve para compartir). Cómo sumar textos: `docs/10-idiomas.md`.
 - Queda en español lo que escriben las personas, Administración. Los precios siguen en la moneda de cada curso; cobrar en reales pide una cuenta de Mercado Pago de Brasil.

@@ -38,3 +38,5 @@
 .fp-pantallas figcaption{margin-top:14px;color:var(--suave);line-height:1.55;max-width:48ch}
 .fp-pantallas strong{display:block;margin-bottom:4px;color:var(--texto,#fff);font-size:18px}
 @media(max-width:760px){.fp-pantallas{grid-template-columns:minmax(0,1fr)}.fp-videos{gap:12px}.fp-videos figcaption{font-size:14px}.fp-inicio,.fp-lista,.fp-pasos{grid-template-columns:minmax(0,1fr)}.fp-inicio img{aspect-ratio:4/3;max-height:none}.fp-inicio p{font-size:17px}.fp-pasos li{display:grid;grid-template-columns:38px 1fr;column-gap:6px}.fp-pasos li::before{margin:0;grid-row:span 2}}
+.fp-comision b{display:block;font-size:30px;letter-spacing:-.03em;margin-bottom:4px}
+@media(min-width:761px){.fp-comision{grid-template-columns:repeat(3,1fr);gap:0 32px}}
