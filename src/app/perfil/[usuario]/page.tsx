@@ -13,6 +13,7 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  const {data:p}=await db.from("perfiles").select("id,usuario,nombre,avatar_url,portada_perfil,bio,oficio,especialidades,ciudad,pais,experiencia,sitio_perfil,texto_sitio").eq(/^[a-f0-9-]{36}$/i.test(usuario)?"id":"usuario",usuario).maybeSingle();
  if(!p||!(await db.rpc("red_visible",{otro:p.id})).data)notFound();
  const mio=p.id===user.id;
+ const {data:insignia}=await db.rpc("red_insignia",{persona:p.id});
  const [seguidores,seguidos,estado,cursos]=await Promise.all([
  db.from("red_seguidores").select("actor",{count:"exact",head:true}).eq("destino",p.id),
  db.from("red_seguidores").select("destino",{count:"exact",head:true}).eq("actor",p.id),
@@ -27,13 +28,13 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  return <section className="vista redSocial">
  <div className="redBanner" style={{backgroundImage:"url("+JSON.stringify(foto(p.portada_perfil)||conBase("/landing/rubros/estetica.jpg"))+")"}}/>
  <div className="redAvatar" style={foto(p.avatar_url)?{backgroundImage:"url("+JSON.stringify(p.avatar_url)+")"}:{}}>{!foto(p.avatar_url)&&p.nombre?.slice(0,1)}</div>
- <h1>{p.nombre||"Miembro"}</h1>{p.usuario&&<em>@{p.usuario}</em>}
+ <h1>{p.nombre||"Miembro"}</h1>{insignia&&<small>✓ {insignia} · Perfil verificado</small>}{p.usuario&&<em>@{p.usuario}</em>}
  <p>{[p.oficio,p.especialidades,p.ciudad,p.pais,p.experiencia!=null?p.experiencia+" años de experiencia":""].filter(Boolean).join(" · ")}</p>
  {p.bio&&<p>{p.bio}</p>}
  {link&&<a href={link.href} target="_blank" rel="noopener noreferrer">{p.texto_sitio||link.hostname} · {link.hostname}</a>}
  <div className="redTabs"><Link href={ruta+"?vista=seguidores"}>{seguidores.count} seguidores</Link><Link href={ruta+"?vista=seguidos"}>{seguidos.count} seguidos</Link><Link href={ruta+"?vista=cursos"}>{lista.length} cursos</Link></div>
  {mio?<Link className="primary-link" href="/perfil/editar">Editar perfil</Link>:<form action={relacion} className="redTabs">
- <input name="destino" type="hidden" value={p.id}/><button name="accion" value={estado.data?"dejar":"seguir"}>{estado.data?"Dejar de seguir":"Seguir"}</button><button name="accion" value="bloquear">Bloquear</button><button name="accion" value="denunciar">Denunciar perfil</button></form>}
+ <input name="destino" type="hidden" value={p.id}/><button name="accion" value={estado.data?"dejar":"seguir"}>{estado.data?"Dejar de seguir":"Seguir"}</button><Link href={"/mensajes?con="+p.id}>Mensajes</Link><button name="accion" value="bloquear">Bloquear</button><button name="accion" value="denunciar">Denunciar perfil</button></form>}
  <nav className="redTabs">{[["trabajos","Trabajos"],["cursos","Cursos y material"],["vivos","Vivos"],...(mio?[["guardados","Guardados"]]:[])].map(([k,t])=><Link key={k} aria-current={vista===k?"page":undefined} href={ruta+"?vista="+k}>{t}</Link>)}</nav>
  {mio&&<Link className="panel-link" href="/mi-aprendizaje">Mi aprendizaje y certificados</Link>}
  {vista==="seguidores"||vista==="seguidos"?<Lista id={p.id} seguidores={vista==="seguidores"}/>:vista==="cursos"?lista.length?<GrillaCursos cursos={lista}/>:<p>Sin cursos publicados todavía.</p>:vista==="vivos"?<Vivos id={p.id}/>:<Muro compacto sp={sp} perfil={p.id} guardados={mio&&vista==="guardados"}/>}

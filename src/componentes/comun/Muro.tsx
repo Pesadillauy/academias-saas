@@ -1,3 +1,4 @@
+import {Medios} from "@/componentes/red/Medios";
 import {relacion} from "@/acciones/red";
 import { FotoTrabajo } from "@/componentes/comun/FotoTrabajo";
 import Link from "next/link";
@@ -88,7 +89,7 @@ export async function Muro({sp,compacto=false,perfil,guardados=false}:{perfil?:s
         <p className="mt-2 text-suave">
           Compartí tus trabajos con los miembros de todas las academias.
         </p>
-      <nav className="redTabs"><Link href="/comunidad">Todos</Link><Link href="/comunidad?siguiendo=1">Siguiendo</Link><Link href={"/perfil/"+user.id+"?vista=guardados"}>Guardados</Link>{tag&&<Link href="/comunidad">#{tag} ×</Link>}</nav><Practicas/></header>}
+      <nav className="redTabs"><Link href="/comunidad">Todos</Link><Link href="/comunidad?siguiendo=1">Siguiendo</Link><Link href={"/perfil/"+user.id+"?vista=guardados"}>Guardados</Link>{tag&&<Link href="/comunidad">#{tag} ×</Link>}</nav><Practicas cuenta={user.id}/></header>}{!perfil&&<Medios inicio/>}
       {typeof sp.error === "string" && (
         <p role="alert" className="text-red-700">
           {avisos[sp.error] || avisos.guardar}
