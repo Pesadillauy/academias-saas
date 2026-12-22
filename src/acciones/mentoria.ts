@@ -9,7 +9,7 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { despacharAvisos } from "@/servicios/avisos";
 import { iniciarCheckout } from "@/servicios/pagos";
 
-const uuid = z.string().uuid();
+const uuid = z.guid();
 const inicio = z.string().datetime({ offset: true });
 const texto = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 

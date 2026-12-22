@@ -8,7 +8,7 @@ export const runtime = "nodejs";
  * Pone en contacto a las dos personas de una mentoría. El video va directo de un dispositivo al otro:
  * acá solo pasan los datos de conexión, en memoria. Si el servidor se reinicia, los dos vuelven a entrar solos.
  */
-const id = z.string().uuid();
+const id = z.guid();
 const comun = { reserva: id, cliente: id };
 const pedido = z.discriminatedUnion("op", [
   z.object({ op: z.literal("entrar"), ...comun }),
