@@ -53,6 +53,6 @@ insert into red_bloqueos (destino) values ('00000000-0000-0000-0000-00000000000b
 select pg_temp.soy('b');
 do $$ begin assert (select count(*) from red_medios) = 0 and (select count(*) from red_mensajes) = 0, 'el bloqueo no corta'; end $$;
 reset role;
-do $$ begin assert (select estado from red_permisos) = 'rechazado', 'el permiso sigue activo'; end $$;
+do $$ begin assert (select bool_and(estado = 'rechazado') from red_permisos), 'el permiso sigue activo'; end $$;
 select 'flujo_red OK' as resultado;
 rollback;

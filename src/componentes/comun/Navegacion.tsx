@@ -47,7 +47,7 @@ export function Navegacion({cuenta}:{cuenta?:{nombre:string;foto:string|null;adm
         </Link>)}
       </nav>
       <div className="app-account">{cuenta
-        ?<><Avisos/>{cuenta.admin&&<Link href="/admin">Administrar</Link>}{cuenta.docente&&<Link href="/panel">Mi academia</Link>}{!cuenta.admin&&!cuenta.docente&&<Link href="/planes">Planes</Link>}<Link href="/perfil" aria-label="Mi cuenta"><Avatar nombre={cuenta.nombre} foto={cuenta.foto} t={38}/></Link></>
+        ?<><Avisos/>{cuenta.admin&&<Link className="solo-ancho" href="/admin">Administrar</Link>}{cuenta.docente&&<Link className="solo-ancho" href="/panel">Mi academia</Link>}{!cuenta.admin&&!cuenta.docente&&<Link className="solo-ancho" href="/planes">Planes</Link>}<Link href="/perfil" aria-label="Mi cuenta"><Avatar nombre={cuenta.nombre} foto={cuenta.foto} t={38}/></Link></>
         :<><Link href="/planes">Planes</Link><Link className="primary-link" href="/ingresar">Ingresar</Link></>}</div>
     </div>
   </header>

@@ -7,6 +7,7 @@ import {GrillaCursos} from "@/componentes/catalogo/TarjetaCurso";
 import {CabeceraPerfil} from "@/componentes/tema/CabeceraPerfil";
 import {ProveedorTema} from "@/componentes/tema/ProveedorTema";
 import {normalizarEstilo,SECCIONES_PERFIL,seccionesVisibles} from "@/dominio/estilo";
+import {Destacadas} from "@/componentes/red/Historias";
 import {Muro} from "@/componentes/comun/Muro";
 import {CuadriculaTomas,CuadriculaTrabajos} from "@/componentes/comun/CuadriculaPerfil";
 export default async function PerfilSocial({params,searchParams}:PageProps<"/perfil/[usuario]">){
@@ -43,6 +44,7 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  {mio?<div className="perfil-acciones"><Link href="/perfil/editar">Editar perfil</Link><Link href="/perfil/editar/estilo">Cambiar estilo</Link><Link href={ruta+"?vista=guardados"}>Guardados</Link></div>:<form action={relacion} className="perfil-acciones">
  <input name="destino" type="hidden" value={p.id}/><button data-principal={estado.data?undefined:""} name="accion" value={estado.data?"dejar":"seguir"}>{estado.data?"Dejar de seguir":"Seguir"}</button><Link href={"/mensajes?con="+p.id}>Mensaje</Link>
  <details><summary>Más</summary><div><button name="accion" value="denunciar">Denunciar perfil</button><button name="accion" value="bloquear">Bloquear</button></div></details></form>}
+ <Destacadas uid={user.id} perfil={p.id}/>
  <nav className="perfil-tabs" aria-label="Contenido del perfil">{secciones.map(k=><Link key={k} aria-current={vista===k?"page":undefined} href={ruta+"?vista="+k}>{SECCIONES_PERFIL[k]}</Link>)}</nav>
  {vista==="seguidores"||vista==="seguidos"?<Lista id={p.id} seguidores={vista==="seguidores"}/>:vista==="cursos"?lista.length?<GrillaCursos cursos={lista}/>:<p>Sin cursos publicados todavía.</p>:vista==="vivos"?<Vivos id={p.id}/>:vista==="tomas"?<CuadriculaTomas perfil={p.id} mio={mio}/>:vista==="trabajos"&&!sp.p?<CuadriculaTrabajos perfil={p.id} ruta={ruta} pagina={pagina} mio={mio}/>:<Muro compacto sp={sp} perfil={p.id} guardados={mio&&vista==="guardados"}/>}
  </section></ProveedorTema>

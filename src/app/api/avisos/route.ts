@@ -4,7 +4,12 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 export async function GET() {
   const db = await crearClienteServidor();
   const { data: { user } } = await db.auth.getUser();
-  if (!user) return Response.json({ actividad: 0 });
-  const { count } = await db.from("red_actividad").select("id", { count: "exact", head: true }).eq("destino", user.id).eq("leido", false);
-  return Response.json({ actividad: count ?? 0 }, { headers: { "Cache-Control": "no-store" } });
+  if (!user) return Response.json({ actividad: 0, mensajes: 0 });
+  const [{ count }, { data }] = await Promise.all([
+    db.from("red_actividad").select("id", { count: "exact", head: true }).eq("destino", user.id).eq("leido", false),
+    db.rpc("red_bandeja"),
+  ]);
+  // Conversaciones con algo nuevo, no mensajes sueltos.
+  const mensajes = ((data ?? []) as { sin_leer: number; solicitud: boolean }[]).filter((f) => f.sin_leer > 0 || f.solicitud).length;
+  return Response.json({ actividad: count ?? 0, mensajes }, { headers: { "Cache-Control": "no-store" } });
 }

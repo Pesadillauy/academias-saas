@@ -15,8 +15,7 @@ export async function mensaje(f:FormData){
  if(!/^[0-9a-f-]{36}$/i.test(receptor)||receptor===user.id)redirect("/mensajes");
  const ruta="/mensajes?con="+receptor;
  const r=op==="pedir"?await db.from("red_permisos").insert({receptor}):
- op==="aceptado"||op==="rechazado"?await db.from("red_permisos").update({estado:op}).match({emisor:receptor,receptor:user.id}).select().single():
- op==="enviar"?await db.from("red_mensajes").insert({receptor,texto:String(f.get("texto")||"").trim()}):null;
+ op==="aceptado"||op==="rechazado"?await db.from("red_permisos").update({estado:op}).match({emisor:receptor,receptor:user.id}).select().single():null;
  if(!r||r.error)redirect(ruta+"&error=1");
  revalidatePath("/mensajes")
 }
@@ -27,9 +26,9 @@ export async function verificar(f:FormData){
   if(error)throw Error("No se pudo actualizar la verificación");
  }else{
   const respaldo=String(f.get("respaldo")||"").trim();
-  if(!respaldo||respaldo.length>400)redirect("/mensajes?error=1");
+  if(!respaldo||respaldo.length>400)redirect("/perfil/editar/verificacion?error=1");
   const {error}=await db.from("red_verificacion").insert({tipo:f.get("tipo"),respaldo});
-  if(error)redirect("/mensajes?error=1")
+  if(error)redirect("/perfil/editar/verificacion?error=1")
  }
  revalidatePath("/","layout")
 }

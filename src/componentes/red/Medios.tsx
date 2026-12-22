@@ -7,7 +7,7 @@ import {pistas} from "@/lib/pistas";
 export async function Medios({revision=false,video=false}:{revision?:boolean;video?:boolean}){
  const db=await crearClienteServidor(),{data:{user}}=await db.auth.getUser();
  if(!user)return null;
- let consulta=db.from("red_medios").select("id,autor,titulo,tipo,archivo,estado,visible_desde,musica,lugar,enlace,etiqueta,perfiles(nombre)").order("creado",{ascending:false});
+ let consulta=db.from("red_medios").select("id,autor,titulo,tipo,archivo,estado,visible_desde,musica,lugar,enlace,etiqueta,perfiles!red_medios_autor_fkey(nombre)").order("creado",{ascending:false});
  if(revision)consulta=consulta.eq("estado","pendiente");
  else{
   consulta=consulta.eq("tipo",video?"toma":"historia");

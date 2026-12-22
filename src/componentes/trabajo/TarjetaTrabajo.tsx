@@ -6,8 +6,8 @@ import { relacion } from "@/acciones/red";
 import { BotonPista } from "@/componentes/red/Musica";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { Icono } from "@/componentes/ui/Icono";
-import { conBase } from "@/lib/rutas";
 import { Comentarios } from "./Comentarios";
+import { Compartir } from "./Compartir";
 import { Fotos } from "./Fotos";
 import { recordado, recordar, recordarSeguido, sigueA } from "./memoria";
 import { TextoRico } from "./TextoRico";
@@ -32,6 +32,7 @@ export function TarjetaTrabajo({ t, yo, prioridad, abierto, alBorrar }: { t: Dat
   const [texto, setTexto] = useState(previo.texto ?? t.texto);
   const [fijado, setFijado] = useState(previo.fijado ?? t.fijado);
   const [editando, setEditando] = useState<string | null>(null);
+  const [compartiendo, setCompartiendo] = useState(false);
   const [aviso, setAviso] = useState("");
   const menu = useRef<HTMLDetailsElement>(null);
   const campo = useRef<HTMLInputElement>(null);
@@ -49,16 +50,6 @@ export function TarjetaTrabajo({ t, yo, prioridad, abierto, alBorrar }: { t: Dat
   const ponerFijado = (si: boolean) => { setFijado(si); recordar(t.id, { fijado: si }); };
   const cerrarMenu = () => { if (menu.current) menu.current.open = false; };
 
-  async function compartir() {
-    const url = location.origin + conBase("/trabajo/" + t.id);
-    try {
-      if (navigator.share) return await navigator.share({ title: `Trabajo de ${t.nombre} en PulsoLook`, url });
-      await navigator.clipboard.writeText(url);
-      setAviso("Enlace copiado.");
-    } catch (e) {
-      if ((e as Error).name !== "AbortError") setAviso("No pudimos compartirlo. Copiá la dirección desde el navegador.");
-    }
-  }
   async function guardarTexto(e: React.FormEvent) {
     e.preventDefault();
     const nuevo = editando!.trim();
@@ -105,10 +96,11 @@ export function TarjetaTrabajo({ t, yo, prioridad, abierto, alBorrar }: { t: Dat
       <div className="trabajo-acciones">
         <button type="button" className="gusto" aria-pressed={meGusta} aria-label={meGusta ? "Quitar me gusta" : "Me gusta"} onClick={() => cambiar(ponerGusto, !meGusta, () => gustar(t.id, !meGusta))}><Icono n="corazon" t={25} lleno={meGusta} />{t.gustos + Number(meGusta) || ""}</button>
         <button type="button" aria-label="Comentar" onClick={() => campo.current?.focus()}><Icono n="comentario" t={24} /></button>
-        <button type="button" aria-label="Compartir" onClick={compartir}><Icono n="enviar" t={23} /></button>
+        <button type="button" aria-label="Compartir" onClick={() => setCompartiendo(true)}><Icono n="enviar" t={23} /></button>
         <button type="button" className="guardado" aria-pressed={guardado} aria-label={guardado ? "Quitar de guardados" : "Guardar"} onClick={() => cambiar(ponerGuardado, !guardado, () => guardar(t.id, !guardado))}><Icono n="guardar" t={24} lleno={guardado} /></button>
       </div>
       {t.conocido && <p className="gusta-a">Le gusta a <strong>{t.conocido}</strong>{t.gustos + Number(meGusta) > 1 && <> y <strong>{t.gustos + Number(meGusta) - 1} más</strong></>}</p>}
+      {compartiendo && <Compartir trabajo={t.id} autor={t.nombre} cerrar={() => setCompartiendo(false)} />}
       {aviso && <p className="trabajo-aviso" role="status">{aviso}</p>}
       {editando !== null
         ? <form className="editar-texto" onSubmit={guardarTexto}>

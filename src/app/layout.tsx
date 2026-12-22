@@ -13,6 +13,7 @@ import "./vivos.css";
 import "./marca.css";
 import "./inicio.css";
 import "@/componentes/trabajo/trabajo.css";
+import "@/componentes/mensajes/mensajes.css";
 
 const sans = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const display = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], weight: ["500", "600", "700", "800"] });

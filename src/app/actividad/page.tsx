@@ -9,7 +9,7 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Actividad" };
 
-type Fila = { id: string; tipo: Aviso["tipo"]; actor: string; trabajo: string | null; creado: string; leido: boolean; perfiles: { nombre: string; avatar_url: string | null } | null; trabajos: { autor: string } | null; respuestas: { texto: string } | null };
+type Fila = { id: string; tipo: Aviso["tipo"]; actor: string; trabajo: string | null; creado: string; leido: boolean; perfiles: { nombre: string; avatar_url: string | null } | null; trabajos: { autor: string } | null; respuestas: { texto: string } | null; reaccion: string | null };
 
 function frase(g: GrupoAvisos) {
   const texto = g.texto && `: ${g.texto}`;
@@ -19,7 +19,7 @@ function frase(g: GrupoAvisos) {
     case "respuesta": return <> respondió tu comentario{texto}</>;
     case "mencion": return <> te mencionó{texto || " en su trabajo."}</>;
     case "seguidor": return " empezó a seguirte.";
-    case "reaccion": return " reaccionó a tu historia.";
+    case "reaccion": return <> reaccionó {g.texto} a tu historia.</>;
   }
 }
 
@@ -28,10 +28,10 @@ export default async function Actividad() {
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/ingresar?siguiente=/actividad");
   const { data, error } = await db.from("red_actividad")
-    .select("id,tipo,actor,trabajo,creado,leido,perfiles!red_actividad_actor_fkey(nombre,avatar_url),trabajos(autor),respuestas(texto)")
+    .select("id,tipo,actor,trabajo,creado,leido,perfiles!red_actividad_actor_fkey(nombre,avatar_url),trabajos(autor),respuestas(texto),reaccion")
     .order("creado", { ascending: false }).limit(100).returns<Fila[]>();
   const filas = data ?? [];
-  const grupos = agruparAvisos(filas.map((f) => ({ ...f, nombre: f.perfiles?.nombre || "Miembro", foto: f.perfiles?.avatar_url ?? null, texto: f.respuestas?.texto ?? null })));
+  const grupos = agruparAvisos(filas.map((f) => ({ ...f, nombre: f.perfiles?.nombre || "Miembro", foto: f.perfiles?.avatar_url ?? null, texto: f.respuestas?.texto ?? f.reaccion })));
   const autores = new Map(filas.flatMap((f) => (f.trabajo && f.trabajos ? [[f.trabajo, f.trabajos.autor] as const] : [])));
   const trabajos = [...autores];
   const [{ data: urls }, { data: sigo }] = await Promise.all([
