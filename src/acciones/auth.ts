@@ -8,6 +8,7 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { desactivarCelular } from "./avisos";
 import { destinoSeguro } from "@/lib/destino";
 import { trasIngresar } from "@/lib/gustos";
+import { invitacionGuardada } from "@/lib/invitaciones";
 import { esProveedor, PROVEEDORES, proveedoresActivos } from "@/lib/proveedores";
 
 const conError = (ruta: string, msg: string, siguiente: string) =>
@@ -33,7 +34,8 @@ export async function registrarse(formData: FormData) {
   const { data, error } = await supabase.auth.signUp({
     email: datos.data.email,
     password: datos.data.clave,
-    options: { data: { nombre: datos.data.nombre }, emailRedirectTo: urlSitio(`/auth/callback?siguiente=${encodeURIComponent(siguiente)}`, env.NEXT_PUBLIC_SITIO_URL) },
+    // El código también va con la cuenta: el correo de confirmación se suele abrir en otro navegador.
+    options: { data: { nombre: datos.data.nombre, invitacion: await invitacionGuardada() }, emailRedirectTo: urlSitio(`/auth/callback?siguiente=${encodeURIComponent(siguiente)}`, env.NEXT_PUBLIC_SITIO_URL) },
   });
   if (error) redirect(conError("/registro", error.message, siguiente));
   if (!data.session) redirect(`/ingresar?ok=${encodeURIComponent("Te enviamos un email para confirmar tu cuenta")}`);

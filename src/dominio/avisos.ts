@@ -1,4 +1,5 @@
 import type { TipoAviso } from "./actividad";
+import { PUNTOS_ACADEMIA, PUNTOS_PERSONA } from "./invitaciones";
 
 export type TipoAvisoCelular = TipoAviso | "mensaje" | "solicitud" | "aceptada";
 export interface AvisoPendiente { tipo: TipoAvisoCelular; actor: string; nombre: string; trabajo: string | null; texto: string | null }
@@ -10,7 +11,7 @@ export const GRUPOS_AVISOS = [
   ["mensajes", "Mensajes y pedidos para escribirte"],
   ["comentarios", "Comentarios, respuestas y menciones"],
   ["gusta", "Me gusta y reacciones a tus historias"],
-  ["seguidores", "Personas que empiezan a seguirte"],
+  ["seguidores", "Personas que empiezan a seguirte o llegan por tu invitación"],
 ] as const;
 
 export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendiente): AvisoCelular {
@@ -29,5 +30,7 @@ export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendien
     case "gusta": return { titulo: "PulsoLook", cuerpo: `A ${quien} le gusta tu trabajo`, ...deTrabajo };
     case "reaccion": return { titulo: "PulsoLook", cuerpo: `${quien} reaccionó ${texto ?? ""} a tu historia`.replace("  ", " "), ruta: "/actividad", tema: "reaccion-" + actor };
     case "seguidor": return { titulo: "PulsoLook", cuerpo: `${quien} empezó a seguirte`, ruta: "/perfil/" + actor, tema: "seguidor-" + actor };
+    case "invitado": return { titulo: `Sumaste ${PUNTOS_PERSONA} puntos`, cuerpo: `${quien} llegó por tu invitación y ya está participando`, ruta: "/invitar", tema: "invitado-" + actor };
+    case "invitado_academia": return { titulo: `Sumaste ${PUNTOS_ACADEMIA} puntos`, cuerpo: `La academia de ${quien} publicó su primer curso`, ruta: "/invitar", tema: "invitado-" + actor };
   }
 }

@@ -2,11 +2,13 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { DatosTrabajo } from "@/componentes/trabajo/TarjetaTrabajo";
 import { haceCuanto } from "@/dominio/fecha";
+import { guiaReceta } from "@/dominio/receta";
 import { listarRubros } from "@/lib/catalogo";
 import { misGustos } from "@/lib/gustos";
+import { recetasDe } from "@/servicios/recetas";
 import { firmarFotos, SELECT_TRABAJO, type Trabajo } from "@/lib/trabajos";
 
-export interface FiltroMuro { tag?: string; rubro?: string; siguiendo?: boolean; perfil?: string; guardados?: boolean; trabajo?: string }
+export interface FiltroMuro { tag?: string; rubro?: string; siguiendo?: boolean; perfil?: string; guardados?: boolean; trabajo?: string; /** Solo los que tienen receta. */ recetas?: boolean }
 export interface PaginaMuro { trabajos: DatosTrabajo[]; hayMas: boolean; error: boolean }
 
 interface EnDesafio { trabajo: string; puesto: number | null; votos: number | null; desafios: { id: string; titulo: string; estado: string } | null }
@@ -30,7 +32,7 @@ export async function paginaMuro(db: SupabaseClient, yo: string, f: FiltroMuro, 
   const sigo = new Set((seguidosDB ?? []).map((r) => r.destino as string));
   const rubro = rubros.find((r) => r.slug === f.rubro);
   // "Para vos": el orden lo decide la base según los gustos. Sin gustos o con un filtro, lo más nuevo primero.
-  const paraVos = !f.perfil && !f.trabajo && !f.guardados && !f.tag && !rubro && !f.siguiendo && (await misGustos()).length > 0
+  const paraVos = !f.perfil && !f.trabajo && !f.guardados && !f.recetas && !f.tag && !rubro && !f.siguiendo && (await misGustos()).length > 0
     ? (await db.rpc("trabajos_para_mi", { p_desde: (pagina - 1) * POR_PAGINA, p_limite: POR_PAGINA + 1 })).data as { id: string }[] | null : null;
 
   let consulta = db.from("trabajos").select(SELECT_TRABAJO).order("creado", { referencedTable: "respuestas" });
@@ -39,6 +41,7 @@ export async function paginaMuro(db: SupabaseClient, yo: string, f: FiltroMuro, 
     if (f.trabajo) consulta = consulta.eq("id", f.trabajo);
     if (f.guardados) consulta = consulta.in("id", guardados.length ? guardados : NADIE);
     else if (f.perfil) consulta = consulta.eq("autor", f.perfil);
+    if (f.recetas) consulta = consulta.not("receta", "is", null);
     if (f.tag) consulta = consulta.ilike("texto", `%#${f.tag}%`);
     if (rubro) consulta = consulta.eq("rubro_id", rubro.id);
     if (f.siguiendo) consulta = consulta.in("autor", sigo.size ? [...sigo] : NADIE);
@@ -50,8 +53,9 @@ export async function paginaMuro(db: SupabaseClient, yo: string, f: FiltroMuro, 
   const lista = ordenados.slice(0, POR_PAGINA);
 
   // Rubros con cursos publicados: desde cada trabajo se llega a aprender esa técnica.
-  const [fotos, { data: cursos }, { data: desafios }] = await Promise.all([
+  const [fotos, recetas, { data: cursos }, { data: desafios }] = await Promise.all([
     firmarFotos(db, lista),
+    recetasDe(db, lista.map((t) => t.id)),
     db.from("cursos").select("rubro_id").eq("estado", "publicado").in("rubro_id", lista.flatMap((t) => t.rubro_id ?? [])),
     db.from("desafio_participaciones").select("trabajo,puesto,votos,desafios(id,titulo,estado)").in("trabajo", lista.map((t) => t.id)).eq("descalificada", false).returns<EnDesafio[]>(),
   ]);
@@ -70,6 +74,7 @@ export async function paginaMuro(db: SupabaseClient, yo: string, f: FiltroMuro, 
         desafio: enDesafio(desafios?.find((p) => p.trabajo === t.id)),
         gustos: otros.length, meGusta: otros.length < t.aplausos.length, conocido: (otros.find((a) => sigo.has(a.autor)) ?? otros[0])?.perfiles?.nombre || null,
         guardado: guardados.includes(t.id), sigo: sigo.has(t.autor),
+        receta: recetas[t.id]?.receta ?? null, origen: recetas[t.id]?.origen ?? null, repetida: recetas[t.id]?.repetida ?? 0, guia: t.autor === yo ? guiaReceta(suRubro?.receta) : null,
         comentarios: t.respuestas.map((r) => ({ id: r.id, autor: r.autor, nombre: r.perfiles.nombre || "Miembro", usuario: r.perfiles.usuario ?? null, avatar: r.perfiles.avatar_url, texto: r.texto, padre: r.padre, hace: haceCuanto(r.creado, ahora) })),
       };
     }),

@@ -6,9 +6,11 @@ import { descartarFotos, limiteVideo, prepararVideo, publicarMedio, publicarTrab
 import { achicarFoto, subirVideo } from "@/componentes/red/archivos";
 import { Camara } from "@/componentes/red/Camara";
 import { SelectorMusica } from "@/componentes/red/Musica";
+import { CamposReceta } from "@/componentes/trabajo/CamposReceta";
 import { SugerirPersonas } from "@/componentes/trabajo/SugerirPersonas";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { Icono } from "@/componentes/ui/Icono";
+import { guiaReceta, normalizarReceta, recetaVacia, resumenReceta, type GuiaReceta, type Receta } from "@/dominio/receta";
 import { buscarPista } from "@/lib/pistas";
 import { conBase } from "@/lib/rutas";
 
@@ -24,10 +26,12 @@ interface Medio { archivo: File; vista: string }
 const mb = (n: number) => Math.floor(n / 1048576);
 
 /** Editor único para trabajos, historias y tomas. `abrir` llega de ?publicar= en la URL. */
-export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barra = true, desafio }: {
-  nombre: string; foto?: string | null; rubros: { slug: string; nombre: string }[]; rubro?: string;
+export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, repetir, barra = true, desafio }: {
+  nombre: string; foto?: string | null; rubros: { slug: string; nombre: string; guia?: GuiaReceta }[]; rubro?: string;
   /** Música y lugar en los trabajos: necesitan la migración 0014. */
   extras: boolean; abrir?: string; barra?: boolean;
+  /** Receta de otro trabajo con la que se empieza. */
+  repetir?: { id: string; nombre: string; rubro: string; receta: Receta };
   /** Lo que se publique queda participando de este desafío: solo trabajos. */
   desafio?: string;
 }) {
@@ -40,7 +44,9 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
   const [viendo, setViendo] = useState(0);
   const [d, setD] = useState({ ...VACIO, rubro });
   const [permiso, setPermiso] = useState(false);
-  const [panel, setPanel] = useState<"" | "musica" | "lugar" | "enlace">("");
+  const [panel, setPanel] = useState<"" | "receta" | "musica" | "lugar" | "enlace">("");
+  const [receta, setReceta] = useState<Receta>(recetaVacia);
+  const [base, setBase] = useState<{ id: string; nombre: string } | null>(null);
   const [estado, setEstado] = useState<"" | "abriendo" | "enviando">("");
   const [avance, setAvance] = useState(0);
   const [error, setError] = useState("");
@@ -54,6 +60,17 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
   const { archivo = null, vista = "" } = medios[Math.min(viendo, medios.length - 1)] ?? {};
   const video = archivo?.type.startsWith("video/") ?? false;
   const actual = FORMATOS.find((f) => f.id === formato)!;
+  // Al refrescar la página llega otra copia de la misma receta: lo ya editado no se pisa.
+  const [tomada, setTomada] = useState<string>();
+  if (repetir?.id !== tomada) {
+    setTomada(repetir?.id);
+    if (repetir) {
+      setReceta(repetir.receta);
+      setBase({ id: repetir.id, nombre: repetir.nombre });
+      setD((x) => ({ ...x, rubro: repetir.rubro || x.rubro }));
+    }
+  }
+  const lista = normalizarReceta(receta);
   const conExtras = formato !== "trabajo" || extras;
 
   const enUso = useRef<Medio[]>([]);
@@ -106,7 +123,7 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
     if (listo) { setListo(""); limpiar(); }
   }
   function limpiar() {
-    setMedios([]); setViendo(0); setD({ ...VACIO, rubro }); setPermiso(false); setPanel(""); setAvance(0); setError("");
+    setMedios([]); setViendo(0); setD({ ...VACIO, rubro }); setPermiso(false); setPanel(""); setReceta(recetaVacia()); setBase(null); setAvance(0); setError("");
   }
 
   /** En un trabajo las fotos se suman; en el resto, lo nuevo reemplaza a lo anterior. */
@@ -190,6 +207,8 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
           extras++;
         }
         f.set("id", id);
+        if (lista) f.set("receta", JSON.stringify(lista));
+        if (lista && base) f.set("basado_en", base.id);
         f.set("fotos", String(medios.length));
         if (desafio) f.set("desafio", desafio);
         f.set("archivo", medios[0].archivo);
@@ -283,6 +302,11 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
                 )}
                 {conExtras && (
                   <div className="agregados">
+                    {formato === "trabajo" && <>
+                      <Agregado icono="receta" titulo="Receta" valor={lista ? resumenReceta(lista) : ""} abierto={panel === "receta"} alternar={() => setPanel(panel === "receta" ? "" : "receta")} quitar={() => { setReceta(recetaVacia()); setBase(null); }} />
+                      {base && lista && <p className="receta-base">Con la receta de {base.nombre}. Cambiá lo que hayas hecho distinto.</p>}
+                      {panel === "receta" && <div className="panel"><CamposReceta valor={receta} cambiar={setReceta} guia={rubros.find((r) => r.slug === d.rubro)?.guia ?? guiaReceta(null)} /></div>}
+                    </>}
                     <Agregado icono="musica" titulo="Música" valor={pista?.titulo} abierto={panel === "musica"} alternar={() => setPanel(panel === "musica" ? "" : "musica")} quitar={() => cambiar("musica")("")} />
                     {panel === "musica" && <SelectorMusica valor={d.musica} elegir={(v) => { cambiar("musica")(v); if (v) setPanel(""); }} />}
                     <Agregado icono="lugar" titulo="Lugar" valor={d.lugar} abierto={panel === "lugar"} alternar={() => setPanel(panel === "lugar" ? "" : "lugar")} quitar={() => cambiar("lugar")("")} />
@@ -315,7 +339,7 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
   );
 }
 
-function Agregado({ icono, titulo, valor, abierto, alternar, quitar }: { icono: "musica" | "lugar" | "enlace"; titulo: string; valor?: string; abierto: boolean; alternar: () => void; quitar: () => void }) {
+function Agregado({ icono, titulo, valor, abierto, alternar, quitar }: { icono: "receta" | "musica" | "lugar" | "enlace"; titulo: string; valor?: string; abierto: boolean; alternar: () => void; quitar: () => void }) {
   return (
     <div className="agregado">
       <button type="button" aria-expanded={abierto} onClick={alternar}><Icono n={icono} /><span>{titulo}</span><em>{valor || "Agregar"}</em></button>

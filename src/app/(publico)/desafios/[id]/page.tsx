@@ -9,6 +9,7 @@ import { Galeria, type Presentado } from "@/componentes/desafios/Galeria";
 import { Publicar } from "@/componentes/red/Publicar";
 import { Icono } from "@/componentes/ui/Icono";
 import { cuantos, dia, faseDesafio, resumenFase, ultimoDia, VOTOS_POR_PERSONA, type Desafio } from "@/dominio/desafios";
+import { guiaReceta } from "@/dominio/receta";
 import { listarRubros } from "@/lib/catalogo";
 import { FOTO_DESAFIO } from "@/lib/desafios";
 import { conBase } from "@/lib/rutas";
@@ -97,7 +98,7 @@ async function Adentro({ d, uid, fase, pagina, publicar }: { d: NonNullable<Awai
       )}
       {fase === "abierto" && !mia && <Participar d={d} uid={uid} />}
       {/* Sigue montado después de participar: si no, el editor se cerraría antes de mostrar que salió bien. */}
-      {fase === "abierto" && <Publicar nombre={yo?.nombre ?? ""} foto={yo?.avatar_url} rubros={(d.rubro ? [d.rubro] : d.rubros).map((r) => ({ slug: r.slug, nombre: r.nombre_corto || r.nombre }))} rubro={d.rubro?.slug} extras abrir={mia ? undefined : publicar} barra={false} desafio={d.id} />}
+      {fase === "abierto" && <Publicar nombre={yo?.nombre ?? ""} foto={yo?.avatar_url} rubros={(d.rubro ? [d.rubro] : d.rubros).map((r) => ({ slug: r.slug, nombre: r.nombre_corto || r.nombre, guia: guiaReceta(r.receta) }))} rubro={d.rubro?.slug} extras abrir={mia ? undefined : publicar} barra={false} desafio={d.id} />}
       {mia && enCurso && (
         <section className="mi-participacion">
           <p>{mia.descalificada ? "Tu trabajo quedó fuera de este desafío. Sigue publicado en tu perfil." : <>Tu trabajo está participando. <Link href={"/trabajo/" + mia.trabajo}>Verlo</Link></>}</p>
