@@ -19,6 +19,7 @@ export interface DatosComentario { id: string; autor: string; nombre: string; us
 export interface DatosTrabajo {
   id: string; autor: string; nombre: string; avatar: string | null; texto: string; hace: string; editado: boolean; fijado: boolean; fotos: string[];
   musica: string | null; lugar: string | null; rubro: { slug: string; nombre: string; corto: string; cursos: boolean } | null;
+  desafio: { id: string; titulo: string; gano: boolean } | null;
   /** Me gusta de otras personas, sin contar el propio. */
   gustos: number; meGusta: boolean; conocido: string | null; guardado: boolean; sigo: boolean; comentarios: DatosComentario[];
   receta: Receta | null; /** De quién es la receta que se repitió. */ origen: { id: string; nombre: string } | null; repetida: number;
@@ -98,6 +99,7 @@ export function TarjetaTrabajo({ t, yo, prioridad, abierto, alBorrar }: { t: Dat
             : <form className="menu-caja" action={relacion}><input name="destino" type="hidden" value={t.autor} /><input name="trabajo" type="hidden" value={t.id} /><label>Motivo<select name="motivo">{MOTIVOS.map((m) => <option key={m}>{m}</option>)}</select></label><button name="accion" value="denunciar">Enviar denuncia</button></form>}
         </details>
       </header>
+      {t.desafio && <Link className="en-desafio" data-gano={t.desafio.gano || undefined} href={"/desafios/" + t.desafio.id}><Icono n="trofeo" t={16} />{t.desafio.gano ? "Ganó el desafío" : "Participa en"} «{t.desafio.titulo}»</Link>}
       <Fotos urls={t.fotos} alt={texto} prioridad={prioridad} alDobleToque={() => { if (!meGusta) void cambiar(ponerGusto, true, () => gustar(t.id, true)); }}>
         {t.musica && <BotonPista archivo={t.musica} />}
       </Fotos>

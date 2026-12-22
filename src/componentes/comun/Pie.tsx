@@ -15,6 +15,7 @@ export function Pie() {
         {env.FOUNDER_PASS === "1" && <Link href="/fundadores">Enseñar en PulsoLook</Link>}
         <Link href="/tienda">Tienda</Link>
         <Link href="/vender">Vender en PulsoLook</Link>
+        <Link href="/desafios">Desafío de la semana</Link>
         <Link href="/guias">Guías del oficio</Link>
         <Link className="solo-navegador" href="/instalar">Instalar en el celular</Link>
         {ENLACES.map(([t, h]) => <Link key={h} href={h}>{t}</Link>)}

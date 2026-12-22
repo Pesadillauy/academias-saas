@@ -1,4 +1,7 @@
-export type TipoAviso = "gusta" | "comentario" | "respuesta" | "mencion" | "seguidor" | "reaccion" | "invitado" | "invitado_academia";
+export type TipoAvisoTurno = "turno_nuevo" | "turno_pedido" | "turno_confirmado" | "turno_cancelado" | "turno_liberado" | "turno_recordatorio";
+export type TipoAviso = "gusta" | "comentario" | "respuesta" | "mencion" | "seguidor" | "reaccion" | "invitado" | "invitado_academia" | "desafio" | TipoAvisoTurno;
+/** Los tres primeros le llegan a quien atiende; el resto, a quien reservó. */
+export const rutaTurno = (tipo: string) => (["turno_nuevo", "turno_pedido", "turno_liberado"].includes(tipo) ? "/agenda" : "/turnos");
 export interface Aviso { id: string; tipo: TipoAviso; actor: string; nombre: string; foto: string | null; trabajo: string | null; texto: string | null; creado: string; leido: boolean }
 export interface GrupoAvisos extends Aviso { otras: number; segunda: string | null }
 
