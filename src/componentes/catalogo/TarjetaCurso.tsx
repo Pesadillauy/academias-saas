@@ -26,7 +26,7 @@ export function TarjetaCurso({ curso }: { curso: CursoTarjeta }) {
           <img src={conBase(foto)} alt="" loading="lazy" className="h-full w-full object-cover transition group-hover:scale-105" />
         )}
         <span className="absolute left-3 top-3 rounded-full bg-white/90 text-stone-900 px-2.5 py-0.5 text-xs font-medium">{curso.rubros?.nombre}</span>
-        {curso.destacado && <span className="absolute right-3 top-3 rounded-full bg-lima px-2.5 py-0.5 text-xs font-semibold text-tinta">Destacado</span>}
+        {curso.destacado && <span className="absolute right-3 top-3 rounded-full bg-oro px-2.5 py-0.5 text-xs font-semibold text-tinta">Destacado</span>}
       </div>
       <div className="space-y-1.5 p-4">
         <p className="text-xs text-suave">

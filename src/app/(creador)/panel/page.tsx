@@ -63,7 +63,7 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
       {academias.length > 1 && (
         <div className="mb-6 flex flex-wrap gap-2">
           {academias.map((a) => (
-            <Link key={a.id} href={`/panel?academia=${a.id}`} className={`rounded-full border px-3 py-1 text-sm ${a.id === academia.id ? "border-primario bg-primario text-white" : "border-borde"}`}>
+            <Link key={a.id} href={`/panel?academia=${a.id}`} className={`rounded-full border px-3 py-1 text-sm ${a.id === academia.id ? "border-primario bg-primario text-sobre-primario" : "border-borde"}`}>
               {a.nombre}
             </Link>
           ))}

@@ -1,24 +1,28 @@
 @import "tailwindcss";
 
 /*
- * Tokens "Modern Clean & Electric".
+ * Tokens de marca PulsoLook (docs/05-marca.md).
  * Neutros y acentos de la plataforma. El tema de cada academia sigue
  * sobreescribiendo --color-primario/--color-secundario/--color-acento vía ProveedorTema.
  */
 :root {
-  --fondo: #f4f5f7;      /* fondo general */
-  --tarjeta: #ffffff;    /* superficies */
-  --borde: #e5e7eb;
-  --texto: #0b0d12;      /* texto principal / tinta */
-  --suave: #4b5563;      /* texto secundario */
-  --electrico: #4f46e5;  /* acento primario: CTAs, pestaña activa */
-  --electrico-hondo: #4338ca;
-  --lima: #c8f135;       /* acento secundario: badges EN VIVO / NUEVO (siempre con texto tinta) */
-  --tinta: #0b0d12;      /* footer y bloques invertidos */
+  --fondo: #0b0c0e;      /* grafito profundo: fondo general */
+  --tarjeta: #14171d;    /* superficies */
+  --borde: #242933;
+  --texto: #f4f5f7;      /* blanco lino */
+  --suave: #8b93a3;      /* texto secundario */
+  --electrico: #00d1ff;  /* EN VIVO y llamadas a la acción, siempre con texto tinta */
+  --oro: #d4af37;        /* logo y acento de marca */
+  --electrico-hondo: #33daff;
+  --lima: #00d1ff;       /* alias histórico del acento */
+  --tinta: #0b0c0e;      /* texto sobre acentos */
   /* Tema por academia (se sobreescribe con ProveedorTema) */
-  --color-primario: #4f46e5;
-  --color-secundario: #4338ca;
-  --color-acento: #c8f135;
+  --color-primario: #00d1ff;
+  --color-secundario: #d4af37;
+  --color-acento: #00d1ff;
+  --sobre-primario: #0b0c0e;
+  --sobre-acento: #0b0c0e;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -30,6 +34,9 @@
   --color-electrico: var(--electrico);
   --color-electrico-hondo: var(--electrico-hondo);
   --color-lima: var(--lima);
+  --color-oro: var(--oro);
+  --color-sobre-primario: var(--sobre-primario);
+  --color-sobre-acento: var(--sobre-acento);
   --color-tinta: var(--tinta);
   --color-primario: var(--color-primario);
   --color-secundario: var(--color-secundario);

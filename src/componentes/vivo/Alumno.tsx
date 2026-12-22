@@ -1,11 +1,12 @@
 ﻿"use client";
 import {Chat} from "./Chat";
 import { useEffect,useRef,useState } from "react";
-import {conexion,descripcion,enviar} from "./conexion";
+import {ClaseTerminada,conexion,descripcion,enviar} from "./conexion";
+import {CierreVivo} from "@/componentes/marca/CierreVivo";
 
-export function Alumno({sesion}:{sesion:string}){
+export function Alumno({sesion,titulo,curso}:{sesion:string;titulo:string;curso:string}){
  const video=useRef<HTMLVideoElement>(null),activo=useRef<AbortController|null>(null);
- const [estado,set]=useState(""),[conectando,cambiar]=useState(false);
+ const [estado,set]=useState(""),[conectando,cambiar]=useState(false),[termino,cerrar]=useState(false);
  useEffect(()=>{
   const salir=()=>activo.current?.abort();
   window.addEventListener("pagehide",salir);
@@ -37,8 +38,9 @@ export function Alumno({sesion}:{sesion:string}){
     const {respuesta}=await enviar({op:"ver",sesion,cliente,...(oferta?{oferta}:{})},c.signal);
     if(respuesta&&oferta&&!c.signal.aborted){await pc.setRemoteDescription({type:"answer",sdp:respuesta});oferta=""}
    }
-  }catch(e){if(!c.signal.aborted){c.abort();activo.current=null;cambiar(false);set(e instanceof Error?e.message:"Volvé a intentar.")}}
+  }catch(e){if(e instanceof ClaseTerminada)cerrar(true);if(!c.signal.aborted){c.abort();activo.current=null;cambiar(false);set(e instanceof Error?e.message:"Volvé a intentar.")}}
  }
+ if(termino)return <CierreVivo titulo={titulo} curso={curso}/>;
  return <div className="liveForm">
   <video ref={video} autoPlay playsInline controls className="w-full rounded-xl bg-black" style={{display:conectando?"block":"none",maxHeight:"60dvh"}}/>
   {conectando&&<Chat sesion={sesion}/>}<strong role="status">{estado}</strong>
