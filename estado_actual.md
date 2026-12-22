@@ -29,6 +29,9 @@
 - `0014_publicar.sql` suma además música y lugar a los trabajos. Sin ella el editor oculta esas dos opciones.
 - Las historias de quien administra se publican sin revisión previa.
 - Historias (24 h desde su aprobación) y tomas con editor, mensajes con permiso previo y verificación profesional. Necesitan `0009_publicaciones.sql`; sin esa migración el inicio y el muro siguen funcionando, pero `/historias` y `/mensajes` no.
+- Publicaciones (`componentes/trabajo`): hasta 10 fotos (`autor/id.webp`, `autor/id-2.webp`…), me gusta con doble toque, compartir, respuestas, menciones con `@usuario`, edición del texto y hasta 3 fijados en el perfil. Lo que se toca cambia al instante y se guarda después (`acciones/interactuar.ts`). El muro sigue solo al bajar (`acciones/muro.ts`).
+- `/actividad` y el corazón de la barra: avisos de me gusta, comentarios, respuestas, menciones y seguidores. Los escribe solo la base, en `red_actividad`.
+- Todas las personas tienen `usuario`: se arma del nombre al registrarse. Requiere `0019_interaccion.sql`, prueba `supabase/tests/interaccion.sql`.
 - Prueba SQL: `supabase/tests/flujo_red.sql`.
 
 ## Lanzamiento
