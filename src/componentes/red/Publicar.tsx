@@ -2,10 +2,11 @@
 "use client";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { limiteVideo, prepararVideo, publicarMedio, publicarTrabajo, type Resultado } from "@/acciones/publicar";
+import { descartarFotos, limiteVideo, prepararVideo, publicarMedio, publicarTrabajo, subirFotoExtra, type Resultado } from "@/acciones/publicar";
 import { achicarFoto, subirVideo } from "@/componentes/red/archivos";
 import { Camara } from "@/componentes/red/Camara";
 import { SelectorMusica } from "@/componentes/red/Musica";
+import { SugerirPersonas } from "@/componentes/trabajo/SugerirPersonas";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { Icono } from "@/componentes/ui/Icono";
 import { buscarPista } from "@/lib/pistas";
@@ -13,11 +14,13 @@ import { conBase } from "@/lib/rutas";
 
 export type Formato = "trabajo" | "historia" | "toma";
 const FORMATOS: { id: Formato; nombre: string; ayuda: string; boton: string }[] = [
-  { id: "trabajo", nombre: "Trabajo", ayuda: "Una foto que queda en la comunidad y en tu perfil.", boton: "Publicar trabajo" },
+  { id: "trabajo", nombre: "Trabajo", ayuda: "Hasta 10 fotos que quedan en tu perfil: el antes, el proceso y el después.", boton: "Publicar trabajo" },
   { id: "historia", nombre: "Historia", ayuda: "Una foto o un video que se ve durante 24 horas.", boton: "Publicar historia" },
   { id: "toma", nombre: "Toma", ayuda: "Un video corto de tu técnica.", boton: "Publicar toma" },
 ];
 const VACIO = { texto: "", rubro: "", musica: "", lugar: "", enlace: "", etiqueta: "", publico: "comunidad" };
+const MAX_FOTOS = 10;
+interface Medio { archivo: File; vista: string }
 const mb = (n: number) => Math.floor(n / 1048576);
 
 /** Editor único para trabajos, historias y tomas. `abrir` llega de ?publicar= en la URL. */
@@ -31,8 +34,8 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
   const router = useRouter();
   const path = usePathname();
   const [formato, setFormato] = useState<Formato>("trabajo");
-  const [archivo, setArchivo] = useState<File | null>(null);
-  const [vista, setVista] = useState("");
+  const [medios, setMedios] = useState<Medio[]>([]);
+  const [viendo, setViendo] = useState(0);
   const [d, setD] = useState({ ...VACIO, rubro });
   const [permiso, setPermiso] = useState(false);
   const [panel, setPanel] = useState<"" | "musica" | "lugar" | "enlace">("");
@@ -46,11 +49,17 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
   const [lugares, setLugares] = useState<string[]>([]);
 
   const cambiar = (k: keyof typeof VACIO) => (v: string) => setD((x) => ({ ...x, [k]: v }));
+  const { archivo = null, vista = "" } = medios[Math.min(viendo, medios.length - 1)] ?? {};
   const video = archivo?.type.startsWith("video/") ?? false;
   const actual = FORMATOS.find((f) => f.id === formato)!;
   const conExtras = formato !== "trabajo" || extras;
 
-  useEffect(() => () => { if (vista) URL.revokeObjectURL(vista); }, [vista]);
+  const enUso = useRef<Medio[]>([]);
+  useEffect(() => {
+    enUso.current.filter((m) => !medios.includes(m)).forEach((m) => URL.revokeObjectURL(m.vista));
+    enUso.current = medios;
+  }, [medios]);
+  useEffect(() => () => enUso.current.forEach((m) => URL.revokeObjectURL(m.vista)), []);
   const conArchivo = useRef(false);
   useEffect(() => { conArchivo.current = !!archivo; }, [archivo]);
   useEffect(() => {
@@ -95,7 +104,24 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
     if (listo) { setListo(""); limpiar(); }
   }
   function limpiar() {
-    setArchivo(null); setVista(""); setD({ ...VACIO, rubro }); setPermiso(false); setPanel(""); setAvance(0); setError("");
+    setMedios([]); setViendo(0); setD({ ...VACIO, rubro }); setPermiso(false); setPanel(""); setAvance(0); setError("");
+  }
+
+  /** En un trabajo las fotos se suman; en el resto, lo nuevo reemplaza a lo anterior. */
+  function poner(f: File, sumar = false) {
+    const m = { archivo: f, vista: URL.createObjectURL(f) };
+    setMedios((x) => (sumar ? [...x, m].slice(0, MAX_FOTOS) : [m]));
+    setViendo((n) => (sumar && medios.length ? n + 1000 : 0));
+  }
+  async function recibirVarios(lista: FileList | null) {
+    const elegidos = [...(lista ?? [])];
+    if (formato !== "trabajo") return recibir(elegidos[0]);
+    if (medios.length + elegidos.length > MAX_FOTOS) setError(`Entran hasta ${MAX_FOTOS} fotos: sumamos las primeras.`);
+    for (const f of elegidos.slice(0, MAX_FOTOS - (video ? 0 : medios.length))) await recibir(f);
+  }
+  function quitarFoto(n: number) {
+    setMedios((x) => x.filter((_, i) => i !== n));
+    setViendo(Math.max(0, n - 1));
   }
 
   async function recibir(f?: File | null) {
@@ -109,13 +135,11 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
         if (!["video/mp4", "video/webm", "video/quicktime"].includes(f.type)) return setError("Ese formato de video no se puede usar. Elegí un MP4, MOV o WebM.");
         if (f.size > max) return setError(`Ese video pesa ${Math.ceil(f.size / 1048576)} MB y el máximo es ${mb(max)} MB. Recortalo y volvé a elegirlo.`);
         if (formato === "trabajo") setFormato("toma");
-        setArchivo(f);
-        setVista(URL.createObjectURL(f));
+        poner(f);
       } else {
         const chica = await achicarFoto(f);
         if (formato === "toma") setFormato("trabajo");
-        setArchivo(chica);
-        setVista(URL.createObjectURL(chica));
+        poner(chica, formato !== "historia" && !video);
       }
     } catch {
       setError("No pudimos abrir ese archivo. Probá con una foto JPG, PNG o WebP.");
@@ -127,7 +151,8 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
     setFormato(f);
     setError("");
     // La foto no sirve para una toma ni el video para un trabajo.
-    if ((f === "toma" && archivo && !video) || (f === "trabajo" && video)) { setArchivo(null); setVista(""); }
+    if ((f === "toma" && archivo && !video) || (f === "trabajo" && video)) setMedios([]);
+    if (f === "historia") setMedios((x) => x.slice(0, 1));
     if (f === "historia" && !archivo) setCamara("editor");
   }
 
@@ -137,6 +162,8 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
     if (formato === "trabajo" && rubros.length && !d.rubro) return setError("Elegí el rubro, así lo encuentra quien trabaja en lo mismo.");
     setError("");
     setEstado("enviando");
+    const id = crypto.randomUUID();
+    let extras = 0;
     try {
       const f = new FormData();
       Object.entries(d).forEach(([k, v]) => { if (conExtras || (k !== "musica" && k !== "lugar")) f.set(k, v); });
@@ -147,9 +174,24 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
         if (sitio.error !== undefined) return setError(sitio.error);
         if (!await subirVideo(sitio.url, archivo, setAvance)) return setError("Se cortó la subida del video. Revisá tu conexión y probá de nuevo.");
         f.set("ruta", sitio.ruta);
+      } else if (formato === "trabajo") {
+        // Cada foto viaja por separado: juntas superarían el límite de un envío.
+        for (const [i, m] of medios.slice(1).entries()) {
+          setAvance(i + 1);
+          const extra = new FormData();
+          extra.set("id", id);
+          extra.set("numero", String(i + 2));
+          extra.set("archivo", m.archivo);
+          const sitio = await subirFotoExtra(extra);
+          if (sitio.error !== undefined) { if (extras) void descartarFotos(id, extras + 1); return setError(sitio.error); }
+          extras++;
+        }
+        f.set("id", id);
+        f.set("fotos", String(medios.length));
+        f.set("archivo", medios[0].archivo);
       } else f.set("archivo", archivo);
       const r: Resultado = await (formato === "trabajo" ? publicarTrabajo(f) : publicarMedio(f));
-      if (r.error !== undefined) return setError(r.error);
+      if (r.error !== undefined) { if (extras) void descartarFotos(id, extras + 1); return setError(r.error); }
       setListo(r.ok);
       router.refresh();
     } catch {
@@ -190,10 +232,10 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
                 <p className="ayuda">{actual.ayuda}</p>
                 <label className={"lienzo" + (formato === "trabajo" ? "" : " vertical") + (encima ? " encima" : "")}
                   onDragOver={(e) => { e.preventDefault(); setEncima(true); }} onDragLeave={() => setEncima(false)}
-                  onDrop={(e) => { e.preventDefault(); setEncima(false); void recibir(e.dataTransfer.files[0]); }}>
-                  <input ref={selector} type="file" className="sr-only" aria-label="Elegir archivo"
+                  onDrop={(e) => { e.preventDefault(); setEncima(false); void recibirVarios(e.dataTransfer.files); }}>
+                  <input ref={selector} type="file" multiple={formato === "trabajo"} className="sr-only" aria-label="Elegir archivo"
                     accept={formato === "toma" ? "video/mp4,video/webm,video/quicktime" : formato === "historia" ? "image/*,video/mp4,video/webm,video/quicktime" : "image/*"}
-                    onChange={(e) => { void recibir(e.target.files?.[0]); e.target.value = ""; }} />
+                    onChange={(e) => { void recibirVarios(e.target.files).finally(() => { if (selector.current) selector.current.value = ""; }); }} />
                   {vista && (video
                     ? <video key={vista} src={vista} autoPlay loop muted playsInline />
                     : <img src={vista} alt="Vista previa" />)}
@@ -209,14 +251,26 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
                     </span>
                   )}
                 </label>
+                {formato === "trabajo" && medios.length > 0 && !video && (
+                  <ul className="tiritas" aria-label="Fotos del trabajo">
+                    {medios.map((m, i) => (
+                      <li key={m.vista} data-actual={m.archivo === archivo || undefined}>
+                        <button type="button" aria-label={`Ver foto ${i + 1}`} onClick={() => setViendo(i)}><img src={m.vista} alt="" /></button>
+                        <button type="button" className="quitar-foto" aria-label={`Quitar foto ${i + 1}`} onClick={() => quitarFoto(i)}><Icono n="cerrar" t={12} /></button>
+                      </li>
+                    ))}
+                    {medios.length < MAX_FOTOS && <li><button type="button" className="otra" aria-label="Sumar fotos" onClick={() => selector.current?.click()}><Icono n="mas" t={22} /></button></li>}
+                  </ul>
+                )}
                 <div className="origen">
-                  <button type="button" className="boton-2" onClick={() => setCamara("editor")}><Icono n="foto" />{vista ? "Volver a la cámara" : "Abrir la cámara"}</button>
+                  <button type="button" className="boton-2" onClick={() => setCamara("editor")}><Icono n="foto" />{!vista ? "Abrir la cámara" : formato === "trabajo" ? "Sacar otra" : "Volver a la cámara"}</button>
                   <button type="button" className="boton-2" onClick={() => selector.current?.click()}><Icono n="galeria" />Galería</button>
                 </div>
               </div>
               <div className="editor-datos">
                 <label className="rotulo">Contá tu trabajo
                   <textarea value={d.texto} onChange={(e) => cambiar("texto")(e.target.value)} required maxLength={formato === "trabajo" ? 800 : 140} rows={formato === "trabajo" ? 4 : 2} placeholder={formato === "trabajo" ? "Técnica, productos, tiempo… ¿querés algún consejo?" : "¿Qué técnica estás mostrando?"} />
+                  {formato === "trabajo" && <SugerirPersonas texto={d.texto} elegir={cambiar("texto")} />}
                 </label>
                 {formato === "trabajo" && rubros.length > 0 && (
                   <fieldset><legend>Rubro</legend><div className="fichas">
@@ -246,7 +300,7 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
               <footer>
                 {error && <p role="alert">{error}</p>}
                 {estado === "enviando" && video && <progress max={100} value={avance} aria-label="Avance de la subida" />}
-                <button className="boton" disabled={!!estado}>{estado === "enviando" ? (video && avance < 100 ? `Subiendo ${avance} %` : "Publicando…") : actual.boton}</button>
+                <button className="boton" disabled={!!estado}>{estado === "enviando" ? (video && avance < 100 ? `Subiendo ${avance} %` : medios.length > 1 && avance ? `Subiendo foto ${avance + 1} de ${medios.length}` : "Publicando…") : actual.boton}</button>
               </footer>
             </form>
           )}

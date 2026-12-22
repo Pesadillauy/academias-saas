@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import {redirect} from "next/navigation";
 import {leerEstilo} from "@/dominio/estilo";
+import {rutasFotos} from "@/lib/trabajos";
 import {subirImagen} from "@/servicios/imagenes";
 import {crearClienteServidor} from "@/lib/supabase/servidor";
 import {crearClienteAdmin} from "@/lib/supabase/admin";
@@ -66,9 +67,9 @@ export async function resolverAviso(f:FormData){
  if(!data)return;
  if(f.get("retirar")&&data.trabajo){
   const admin=crearClienteAdmin();
-  const {error}=await admin.from("trabajos").delete().match({id:data.trabajo,autor:data.destino}).select("id").single();
+  const {data:t,error}=await admin.from("trabajos").delete().match({id:data.trabajo,autor:data.destino}).select("fotos").single();
   if(error)throw Error("No se pudo retirar la publicación");
-  await admin.storage.from("trabajos").remove([data.destino+"/"+data.trabajo+".webp"])
+  await admin.storage.from("trabajos").remove(rutasFotos(data.destino,data.trabajo,t.fotos))
  }else await db.from("red_avisos").update({resuelto:true}).eq("id",id);
  revalidatePath("/","layout")
 }
