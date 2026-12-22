@@ -3,6 +3,7 @@ import { Icono } from "@/componentes/ui/Icono";
 import { formatearMonto } from "@/dominio/dinero";
 import { buscarCursos } from "@/lib/catalogo";
 import { conBase } from "@/lib/rutas";
+import { faltaElegir } from "@/lib/gustos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { pendientesAdmin } from "@/servicios/pendientes";
 
@@ -13,15 +14,17 @@ const cuando = (f: string) => new Date(f).toLocaleString("es-UY", { weekday: "sh
 /** Resumen personal del inicio: administración, enseñanza y aprendizaje, según lo que haga cada quien. */
 export async function TuDia({ uid }: { uid: string }) {
   const db = await crearClienteServidor();
-  const [{ data: perfil }, { data: miembros }] = await Promise.all([
+  const [{ data: perfil }, { data: miembros }, preguntar] = await Promise.all([
     db.from("perfiles").select("nombre,rol").eq("id", uid).maybeSingle(),
     db.from("academia_miembros").select("academias(id,nombre,slug)").eq("perfil_id", uid),
+    faltaElegir(db, uid),
   ]);
   const academias = ((miembros ?? []) as unknown as { academias: Academia | null }[]).flatMap((m) => m.academias ?? []);
   const admin = perfil?.rol === "admin";
   return (
     <section className="dia">
       <h1>Hola{perfil?.nombre ? ", " + perfil.nombre.trim().split(/\s+/)[0] : ""}</h1>
+      {preguntar && <Link className="fila gustos" href="/intereses?siguiente=/"><span>Elegí qué te interesa y vas a verlo primero</span><strong>Elegir</strong><Icono n="flecha" t={16} /></Link>}
       {admin && <Administrar db={db} />}
       {academias.length > 0 && <Ensenar db={db} academia={academias[0]} />}
       <Aprender db={db} uid={uid} sugerir={!admin && !academias.length} />

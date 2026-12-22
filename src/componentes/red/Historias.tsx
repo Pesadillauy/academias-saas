@@ -1,4 +1,6 @@
 import { VisorHistorias, type Historia } from "@/componentes/red/VisorHistorias";
+import { mezclar } from "@/dominio/gustos";
+import { misGustos } from "@/lib/gustos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { haceCuanto } from "@/dominio/fecha";
 import { buscarPista } from "@/lib/pistas";
@@ -13,17 +15,20 @@ const UN_DIA = 86400000;
 /**
  * `circulos`: lo publicado en el último día, agrupado por persona y con lo propio primero, aunque siga en revisión.
  * `tomas`: todas las tomas publicadas, para Explorar.
+ * En los dos van primero las de sus rubros y las de quienes sigue.
  */
 export async function Historias({ uid, modo, nombre, foto, publicar = "" }: { uid: string; modo: "circulos" | "tomas"; nombre?: string; foto?: string | null; publicar?: string }) {
   const db = await crearClienteServidor();
   let consulta = db.from("red_medios")
     .select("id,autor,titulo,tipo,archivo,estado,creado,visible_desde,musica,lugar,enlace,etiqueta,perfiles(nombre,avatar_url)")
-    .order("creado", { ascending: false }).limit(modo === "tomas" ? 12 : 60);
+    .order("creado", { ascending: false }).limit(60);
   consulta = modo === "tomas" ? consulta.eq("tipo", "toma").eq("estado", "visible") : consulta.or(`estado.eq.visible,and(estado.eq.pendiente,autor.eq.${uid})`);
   const { data } = await consulta.returns<Medio[]>();
   const ahora = new Date().getTime();
-  const vigentes = (data ?? []).filter((m) => modo === "tomas" || m.estado === "pendiente" || ahora - Date.parse(m.visible_desde ?? m.creado) < UN_DIA);
+  let vigentes = (data ?? []).filter((m) => modo === "tomas" || m.estado === "pendiente" || ahora - Date.parse(m.visible_desde ?? m.creado) < UN_DIA);
   if (modo === "tomas" && !vigentes.length) return null;
+  const delGusto = await autoresDelGusto(db, uid, [...new Set(vigentes.map((m) => m.autor))]);
+  if (modo === "tomas") vigentes = mezclar(vigentes, (m) => delGusto.has(m.autor)).slice(0, 12);
   const { data: urls } = !vigentes.length ? { data: [] } : await db.storage.from("red-medios").createSignedUrls(vigentes.map((m) => m.archivo), 3600);
 
   const grupos = new Map<string, Historia[]>();
@@ -39,7 +44,23 @@ export async function Historias({ uid, modo, nombre, foto, publicar = "" }: { ui
     const clave = modo === "tomas" ? m.id : m.autor;
     grupos.set(clave, [h, ...(grupos.get(clave) ?? [])]);
   });
-  const lista = [...grupos.values()];
-  if (modo === "circulos") lista.sort((a, b) => Number(b[0].propia) - Number(a[0].propia));
+  const todos = [...grupos.values()];
+  const lista = modo === "tomas" ? todos : [...todos.filter(([h]) => h.propia), ...mezclar(todos.filter(([h]) => !h.propia), ([h]) => delGusto.has(h.autor))];
   return <VisorHistorias grupos={lista} modo={modo} yo={{ nombre: nombre ?? "", foto: foto ?? null }} publicar={publicar} />;
+}
+
+/** De esos autores, a quiénes sigue y quiénes trabajan en los rubros que le interesan. */
+async function autoresDelGusto(db: Awaited<ReturnType<typeof crearClienteServidor>>, uid: string, autores: string[]): Promise<Set<string>> {
+  const gustos = await misGustos();
+  if (!gustos.length || !autores.length) return new Set();
+  const [{ data: seguidos }, { data: personas }, { data: rubros }] = await Promise.all([
+    db.from("red_seguidores").select("destino").eq("actor", uid).in("destino", autores),
+    db.rpc("rubro_de_personas", { p_personas: autores }),
+    db.from("rubros").select("id").in("slug", gustos),
+  ]);
+  const mios = new Set((rubros ?? []).map((r) => r.id));
+  return new Set([
+    ...(seguidos ?? []).map((s) => s.destino as string),
+    ...((personas ?? []) as { perfil_id: string; rubro_id: string }[]).filter((p) => mios.has(p.rubro_id)).map((p) => p.perfil_id),
+  ]);
 }

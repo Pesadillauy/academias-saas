@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { PrecioVisible } from "@/componentes/catalogo/TarjetaCurso";
 import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
+import { Vista } from "@/componentes/comun/Vista";
+import { mezclar } from "@/dominio/gustos";
+import { misGustos } from "@/lib/gustos";
 import { buscarCursos, listarRubros } from "@/lib/catalogo";
 import { conBase } from "@/lib/rutas";
 
@@ -30,11 +33,12 @@ const MUESTRAS = [
 ];
 /** Ejemplos del muro para quien no ingresó. */
 export async function Muestra({ rubro, ruta = "/" }: { rubro?: string; ruta?: string }) {
-  const rubros = await listarRubros();
+  const [rubros, gustos] = await Promise.all([listarRubros(), misGustos()]);
   const elegido = rubros.find((r) => r.slug === rubro);
-  const lista = MUESTRAS.filter((m) => !elegido || m.rubro === elegido.slug);
+  const lista = elegido ? MUESTRAS.filter((m) => m.rubro === elegido.slug) : mezclar(MUESTRAS, (m) => gustos.includes(m.rubro));
   return (
     <section className="muestra">
+      {elegido && <Vista rubro={elegido.slug} cuenta={false} />}
       <div className="linea"><h2>Lo que se comparte en la comunidad</h2><small>Ejemplos</small></div>
       <FiltroRubros rubros={rubros} actual={elegido?.slug} enlace={(r) => ruta + (r ? "?rubro=" + r : "")} />
       {!lista.length && <div className="feed-aviso"><h2>Todavía no hay ejemplos de {elegido?.nombre.toLowerCase()}</h2><p>Ingresá para ver y publicar trabajos de la comunidad.</p></div>}

@@ -1,4 +1,5 @@
 import { destinoSeguro } from "@/lib/destino";
+import { trasIngresar } from "@/lib/gustos";
 import { NextResponse, type NextRequest } from "next/server";
 import { env } from "@/lib/env";
 import { urlSitio } from "@/lib/rutas";
@@ -18,12 +19,10 @@ export async function GET(request: NextRequest) {
   if (errorProveedor || !code) {
     return a(`/ingresar?error=${encodeURIComponent("No se completó el ingreso. Probá de nuevo.")}&siguiente=${encodeURIComponent(siguiente)}`);
   }
-  if (code) {
-    const supabase = await crearClienteServidor();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (error) {
-      return a(`/ingresar?error=${encodeURIComponent("El enlace venció o ya se usó. Ingresá de nuevo.")}&siguiente=${encodeURIComponent(siguiente)}`);
-    }
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) {
+    return a(`/ingresar?error=${encodeURIComponent("El enlace venció o ya se usó. Ingresá de nuevo.")}&siguiente=${encodeURIComponent(siguiente)}`);
   }
-  return a(siguiente);
+  return a(await trasIngresar(supabase, siguiente));
 }

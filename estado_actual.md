@@ -50,6 +50,15 @@
 - `<Destacados />` (`componentes/publicidad`) muestra la franja. Requiere `0015_publicidad.sql`; sin ella no dibuja nada.
 - Prueba SQL: `supabase/tests/publicidad.sql`.
 
+## Cada persona ve lo suyo
+- `/intereses` pregunta los rubros al registrarse o ingresar la primera vez (se puede saltear) y se edita desde Mi perfil. Quien ya tenía cuenta lo ve en el inicio.
+- La base suma puntos por rubro sola (`gustos`, triggers y pesos en `peso_gusto`): mirar 1, me gusta 3, comentar 4, guardar o seguir 5, publicar 8, inscribirse 12, comprar 30. Elegir vale 20 y no vence; el resto pierde la mitad cada 30 días. No se guarda qué miró, solo el puntaje.
+- Inicio, Explorar, historias, tomas y cursos: 4 de sus rubros o de quienes sigue y 1 de otro (`dominio/gustos.ts` y `trabajos_para_mi`). Con un filtro, una búsqueda u orden elegido no se personaliza.
+- Publicidad: primero sus rubros y, dentro de cada grupo, quien paga más va antes.
+- Sin cuenta: mezcla que se ajusta con una cookie propia de 90 días.
+- Las historias no tienen rubro propio: se usa el rubro principal de quien publica (`rubro_de_personas`).
+- Requiere `0017_gustos.sql`; sin ella todo se ve por fecha, como antes. Prueba SQL: `supabase/tests/gustos.sql`.
+
 ## Publicación
 - Página: https://noxpory.com/academias. **Fusionar en `main` publica solo** desde el 2026-12-22: el servicio `academias` de Railway sigue la rama `main` de este repo. Necesita la rama guardada en el servicio y acceso de la app de GitHub de Railway a este repo. Si un cambio no aparece en Deployments, publicar el último commit de `main` desde Railway y revisar esas dos cosas. No usar `railway up`: publica por fuera de `main`.
 - Migraciones `0001` a `0016` aplicadas en producción y anotadas en `supabase_migrations.schema_migrations` (la `0011` no existe). Verificado el 2026-12-22.
