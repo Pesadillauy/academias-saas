@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
-const MENU = [["/admin", "Métricas"], ["/admin/cursos", "Cursos"], ["/admin/academias", "Academias"], ["/admin/liquidaciones", "Liquidaciones"]] as const;
+const MENU = [["/admin", "Métricas"], ["/admin/cursos", "Cursos"], ["/admin/academias", "Academias"], ["/admin/liquidaciones", "Retiros"]] as const;
 
 export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
   const supabase = await crearClienteServidor();

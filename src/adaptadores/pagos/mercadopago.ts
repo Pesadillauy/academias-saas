@@ -74,7 +74,7 @@ export const pagosMercadoPago: AdaptadorPagos = {
       }>(`/v1/payments/${dataId}`);
       const comision = (pago.fee_details ?? []).reduce((s, f) => s + f.amount, 0);
       const tipo: EventoPago["tipo"] =
-        pago.status === "approved" ? "pago_aprobado" : pago.status === "refunded" || pago.status === "charged_back" ? "reembolso" : pago.status === "rejected" ? "pago_rechazado" : "ignorado";
+        pago.status === "approved" ? "pago_aprobado" : pago.status === "refunded" ? "reembolso" : pago.status === "charged_back" ? "contracargo" : pago.status === "rejected" ? "pago_rechazado" : "ignorado";
       return {
         idEvento, tipo, ordenId: pago.external_reference, idPagoExterno: String(pago.id),
         montoCentavos: Math.round(pago.transaction_amount * 100), moneda: pago.currency_id,

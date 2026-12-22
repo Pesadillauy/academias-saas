@@ -106,7 +106,8 @@ academias/
 3. **Acceso al video = token firmado.** El temario es público, pero el playback de un módulo no vista-previa requiere `POST /api/video/reproduccion`, que valida `estado_modulos()` y pide al adaptador un token de corta duración.
 4. **El retorno de checkout no da acceso.** Solo el webhook confirmado crea inscripción/suscripción. Así evitamos fraude por URL.
 5. **Webhooks idempotentes.** `insert into eventos_webhook ... on conflict do nothing`; si no insertó, devolvemos 200 sin reprocesar. Cada transacción tiene `unique (proveedor, id_externo, tipo)`.
-6. **Saldo como ledger.** Nunca se guarda “saldo” como número editable: se suma `movimientos_saldo`. Ventas entran `retenido` 14 días (ventana de reembolso) y un cron las pasa a `disponible`.
+6. **Saldo como ledger.** Nunca se guarda “saldo” como número editable: se suma `movimientos_saldo`. Ventas entran `retenido` los días que diga el plan (`planes.dias_retencion`, 14) y un cron las pasa a `disponible`. El libro no se edita ni se borra; un reembolso o contracargo se anota aparte y acompaña el estado de su venta.
+   Retiros: `solicitada → aprobada → procesando → pagada` o `rechazada`. La base exige cuenta de cobro verificada, saldo, mínimo (`minimos_retiro`) y frecuencia (`planes.dias_entre_retiros`).
 7. **Academia personal = creador.** Todo instructor opera dentro de una academia (tipo `personal`). El tier Estudio es la misma entidad con más docentes y marca propia. Una sola lógica de permisos.
 
 ## Esquema SQL
@@ -120,7 +121,7 @@ Ver `supabase/migrations/0001_esquema_inicial.sql`. Resumen de entidades:
 - **Reputación:** `eventos_reputacion` (ledger idempotente), `badges`, `perfil_badges`, `certificados`.
 - **Vivos y video:** `video_assets`, `sesiones_vivo`, `asistencias_vivo`.
 - **Comunidad:** `comentarios_modulo`, `notas_modulo`.
-- **Dinero:** `ordenes`, `transacciones`, `movimientos_saldo`, `liquidaciones`, vista `saldos_academia`, `eventos_webhook`.
+- **Dinero:** `ordenes`, `transacciones`, `movimientos_saldo`, `cuentas_cobro`, `liquidaciones`, `minimos_retiro`, vista `saldos_academia`, `eventos_webhook`.
 - **Storage:** bucket `publico` (portadas, logos) y `entregas` (privado, ruta `<perfil>/<requisito>/<archivo>`).
 
 Probado en Postgres 16 con stubs de Supabase (`supabase/tests/flujo_meritos.sql`): inscripción, quiz fallido y aprobado, desbloqueo secuencial, entrega con “rehacer” y reenvío, aprobación docente, puntos, certificado, y bloqueos de seguridad (alumna no lee claves, no se autoaprueba, no se hace admin, academia no verificada no publica).

@@ -8,7 +8,7 @@ const enlaces = [
   { href: "/panel/cursos", texto: "Cursos" },
   { href: "/panel/entregas", texto: "Entregas" },
   { href: "/panel/vivos", texto: "Vivos" },
-  { href: "/panel/ingresos", texto: "Ingresos" },
+  { href: "/panel/ingresos", texto: "Billetera" },
   { href: "/panel/academia/marca", texto: "Marca" },
 ];
 

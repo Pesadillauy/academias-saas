@@ -7,6 +7,7 @@ import { calcularComision } from "@/dominio/comisiones/calcular";
 import { env } from "@/lib/env";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { procesarUnaVez, type RegistroEventos } from "@/servicios/idempotencia";
 
 interface Orden { id: string; tipo: "curso" | "suscripcion"; academia_id: string | null; moneda: string; monto_centavos: number; plan_id: string | null; curso_id: string | null }
 
@@ -69,34 +70,37 @@ export async function iniciarCheckout(entrada: { cursoId?: string; planId?: stri
   return urlPago;
 }
 
-/**
- * Procesa un webhook de pagos de forma idempotente:
- * 1) registra el evento (unique proveedor+id) → si ya existía, no hace nada;
- * 2) aplica el efecto en una sola función SQL transaccional.
- */
+/** Registro de eventos en `eventos_webhook` (unique proveedor + id de evento). */
+function registroEventos(proveedor: ProveedorPago, evento: EventoPago): RegistroEventos {
+  const db = crearClienteAdmin();
+  const fila = () => db.from("eventos_webhook");
+  return {
+    async registrar() {
+      const { data: nuevo, error } = await fila()
+        .upsert({ proveedor, id_evento_externo: evento.idEvento, tipo: evento.tipo, payload: evento.crudo as object }, { onConflict: "proveedor,id_evento_externo", ignoreDuplicates: true })
+        .select("id")
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (nuevo) return "nuevo";
+      const { data: previo, error: errPrevio } = await fila().select("procesado_en").eq("proveedor", proveedor).eq("id_evento_externo", evento.idEvento).single();
+      if (errPrevio) throw new Error(errPrevio.message);
+      return previo.procesado_en ? "procesado" : "pendiente";
+    },
+    async terminar(fallo) {
+      const { error } = await fila()
+        .update(fallo ? { error: fallo } : { procesado_en: new Date().toISOString(), error: null })
+        .eq("proveedor", proveedor).eq("id_evento_externo", evento.idEvento);
+      if (error) throw new Error(error.message);
+    },
+  };
+}
+
+/** Verifica la firma, normaliza el evento y lo aplica una sola vez. */
 export async function procesarWebhookPagos(proveedor: ProveedorPago, req: Request) {
   if((proveedor==="demo")!==(env.PROVEEDOR_PAGOS==="demo"))throw new Error("Proveedor no habilitado");
   const cuerpo = await req.text();
   const evento = await adaptadorPagos(proveedor).interpretarWebhook({ cuerpo, headers: req.headers, url: new URL(req.url) });
-  const db = crearClienteAdmin();
-
-  const { data: registrado, error: errReg } = await db
-    .from("eventos_webhook")
-    .upsert({ proveedor, id_evento_externo: evento.idEvento, tipo: evento.tipo, payload: evento.crudo as object }, { onConflict: "proveedor,id_evento_externo", ignoreDuplicates: true })
-    .select("id")
-    .maybeSingle();
-  if (errReg) throw new Error(errReg.message);
-  if (!registrado) return { duplicado: true };
-
-  try {
-    await aplicarEvento(proveedor, evento);
-    await db.from("eventos_webhook").update({ procesado_en: new Date().toISOString() }).eq("id", registrado.id);
-    return { duplicado: false };
-  } catch (e) {
-    // Se borra el registro para permitir el reintento del proveedor.
-    await db.from("eventos_webhook").delete().eq("id", registrado.id);
-    throw e;
-  }
+  return procesarUnaVez(registroEventos(proveedor, evento), () => aplicarEvento(proveedor, evento));
 }
 
 async function aplicarEvento(proveedor: ProveedorPago, ev: EventoPago) {
@@ -107,7 +111,9 @@ async function aplicarEvento(proveedor: ProveedorPago, ev: EventoPago) {
     let bps = 0;
     if (orden.tipo === "curso" && orden.academia_id) {
       const { data: ac } = await db.from("academias").select("planes(comision_bps)").eq("id", orden.academia_id).single();
-      bps = (ac?.planes as unknown as { comision_bps: number } | null)?.comision_bps ?? 3000;
+      const plan = ac?.planes as unknown as { comision_bps: number } | null;
+      if (!plan) throw new Error("No se pudo leer la comisión del plan");
+      bps = plan.comision_bps;
     }
     const monto = ev.montoCentavos ?? orden.monto_centavos;
     const c = orden.tipo === "curso"
@@ -120,8 +126,8 @@ async function aplicarEvento(proveedor: ProveedorPago, ev: EventoPago) {
       p_periodo_fin: ev.periodoFin ?? null, p_payload: ev.crudo as object,
     });
     if (error) throw new Error(error.message);
-  } else if (ev.tipo === "reembolso" && ev.idPagoExterno) {
-    const { error } = await db.rpc("aplicar_reembolso", { p_proveedor: proveedor, p_id_pago: ev.idPagoExterno, p_payload: ev.crudo as object });
+  } else if ((ev.tipo === "reembolso" || ev.tipo === "contracargo") && ev.idPagoExterno) {
+    const { error } = await db.rpc("aplicar_reembolso", { p_proveedor: proveedor, p_id_pago: ev.idPagoExterno, p_payload: ev.crudo as object, p_tipo: ev.tipo });
     if (error) throw new Error(error.message);
   } else if (ev.tipo === "suscripcion_actualizada" && ev.idSuscripcionExterna && ev.estadoSuscripcion) {
     const { error } = await db.rpc("actualizar_suscripcion", {

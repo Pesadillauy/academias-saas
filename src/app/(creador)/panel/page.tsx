@@ -108,7 +108,7 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
         <Tarjeta className="p-6">
           <div className="flex items-start justify-between">
             <p className="text-sm text-suave">Saldo</p>
-            <Link href="/panel/ingresos" className="text-sm underline">Ver ingresos</Link>
+            <Link href="/panel/ingresos" className="text-sm underline">Ver billetera</Link>
           </div>
           {(saldos as Saldo[] | null)?.length ? (
             <div className="mt-3 space-y-4">
@@ -116,12 +116,12 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
                 <div key={s.moneda} className="grid grid-cols-3 gap-2 text-sm">
                   <div><p className="text-suave">Disponible</p><p className="text-lg font-semibold">{formatearMonto({ centavos: Number(s.disponible_centavos), moneda: s.moneda })}</p></div>
                   <div><p className="text-suave">Retenido</p><p className="text-lg">{formatearMonto({ centavos: Number(s.retenido_centavos), moneda: s.moneda })}</p></div>
-                  <div><p className="text-suave">Liquidado</p><p className="text-lg">{formatearMonto({ centavos: Number(s.liquidado_centavos), moneda: s.moneda })}</p></div>
+                  <div><p className="text-suave">Cobrado</p><p className="text-lg">{formatearMonto({ centavos: Number(s.liquidado_centavos), moneda: s.moneda })}</p></div>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="mt-3 text-sm text-suave">Todavía no tenés ventas. Cuando vendas un curso vas a ver acá tu saldo (queda retenido 14 días por posibles reembolsos).</p>
+            <p className="mt-3 text-sm text-suave">Todavía no tenés ventas. Cuando vendas un curso vas a ver acá tu saldo (queda retenido unos días por posibles reembolsos).</p>
           )}
         </Tarjeta>
       </div>

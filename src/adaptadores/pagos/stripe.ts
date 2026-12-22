@@ -22,6 +22,17 @@ async function stripe<T>(ruta: string, cuerpo?: Record<string, unknown>): Promis
   return r.json() as Promise<T>;
 }
 
+/** Lo que cobró Stripe, en la moneda de la venta. El evento de checkout no lo trae. */
+async function comisionStripe(pago?: string): Promise<number> {
+  if (!pago) return 0;
+  const p = await stripe<{ latest_charge?: { balance_transaction?: { fee: number; exchange_rate: number | null } | null } | null }>(
+    `/payment_intents/${encodeURIComponent(pago)}?expand[]=latest_charge.balance_transaction`,
+  );
+  const t = p.latest_charge?.balance_transaction;
+  if (!t) throw new Error("Stripe todavía no informó su comisión");
+  return Math.round(t.fee / (t.exchange_rate ?? 1));
+}
+
 /** Stripe Checkout (pago único o suscripción). Webhook firmado con Stripe-Signature. */
 export const pagosStripe: AdaptadorPagos = {
   nombre: "stripe",
@@ -72,10 +83,14 @@ export const pagosStripe: AdaptadorPagos = {
         return {
           idEvento: ev.id, tipo: "pago_aprobado", ordenId: o.metadata?.orden_id ?? o.client_reference_id,
           idPagoExterno: o.payment_intent ?? o.invoice ?? o.id, idSuscripcionExterna: o.subscription ?? undefined,
-          montoCentavos: o.amount_total, moneda: String(o.currency).toUpperCase(), comisionProveedorCentavos: 0, crudo: ev,
+          montoCentavos: o.amount_total, moneda: String(o.currency).toUpperCase(), comisionProveedorCentavos: await comisionStripe(o.payment_intent), crudo: ev,
         } satisfies EventoPago;
       case "charge.refunded":
         return { idEvento: ev.id, tipo: "reembolso", ordenId: o.metadata?.orden_id, idPagoExterno: o.payment_intent, montoCentavos: o.amount_refunded, moneda: String(o.currency).toUpperCase(), crudo: ev };
+      // El contracargo se descuenta cuando se pierde la disputa.
+      case "charge.dispute.closed":
+        if (o.status !== "lost") return { idEvento: ev.id, tipo: "ignorado", crudo: ev };
+        return { idEvento: ev.id, tipo: "contracargo", idPagoExterno: o.payment_intent, crudo: ev };
       case "customer.subscription.updated":
       case "customer.subscription.deleted": {
         const estado = o.status === "active" || o.status === "trialing" ? "activa" : o.status === "past_due" ? "en_mora" : "cancelada";

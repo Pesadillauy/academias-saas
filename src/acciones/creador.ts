@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { adaptadorVivo } from "@/adaptadores/vivo";
+import { TIPOS_CUENTA } from "@/dominio/retiros";
 import { capacidadSala } from "@/dominio/planes/limites";
 import { contextoConAcademia, contextoCreador } from "@/componentes/creador/contexto";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
@@ -472,46 +473,52 @@ export async function cancelarVivo(fd: FormData) {
 }
 
 // ---------------------------------------------------------------------------
-// Liquidaciones
+// Billetera: cuentas de cobro y retiros. La base valida saldo, mínimo, frecuencia y cuenta.
 // ---------------------------------------------------------------------------
-const esquemaLiquidacion = z.object({
+const rutaBilletera = (academiaId: string) => `/panel/ingresos?academia=${encodeURIComponent(academiaId)}`;
+
+const esquemaCuenta = z.object({
   academia_id: z.string().uuid(),
-  moneda: z.string().regex(/^[A-Z]{3}$/),
-  monto: z.coerce.number().positive("El monto debe ser mayor a 0"),
-  destino: texto(300).min(3, "Indicá a dónde transferir (CBU/CVU, cuenta, alias)"),
+  titular: texto(120).min(2, "Indicá el titular de la cuenta"),
+  documento_fiscal: texto(40).min(5, "Indicá el RUT, CUIT, CPF o documento del titular"),
+  banco: texto(80).min(2, "Indicá el banco o la billetera"),
+  tipo_cuenta: z.enum(TIPOS_CUENTA, "Elegí el tipo de cuenta"),
+  numero_o_alias: texto(80).min(3, "Indicá el número de cuenta o alias"),
+  moneda: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, "Elegí la moneda"),
 });
 
-export async function solicitarLiquidacion(fd: FormData) {
-  const academiaId = String(fd.get("academia_id") ?? "");
-  const ruta = `/panel/ingresos?academia=${academiaId}`;
-  const d = validar(esquemaLiquidacion, fd, ruta);
+export async function agregarCuentaCobro(fd: FormData) {
+  const ruta = rutaBilletera(String(fd.get("academia_id") ?? ""));
+  const d = validar(esquemaCuenta, fd, ruta);
   const supabase = await crearClienteServidor();
-  const centavos = Math.round(d.monto * 100);
+  const { error } = await supabase.from("cuentas_cobro").insert(d);
+  if (error) fallar(ruta, error.message.includes("cuentas_cobro_sin_repetir") ? "Esa cuenta ya está cargada" : traducirError(error.message));
+  revalidatePath("/panel/ingresos");
+  redirect(`${ruta}&ok=${encodeURIComponent("Cuenta enviada a verificación")}`);
+}
 
-  const { data: saldo } = await supabase
-    .from("saldos_academia")
-    .select("disponible_centavos")
-    .eq("academia_id", d.academia_id)
-    .eq("moneda", d.moneda)
-    .maybeSingle();
-  const { data: pendientes } = await supabase
-    .from("liquidaciones")
-    .select("monto_centavos")
-    .eq("academia_id", d.academia_id)
-    .eq("moneda", d.moneda)
-    .in("estado", ["solicitada", "procesando"]);
-  const comprometido = (pendientes ?? []).reduce((s, l) => s + Number(l.monto_centavos), 0);
-  const disponible = Number(saldo?.disponible_centavos ?? 0) - comprometido;
-  if (centavos > disponible) fallar(ruta, "El monto supera tu saldo disponible");
-
-  const { error } = await supabase.from("liquidaciones").insert({
-    academia_id: d.academia_id,
-    moneda: d.moneda,
-    monto_centavos: centavos,
-    destino: { detalle: d.destino },
-    estado: "solicitada",
-  });
+export async function quitarCuentaCobro(fd: FormData) {
+  const ruta = rutaBilletera(String(fd.get("academia_id") ?? ""));
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("cuentas_cobro").update({ activa: false }).eq("id", String(fd.get("cuenta_id") ?? ""));
   if (error) fallar(ruta, traducirError(error.message));
   revalidatePath("/panel/ingresos");
-  redirect(`${ruta}&ok=${encodeURIComponent("Liquidación solicitada")}`);
+  redirect(`${ruta}&ok=${encodeURIComponent("Cuenta quitada")}`);
+}
+
+const esquemaRetiro = z.object({
+  academia_id: z.string().uuid(),
+  cuenta_cobro_id: z.string().uuid("Elegí una cuenta verificada"),
+  moneda: z.string().regex(/^[A-Z]{3}$/),
+  monto: z.coerce.number().positive("El monto debe ser mayor a 0"),
+});
+
+export async function solicitarRetiro(fd: FormData) {
+  const ruta = rutaBilletera(String(fd.get("academia_id") ?? ""));
+  const { monto, ...d } = validar(esquemaRetiro, fd, ruta);
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("liquidaciones").insert({ ...d, monto_centavos: Math.round(monto * 100) });
+  if (error) fallar(ruta, traducirError(error.message));
+  revalidatePath("/panel/ingresos");
+  redirect(`${ruta}&ok=${encodeURIComponent("Retiro solicitado. Te avisamos acá cuando esté pagado.")}`);
 }

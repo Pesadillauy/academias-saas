@@ -22,7 +22,7 @@ export interface ResultadoCheckout {
 /** Evento de pago normalizado: lo único que conoce el resto del sistema. */
 export interface EventoPago {
   idEvento: string;             // para idempotencia
-  tipo: "pago_aprobado" | "pago_rechazado" | "reembolso" | "suscripcion_actualizada" | "ignorado";
+  tipo: "pago_aprobado" | "pago_rechazado" | "reembolso" | "contracargo" | "suscripcion_actualizada" | "ignorado";
   ordenId?: string;             // external_reference / metadata.orden_id
   idPagoExterno?: string;
   idSuscripcionExterna?: string;
