@@ -19,11 +19,13 @@ export default async function Perfil({searchParams}:PageProps<"/perfil">){
    <Link className="panel-link" href="/?publicar=trabajo">Publicar una práctica</Link>
    <Link className="panel-link" href="/panel/vivos">Transmitir en vivo</Link>
    <Link className="panel-link" href="/panel">Panel docente</Link>
+   <Link className="panel-link" href="/vender">Vender productos</Link>
    {p?.rol==="admin"&&<Link className="panel-link" href="/admin">Administración</Link>}
   </>:<><p>Ingresá para ver tus clases, tus puntos y los certificados de tu cuenta.</p><div className="acciones">
   <Link href="/ingresar?siguiente=/perfil" className="primary-link">Ingresar</Link>
   <Link href="/registro?siguiente=/perfil">Crear cuenta</Link></div></>}
   <Link className="panel-link solo-navegador" href="/instalar">Instalar PulsoLook en el celular</Link>
+  <Link className="panel-link" href="/tienda">Tienda</Link>
   <Link className="panel-link" href="/ayuda">Ayuda y reclamos</Link>
   <Link className="panel-link" href="/probar-camara">Probar cámara y micrófono</Link>
   <Link className="panel-link" href="/planes">Planes de alumnos y docentes</Link>

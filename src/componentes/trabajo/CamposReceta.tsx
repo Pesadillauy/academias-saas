@@ -1,4 +1,5 @@
 "use client";
+import { SugerirProducto } from "@/componentes/tienda/SugerirProducto";
 import { Icono } from "@/componentes/ui/Icono";
 import { LARGO, MAX_DATOS, MAX_MINUTOS, MAX_PASOS, MAX_PRODUCTOS, type Dato, type GuiaReceta, type Producto, type Receta } from "@/dominio/receta";
 
@@ -15,10 +16,11 @@ export function CamposReceta({ valor: r, cambiar, guia }: { valor: Receta; cambi
         <legend>Productos</legend>
         {r.productos.map((p, i) => (
           <div key={i} className="receta-fila">
-            <input className="largo" value={p.nombre} maxLength={LARGO.nombre} onChange={(e) => producto(i, { nombre: e.target.value })} placeholder={i ? "Otro producto" : guia.producto} aria-label={`Producto ${i + 1}`} />
+            <input className="largo" value={p.nombre} maxLength={LARGO.nombre} onChange={(e) => producto(i, { nombre: e.target.value, producto_id: undefined })} placeholder={i ? "Otro producto" : guia.producto} aria-label={`Producto ${i + 1}`} />
             <input value={p.cantidad ?? ""} maxLength={LARGO.cantidad} onChange={(e) => producto(i, { cantidad: e.target.value })} placeholder={i ? "Cantidad" : guia.cantidad} aria-label={`Cantidad del producto ${i + 1}`} />
             <input value={p.marca ?? ""} maxLength={LARGO.marca} onChange={(e) => producto(i, { marca: e.target.value })} placeholder="Marca" aria-label={`Marca del producto ${i + 1}`} />
             <button type="button" aria-label={`Quitar producto ${i + 1}`} onClick={() => poner({ productos: r.productos.filter((_, n) => n !== i) })}><Icono n="cerrar" t={16} /></button>
+            <SugerirProducto nombre={p.nombre} enlazado={!!p.producto_id} elegir={(x) => producto(i, { nombre: x.nombre.slice(0, LARGO.nombre), marca: x.marca?.slice(0, LARGO.marca) ?? "", producto_id: x.id })} quitar={() => producto(i, { producto_id: undefined })} />
           </div>
         ))}
         {r.productos.length < MAX_PRODUCTOS && <button type="button" className="receta-sumar" onClick={() => poner({ productos: [...r.productos, { nombre: "" }] })}><Icono n="mas" t={16} />Sumar producto</button>}

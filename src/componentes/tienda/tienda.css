@@ -1,0 +1,96 @@
+/* Tienda: vidriera, producto, carrito y panel del vendedor. */
+.tienda-cabeza{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.tienda-cabeza h1{font-size:28px}
+.tienda form[role=search]{margin:18px 0 14px}
+.tienda input[type=search]{width:100%;min-height:48px;border:1px solid var(--borde);border-radius:14px;padding:0 16px;font-size:16px}
+.ver-carrito{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #343b48;border-radius:22px;font-size:14px;font-weight:700}
+.ver-carrito:hover{background:#1c2028}
+.ver-carrito b{min-width:22px;padding:0 6px;border-radius:11px;background:var(--electrico);color:var(--tinta);font-size:12px;line-height:22px;text-align:center}
+.pronto{display:inline-block;padding:3px 10px;border:1px solid var(--oro);border-radius:12px;color:var(--oro);font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap}
+
+.productos{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.producto{display:flex;flex-direction:column;height:100%;min-width:0;border:1px solid var(--borde);border-radius:16px;overflow:hidden;background:var(--tarjeta)}
+.producto:hover{border-color:#3b4352}
+.producto-foto{position:relative;flex:none;display:grid;place-items:center;aspect-ratio:1;background:#1c2028;color:var(--suave)}
+.producto-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.producto-foto em{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:12px;background:#0b0c0ed9;color:var(--texto);font-size:12px;font-style:normal;font-weight:600}
+.producto-texto{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0;padding:12px 14px 14px;font-size:13px;color:var(--suave)}
+.producto-texto strong{font-size:15px;line-height:1.3;color:var(--texto);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.producto-texto b{margin-top:auto;padding-top:6px;font-size:16px;color:var(--texto)}
+.tienda-vende{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:44px;padding:22px;border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta)}
+.tienda-vende h2{font-size:19px}.tienda-vende p{margin-top:6px;max-width:56ch;font-size:14px;line-height:1.5;color:var(--suave)}
+
+.novedades{min-width:0;margin-bottom:22px}
+.novedades header{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.novedades h2{font:800 20px/1.2 var(--font-jakarta),system-ui;letter-spacing:-.03em}
+.novedades header a{font-size:14px;font-weight:600;color:var(--electrico);padding:8px 0}
+.novedades ul{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;margin:6px -3px 0;padding:3px}
+.novedades li{flex:0 0 158px}
+.inicio>.promo .novedades:not(:first-child){margin-top:28px}
+
+.ficha-producto{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:start;margin-top:8px}
+.galeria{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px;background:#1c2028}
+.galeria img,.galeria>span{flex:0 0 100%;width:100%;aspect-ratio:1;object-fit:contain;scroll-snap-align:start}
+.galeria>span{display:grid;place-items:center;color:var(--suave)}
+.miniaturas{display:flex;gap:8px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.miniaturas a{flex:none;width:64px;height:64px;border-radius:12px;overflow:hidden;background:#1c2028}.miniaturas img{width:100%;height:100%;object-fit:cover}
+.ficha-datos{display:grid;gap:14px;min-width:0}
+.ficha-datos h1{font-size:28px;overflow-wrap:anywhere}
+.ficha-datos .marca{font-size:14px;color:var(--suave)}
+.ficha-datos .precio{font:800 30px/1.2 var(--font-jakarta),system-ui;letter-spacing:-.03em}
+.comprar{display:grid;gap:10px}
+.comprar .boton,.comprar .boton-2{min-height:50px;border-radius:25px;font-size:15px}
+.ficha-datos .nota{font-size:14px;line-height:1.5;color:var(--suave)}
+.compra-directa{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border:1px dashed #343b48;border-radius:16px;font-size:14px;line-height:1.45;color:var(--suave)}
+.compra-directa strong{display:block;color:var(--texto);font-size:15px}
+.vendido{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);font-size:14px}
+.vendido:is(a):hover{border-color:#3b4352}
+.vendido>span:last-of-type{min-width:0;flex:1;color:var(--suave)}.vendido strong{display:block;color:var(--texto);font-size:15px;overflow-wrap:anywhere}
+.logo-tienda{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;overflow:hidden;background:#2a303b;font-weight:700}
+.logo-tienda img{width:100%;height:100%;object-fit:cover}
+.tienda .descripcion{margin:0;font-size:15px;line-height:1.6;color:#d5d8dd;white-space:pre-wrap;overflow-wrap:anywhere}
+.tienda section.mas{margin-top:44px}.tienda section.mas h2{margin-bottom:14px;font-size:21px}
+.marca-cabeza{display:flex;gap:18px;align-items:flex-start;margin:8px 0 28px}
+.marca-cabeza .logo-tienda{width:84px;height:84px;border-radius:20px;font-size:28px}
+.marca-cabeza>div{min-width:0;display:grid;gap:10px}
+.marca-cabeza h1{overflow-wrap:anywhere}.marca-cabeza p{font-size:14px;line-height:1.5;color:var(--suave)}
+
+.carrito{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start;margin-top:20px}
+.carrito-tienda{border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta);padding:6px 16px 16px;margin-bottom:16px}
+.carrito-tienda h2{padding:12px 0;font-size:16px;letter-spacing:-.01em}
+.carrito-tienda>p{margin-top:10px;font-size:13px;color:var(--suave)}
+.carrito-tienda>.boton{width:100%;margin-top:14px}
+.renglon{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--borde);font-size:14px}
+.renglon .producto-foto{width:64px;border-radius:12px;overflow:hidden}
+.renglon strong{display:block;overflow-wrap:anywhere}.renglon small{font-size:13px;color:var(--suave)}
+.unidades{display:flex;align-items:center;font-weight:700}
+.unidades button{display:grid;place-items:center;width:44px;height:44px;font-size:20px}.unidades span{min-width:22px;text-align:center}
+.resumen{position:sticky;top:calc(var(--alto) + 20px);display:grid;gap:12px;padding:20px;border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta)}
+.resumen h2{font-size:18px}
+.resumen dl div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:15px}.resumen dt{color:var(--suave)}.resumen dd{font-weight:700}
+.resumen p{font-size:14px;line-height:1.5;color:var(--suave)}
+
+.numeros{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.numeros div{padding:16px;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);font-size:14px;color:var(--suave)}
+.numeros strong{display:block;font:800 28px/1.2 var(--font-jakarta),system-ui;color:var(--texto)}
+.tienda-pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.tienda-pasos li{padding:18px;border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta);font-size:14px;line-height:1.5;color:var(--suave)}
+.tienda-pasos strong{display:block;margin-bottom:6px;font-size:16px;color:var(--texto)}
+.venta-ejemplo{max-width:440px;padding:18px 20px;border:1px dashed #343b48;border-radius:18px}
+.venta-ejemplo dl{margin-top:10px}.venta-ejemplo dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--borde);font-size:14px}
+.venta-ejemplo dt{color:var(--suave)}.venta-ejemplo dd{font-weight:700}
+.rubros-producto{display:flex;flex-wrap:wrap;gap:8px}
+.rubros-producto label{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #343b48;border-radius:22px;font-size:14px;font-weight:600;cursor:pointer}
+.rubros-producto label:hover{background:#1c2028}.rubros-producto label:has(:checked){background:var(--texto);border-color:var(--texto);color:var(--tinta)}
+.rubros-producto label:has(:focus-visible){outline:2px solid var(--electrico);outline-offset:2px}
+.rubros-producto input{position:absolute;opacity:0;pointer-events:none}
+
+@media(max-width:830px){
+  .productos{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ficha-producto,.carrito{grid-template-columns:minmax(0,1fr);gap:20px}
+  .ficha-datos h1{font-size:24px}
+  .resumen{position:static}
+  .numeros{grid-template-columns:repeat(2,1fr);gap:10px}
+  .tienda-pasos{grid-template-columns:minmax(0,1fr)}
+  .descubrir>.novedades{padding-inline:13px}
+}

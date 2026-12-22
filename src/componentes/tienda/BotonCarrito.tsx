@@ -1,0 +1,24 @@
+"use client";
+import Link from "next/link";
+import { useState } from "react";
+import { Icono } from "@/componentes/ui/Icono";
+import { MAX_CARRITO } from "@/dominio/tienda";
+import { contar } from "./contar";
+import { useCarrito } from "./useCarrito";
+
+export function BotonCarrito({ id }: { id: string }) {
+  const { items, cambiar } = useCarrito();
+  const [lleno, setLleno] = useState(false);
+  if (items[id]) return <Link className="boton-2" href="/tienda/carrito"><Icono n="listo" />En tu carrito. Ver</Link>;
+  return (
+    <>
+      <button type="button" className="boton-2" onClick={() => { if (cambiar(id, 1)) contar(id, "carrito"); else setLleno(true); }}><Icono n="bolsa" />Agregar al carrito</button>
+      {lleno && <p role="alert" className="nota">Tu carrito ya tiene {MAX_CARRITO} productos. Quitá alguno para sumar este.</p>}
+    </>
+  );
+}
+
+export function VerCarrito() {
+  const { unidades } = useCarrito();
+  return <Link className="ver-carrito" href="/tienda/carrito"><Icono n="bolsa" />Carrito{unidades > 0 && <b>{unidades}</b>}</Link>;
+}

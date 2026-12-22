@@ -229,6 +229,8 @@ main .comentar input[name=texto]{flex:1;min-width:0;background:transparent;borde
 .revisar>article p{font-size:14px;color:var(--suave)}.revisar>article>div:last-child,.revisar>article form{display:flex;flex-wrap:wrap;gap:8px}
 .medios{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-items:start}.medios .postRed{margin:0;max-width:none;width:100%}.medios .histPreview{min-height:0;width:100%}
 
+/* Con menos ancho la Tienda no entra en la barra: se llega desde el inicio, Mi perfil y el pie. */
+@media(max-width:1200px){.app-tabs .tienda{display:none}}
 @media(max-width:1050px){.inicio{gap:0 28px;grid-template-columns:minmax(0,1fr) 290px}.app-tabs{gap:14px}}
 @media(max-width:830px){
   .inicio{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:12px 0 28px;max-width:640px}
