@@ -14,6 +14,8 @@ import { normalizarEstilo, SECCIONES_ACADEMIA, seccionesVisibles } from "@/domin
 import { comoLlegar, normalizarLocal } from "@/dominio/ficha-local";
 import { enlacesRedes, vitrinaInstagram } from "@/dominio/redes";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { enlaceReserva } from "@/lib/turnos";
+import { BotonTurno } from "@/componentes/turnos/BotonTurno";
 import { SELECT_TARJETA, type CursoTarjeta } from "@/lib/tipos";
 import { conBase } from "@/lib/rutas";
 
@@ -38,13 +40,14 @@ export default async function Academia({ params }: PageProps<"/a/[academia]">) {
   const a = await cargar(slug);
   if (!a) notFound();
   const estilo = normalizarEstilo(a.tema), secciones = seccionesVisibles(estilo, SECCIONES_ACADEMIA);
-  const [{ data: cursos }, { data: vivos }, { data: equipo }, { data: fisico }] = await Promise.all([
+  const [{ data: cursos }, { data: vivos }, { data: equipo }, { data: fisico }, reserva] = await Promise.all([
     supabase.from("cursos").select(SELECT_TARJETA).eq("academia_id", a.id).eq("estado", "publicado").order("publicado_en", { ascending: false }),
     supabase.from("sesiones_vivo").select("id, titulo, inicia_en, estado, cursos!inner(slug, titulo, estado)").eq("academia_id", a.id).eq("cursos.estado", "publicado")
       .or(`estado.eq.en_curso,and(estado.eq.programada,inicia_en.gte.${new Date().toISOString()})`).order("inicia_en").limit(4).returns<Vivo[]>(),
     supabase.from("academia_miembros").select("rol, perfiles(id, nombre, usuario, avatar_url)").eq("academia_id", a.id).order("creado_en").limit(12).returns<Miembro[]>(),
     // Consulta aparte: sin la migración 0021 la vitrina sigue abriendo.
     supabase.from("academias").select("local_fisico").eq("id", a.id).maybeSingle(),
+    enlaceReserva(supabase, { academia_id: a.id }),
   ]);
   const rubros = ((a.academias_rubros ?? []) as unknown as { rubros: { nombre: string; imagen_url?: string | null } }[]).map((r) => r.rubros);
   const personas = (equipo ?? []).filter((m) => m.perfiles);
@@ -94,7 +97,7 @@ export default async function Academia({ params }: PageProps<"/a/[academia]">) {
           portada={a.portada_url || rubros.find((r) => r.imagen_url)?.imagen_url}
         />
         {a.descripcion && <p className="mt-5 max-w-3xl whitespace-pre-line px-3 leading-relaxed sm:px-6">{a.descripcion}</p>}
-        <div className="px-3 sm:px-6"><Redes enlaces={enlacesRedes(a.redes)} mapa={secciones.includes("contacto") ? comoLlegar(local) : null} /></div>
+        <div className="px-3 sm:px-6"><BotonTurno href={reserva} /><Redes enlaces={enlacesRedes(a.redes)} mapa={secciones.includes("contacto") ? comoLlegar(local) : null} /></div>
         {secciones.map((s) => contenido[s] && (
           <section key={s} className="mt-10">
             <h2 className="mb-4 font-display text-xl font-semibold">{SECCIONES_ACADEMIA[s]}</h2>

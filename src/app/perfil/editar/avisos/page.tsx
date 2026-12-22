@@ -13,7 +13,7 @@ export default async function EditarAvisos({ searchParams }: PageProps<"/perfil/
   const db = await crearClienteServidor();
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/ingresar?siguiente=/perfil/editar/avisos");
-  const { data } = await db.from("avisos_preferencias").select("mensajes,comentarios,gusta,seguidores").maybeSingle<Record<(typeof GRUPOS_AVISOS)[number][0], boolean>>();
+  const { data } = await db.from("avisos_preferencias").select("mensajes,comentarios,gusta,seguidores,turnos").maybeSingle<Record<(typeof GRUPOS_AVISOS)[number][0], boolean>>();
   return (
     <section className="vista">
       <Link href="/perfil">‹ Mi perfil</Link>

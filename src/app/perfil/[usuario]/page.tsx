@@ -12,6 +12,8 @@ import {Local} from "@/componentes/perfil/Local";
 import {Redes} from "@/componentes/perfil/Redes";
 import {normalizarLocal} from "@/dominio/ficha-local";
 import {enlacesRedes,vitrinaInstagram} from "@/dominio/redes";
+import {BotonTurno} from "@/componentes/turnos/BotonTurno";
+import {enlaceReserva} from "@/lib/turnos";
 import {Avatar} from "@/componentes/ui/Avatar";
 import {Destacadas} from "@/componentes/red/Historias";
 import {Muro} from "@/componentes/comun/Muro";
@@ -33,9 +35,10 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  // Consulta aparte: sin la migración 0013 el perfil sigue abriendo, con el estilo de la marca.
  const estilo=normalizarEstilo((await db.from("perfiles").select("estilo").eq("id",p.id).maybeSingle()).data?.estilo);
  // Igual que el estilo: sin la migración 0021 solo queda la página propia.
- const [{data:extra},{data:lugares}]=await Promise.all([
+ const [{data:extra},{data:lugares},reserva]=await Promise.all([
  db.from("perfiles").select("redes,local_fisico").eq("id",p.id).maybeSingle(),
- db.from("academia_miembros").select("academias(slug,nombre,logo_url)").eq("perfil_id",p.id).order("creado_en").limit(4).returns<{academias:{slug:string;nombre:string;logo_url:string|null}|null}[]>()]);
+ db.from("academia_miembros").select("academias(slug,nombre,logo_url)").eq("perfil_id",p.id).order("creado_en").limit(4).returns<{academias:{slug:string;nombre:string;logo_url:string|null}|null}[]>(),
+ enlaceReserva(db,{perfil_id:p.id})]);
  const local=normalizarLocal(extra?.local_fisico),instagram=vitrinaInstagram(extra?.redes);
  const enlaces=enlacesRedes({...extra?.redes,sitio:p.sitio_perfil}).map(e=>e.red==="sitio"&&p.texto_sitio?{...e,nombre:p.texto_sitio as string}:e);
  const secciones=seccionesVisibles(estilo,SECCIONES_PERFIL);
@@ -51,9 +54,10 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  <p>{[p.oficio,p.especialidades,p.ciudad,p.pais,p.experiencia!=null?p.experiencia+" años de experiencia":""].filter(Boolean).join(" · ")}</p>
  {p.bio&&<p>{p.bio}</p>}
  {lugares?.some(l=>l.academias)&&<ul className="perfil-lugares" aria-label="Academias">{lugares.map(({academias:a})=>a&&<li key={a.slug}><Link href={"/a/"+a.slug}><Avatar nombre={a.nombre} foto={foto(a.logo_url)}/>{a.nombre}</Link></li>)}</ul>}
+ {!mio&&<BotonTurno href={reserva}/>}
  <Redes enlaces={enlaces} verLocal={local&&ruta+"?vista=local"}/>
  <div className="perfil-cuentas">{secciones.includes("trabajos")&&<Link href={ruta+"?vista=trabajos"}><b>{trabajos.count??0}</b>trabajos</Link>}<Link href={ruta+"?vista=seguidores"}><b>{seguidores.count??0}</b>seguidores</Link><Link href={ruta+"?vista=seguidos"}><b>{seguidos.count??0}</b>seguidos</Link></div>
- {mio?<div className="perfil-acciones"><Link href="/perfil/editar">Editar perfil</Link><Link href="/perfil/editar/estilo">Cambiar estilo</Link><Link href="/perfil/editar/redes">Redes y local</Link><Link href={ruta+"?vista=guardados"}>Guardados</Link></div>:<form action={relacion} className="perfil-acciones">
+ {mio?<div className="perfil-acciones"><Link href="/perfil/editar">Editar perfil</Link><Link href="/perfil/editar/estilo">Cambiar estilo</Link><Link href="/perfil/editar/redes">Redes y local</Link><Link href="/agenda">Turnos</Link><Link href={ruta+"?vista=guardados"}>Guardados</Link></div>:<form action={relacion} className="perfil-acciones">
  <input name="destino" type="hidden" value={p.id}/><button data-principal={estado.data?undefined:""} name="accion" value={estado.data?"dejar":"seguir"}>{estado.data?"Dejar de seguir":"Seguir"}</button><Link href={"/mensajes?con="+p.id}>Mensaje</Link>
  <details><summary>Más</summary><div><button name="accion" value="denunciar">Denunciar perfil</button><button name="accion" value="bloquear">Bloquear</button></div></details></form>}
  <Destacadas uid={user.id} perfil={p.id}/>
