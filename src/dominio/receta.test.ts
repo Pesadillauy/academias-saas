@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { duracion, guiaReceta, leerReceta, MAX_PRODUCTOS, normalizarReceta, recetaVacia, resumenReceta } from "./receta";
 
+const ID = "00000000-0000-0000-0000-00000000000a";
+
 describe("receta", () => {
+  it("guarda el enlace a la tienda solo si es válido", () => {
+    const r = normalizarReceta({ productos: [{ nombre: "Cera", producto_id: ID }, { nombre: "Gel", producto_id: "../admin" }] })!;
+    expect(r.productos).toEqual([{ nombre: "Cera", producto_id: ID }, { nombre: "Gel" }]);
+  });
   it("una receta sin completar no se guarda", () => {
     expect(normalizarReceta(recetaVacia())).toBeNull();
     for (const v of [null, 3, "x", [], { productos: "x", datos: [null], pasos: [1], minutos: "abc" }]) expect(normalizarReceta(v)).toBeNull();
@@ -19,8 +25,8 @@ describe("receta", () => {
     expect(r.minutos).toBeUndefined();
   });
   it("la receta más larga entra en la base", () => {
-    const t = "a".repeat(999), r = normalizarReceta({ productos: Array(50).fill({ nombre: t, marca: t, cantidad: t }), datos: Array(50).fill({ nombre: t, valor: t }), pasos: Array(50).fill(t), minutos: 1440, nota: t });
-    expect(JSON.stringify(r, null, 1).length).toBeLessThan(12000);
+    const t = "a".repeat(999), r = normalizarReceta({ productos: Array(50).fill({ nombre: t, marca: t, cantidad: t, producto_id: ID }), datos: Array(50).fill({ nombre: t, valor: t }), pasos: Array(50).fill(t), minutos: 1440, nota: t });
+    expect(JSON.stringify(r, null, 1).length).toBeLessThan(13500);
   });
   it("lee el formulario sin lanzar", () => {
     expect(leerReceta("{")).toBeNull();

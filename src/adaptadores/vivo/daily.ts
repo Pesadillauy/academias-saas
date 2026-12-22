@@ -27,10 +27,15 @@ export function verificarFirmaDaily(cuerpo: string, headers: Headers, secreto: s
 export const vivoDaily: AdaptadorVivo = {
   nombre: "daily",
   async crearSala({ sesionId, capacidad, grabar, expiraEn }) {
+    const nombre = `s-${sesionId}`;
     const s = await daily<{ name: string; url: string }>("/rooms", {
-      name: `s-${sesionId}`,
+      name: nombre,
       privacy: "private",
       properties: { max_participants: capacidad, exp: Math.floor(expiraEn.getTime() / 1000), enable_recording: grabar ? "cloud" : undefined, lang: "es" },
+    }).catch((e: Error) => {
+      // Los dos lados de una mentoría pueden abrirla a la vez: la segunda usa la que ya existe.
+      if (!/already exists/i.test(e.message)) throw e;
+      return daily<{ name: string; url: string }>(`/rooms/${nombre}`);
     });
     return { idExterno: s.name, url: s.url };
   },

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { guardarReceta } from "@/acciones/interactuar";
+import { siguenEnTienda } from "@/acciones/tienda";
 import { Icono } from "@/componentes/ui/Icono";
 import { duracion, normalizarReceta, recetaVacia, resumenReceta, type GuiaReceta, type Receta } from "@/dominio/receta";
 import { CamposReceta } from "./CamposReceta";
@@ -10,12 +11,21 @@ import { CamposReceta } from "./CamposReceta";
 export function VerReceta({ trabajo, receta: r, repetida, abierta, propio, guardada, guardar }: {
   trabajo: string; receta: Receta; repetida: number; abierta?: boolean; propio: boolean; guardada: boolean; guardar: () => void;
 }) {
+  const [enTienda, setEnTienda] = useState<string[]>([]);
+  const [vista, setVista] = useState(!!abierta);
+  const enlazados = r.productos.flatMap((p) => p.producto_id ?? []).join();
+  useEffect(() => {
+    if (!vista || !enlazados) return;
+    let vigente = true;
+    siguenEnTienda(enlazados.split(",")).then((ids) => { if (vigente) setEnTienda(ids); }).catch(() => {});
+    return () => { vigente = false; };
+  }, [vista, enlazados]);
   return (
-    <details className="receta" open={abierta}>
+    <details className="receta" open={abierta} onToggle={(e) => { if (e.currentTarget.open) setVista(true); }}>
       <summary><Icono n="receta" t={22} /><span><strong>Receta del look</strong><small>{resumenReceta(r)}</small></span><Icono n="flecha" t={16} /></summary>
       <div className="receta-cuerpo">
         {r.productos.length > 0 && <section><h3>Productos</h3><ul>{r.productos.map((p, i) => (
-          <li key={i}><label><input type="checkbox" /><span>{p.nombre}{p.marca && <small>{p.marca}</small>}</span>{p.cantidad && <b>{p.cantidad}</b>}</label></li>
+          <li key={i}><label><input type="checkbox" /><span>{p.nombre}{p.marca && <small>{p.marca}</small>}</span>{p.cantidad && <b>{p.cantidad}</b>}</label>{p.producto_id && enTienda.includes(p.producto_id) && <Link className="receta-tienda" href={"/tienda/producto/" + p.producto_id}><Icono n="bolsa" t={16} />Ver en la tienda</Link>}</li>
         ))}</ul></section>}
         {(r.datos.length > 0 || r.minutos) && <section><h3>Medidas y técnica</h3><dl>
           {r.datos.map((x, i) => <div key={i}><dt>{x.nombre}</dt><dd>{x.valor}</dd></div>)}

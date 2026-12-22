@@ -17,7 +17,7 @@ select pg_temp.soy('a');
 insert into trabajos (id, texto, receta) values ('10000000-0000-0000-0000-000000000001', 'Balayage', '{"productos":[{"nombre":"7.1"}]}');
 insert into trabajos (id, texto) values ('10000000-0000-0000-0000-000000000002', 'Sin receta');
 select pg_temp.falla($$insert into trabajos (texto, receta) values ('x', '[]')$$);
-select pg_temp.falla($$insert into trabajos (texto, receta) values ('x', jsonb_build_object('nota', repeat('a', 13000)))$$);
+select pg_temp.falla($$insert into trabajos (texto, receta) values ('x', jsonb_build_object('nota', repeat('a', 14000)))$$);
 update trabajos set receta = '{"nota":"ok"}' where id = '10000000-0000-0000-0000-000000000001';
 
 -- B la ve y la repite con crédito, pero no la puede cambiar.

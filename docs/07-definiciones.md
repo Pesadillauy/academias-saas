@@ -19,6 +19,8 @@ Decididas por el dueño del proyecto. No volver a proponer alternativas descarta
 
 **Publicidad (2026-12-22, reemplaza "quien paga más aparece más arriba"):** se presenta como promocionarse para llegar a más gente. Pagar da más apariciones, no un puesto. Después el algoritmo reubica cada anuncio según a quién le interesa y cómo responde la gente. Siempre con la etiqueta "Promocionado". No escribir en la página que gana quien paga más.
 
+**Tienda (2026-12-22):** a los vendedores se les cobra comisión por venta, no cuota fija: si la compra se cierra afuera no hay forma de saber quién compró. Primero vidriera, con la compra cerrada por el vendedor y sin costo; la comisión empieza con la compra directa. Cada marca se aprueba a mano. Porcentaje a confirmar (10 % propuesto).
+
 ## Cómo quedó implementado
 - `payout_accounts`, `ledger_entries` y `payout_requests` son `cuentas_cobro`, `movimientos_saldo` con `transacciones`, y `liquidaciones`. El libro y las liquidaciones ya existían.
 - Valores elegidos dentro de esos rangos, a confirmar: comisión 20, 10 y 8 %; retiro cada 30, 15 y 7 días; retención de 14 días; mínimo de USD 50 o equivalente. Son datos en `planes` y `minimos_retiro`.

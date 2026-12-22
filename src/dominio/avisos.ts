@@ -1,7 +1,7 @@
 import { rutaTurno, type TipoAviso } from "./actividad";
 import { PUNTOS_ACADEMIA, PUNTOS_PERSONA } from "./invitaciones";
 
-export type TipoAvisoCelular = TipoAviso | "mensaje" | "solicitud" | "aceptada" | "ayuda" | "gestion";
+export type TipoAvisoCelular = TipoAviso | "mensaje" | "solicitud" | "aceptada" | "ayuda" | "gestion" | `mentoria_${"reservada" | "cambiada" | "cancelada" | "sin_horario" | "devolucion"}`;
 export interface AvisoPendiente { tipo: TipoAvisoCelular; actor: string | null; nombre: string; trabajo: string | null; texto: string | null }
 /** `tema`: un aviso nuevo del mismo tema reemplaza al anterior en vez de amontonarse. */
 export interface AvisoCelular { titulo: string; cuerpo: string; ruta: string; tema: string }
@@ -19,6 +19,7 @@ export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendien
   const quien = nombre.trim() || "Alguien";
   const chat = { ruta: "/mensajes?con=" + actor, tema: "chat-" + actor };
   const deTrabajo = { ruta: trabajo ? "/trabajo/" + trabajo : "/actividad", tema: `${tipo}-${trabajo ?? actor}` };
+  const mentoria = (cuerpo: string) => ({ titulo: "Mentoría con " + quien, cuerpo, ruta: "/mentorias", tema: "mentoria-" + actor });
   const conTexto = (accion: string) => ({ titulo: `${quien} ${accion}`, cuerpo: texto ?? "" });
   // Cada aviso de turno se queda en pantalla: no reemplaza a otro.
   const deTurno = (accion: string) => ({ titulo: accion, cuerpo: texto ?? "", ruta: rutaTurno(tipo), tema: `${tipo}-${actor}-${texto}` });
@@ -26,6 +27,11 @@ export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendien
     case "mensaje": return { titulo: quien, cuerpo: texto ?? (trabajo ? "Te compartió un trabajo" : "Te escribió"), ...chat };
     case "solicitud": return { titulo: quien, cuerpo: "Quiere escribirte", ...chat };
     case "aceptada": return { titulo: quien, cuerpo: "Aceptó tu pedido. Ya pueden escribirse.", ...chat };
+    case "mentoria_reservada": return mentoria(`Reservó para el ${texto}, hora de Uruguay`);
+    case "mentoria_cambiada": return mentoria(`Pasó al ${texto}, hora de Uruguay`);
+    case "mentoria_cancelada": return mentoria(`Canceló la del ${texto}`);
+    case "mentoria_sin_horario": return mentoria("Elegí otro horario o pedí tu dinero");
+    case "mentoria_devolucion": return mentoria("Ya podés leer la corrección de tu trabajo");
     case "comentario": return { ...conTexto("comentó tu trabajo"), ...deTrabajo };
     case "respuesta": return { ...conTexto("respondió tu comentario"), ...deTrabajo };
     case "mencion": return { ...conTexto("te mencionó"), ...deTrabajo };

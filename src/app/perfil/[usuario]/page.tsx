@@ -18,6 +18,9 @@ import {enlaceReserva} from "@/lib/turnos";
 import {Avatar} from "@/componentes/ui/Avatar";
 import {DesafiosGanados} from "@/componentes/desafios/DesafioInicio";
 import {Destacadas} from "@/componentes/red/Historias";
+import {TarjetaMentoria} from "@/componentes/mentoria/TarjetaMentoria";
+import "@/componentes/mentoria/mentoria.css";
+import {ofertasMentoria} from "@/lib/mentorias";
 import {Muro} from "@/componentes/comun/Muro";
 import {Insignias} from "@/componentes/invitar/Insignias";
 import {CuadriculaTomas,CuadriculaTrabajos} from "@/componentes/comun/CuadriculaPerfil";
@@ -44,6 +47,7 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  enlaceReserva(db,{perfil_id:p.id})]);
  const local=normalizarLocal(extra?.local_fisico),instagram=vitrinaInstagram(extra?.redes);
  const enlaces=enlacesRedes({...extra?.redes,sitio:p.sitio_perfil}).map(e=>e.red==="sitio"&&p.texto_sitio?{...e,nombre:p.texto_sitio as string}:e);
+ const [mentoria]=await ofertasMentoria(db,{docente:p.id});
  const secciones=seccionesVisibles(estilo,SECCIONES_PERFIL);
  const pagina=Math.max(1,Math.min(10000,parseInt(String(sp.g),10)||1));
  const ruta="/perfil/"+encodeURIComponent(p.usuario||p.id);
@@ -65,6 +69,7 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  {mio?<div className="perfil-acciones"><Link href="/perfil/editar">Editar perfil</Link><Link href="/perfil/editar/estilo">Cambiar estilo</Link><Link href="/perfil/editar/redes">Redes y local</Link><Link href="/agenda">Turnos</Link><Link href={ruta+"?vista=guardados"}>Guardados</Link></div>:<form action={relacion} className="perfil-acciones">
  <input name="destino" type="hidden" value={p.id}/><button data-principal={estado.data?undefined:""} name="accion" value={estado.data?"dejar":"seguir"}>{estado.data?"Dejar de seguir":"Seguir"}</button><Link href={"/mensajes?con="+p.id}>Mensaje</Link>
  <details><summary>Más</summary><div><Denunciar texto="Denunciar perfil" tipo="perfil" id={p.id} persona={{id:p.id,nombre:p.nombre||"Miembro"}}/><button name="accion" value="bloquear">Bloquear</button></div></details></form>}
+ {mentoria&&!mio&&<TarjetaMentoria oferta={mentoria} compacta/>}
  <Destacadas uid={user.id} perfil={p.id}/>
  <nav className="perfil-tabs" aria-label="Contenido del perfil">{pestanas.map(([k,nombre])=><Link key={k} aria-current={vista===k?"page":undefined} href={ruta+"?vista="+k}>{nombre}</Link>)}</nav>
  {vista==="local"&&local?<Local local={local}/>:vista==="instagram"&&instagram?<Instagram {...instagram}/>:vista==="seguidores"||vista==="seguidos"?<Lista id={p.id} seguidores={vista==="seguidores"}/>:vista==="cursos"?lista.length?<GrillaCursos cursos={lista}/>:<p>Sin cursos publicados todavía.</p>:vista==="vivos"?<Vivos id={p.id}/>:vista==="tomas"?<CuadriculaTomas perfil={p.id} mio={mio}/>:vista==="trabajos"&&!sp.p?<CuadriculaTrabajos perfil={p.id} ruta={ruta} pagina={pagina} mio={mio}/>:<Muro compacto sp={sp} perfil={p.id} guardados={mio&&vista==="guardados"}/>}
