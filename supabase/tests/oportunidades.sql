@@ -115,5 +115,14 @@ update oportunidades set vence_en = now() - interval '1 minute' where titulo = '
 set local role authenticated;
 select pg_temp.soy('c');
 do $$ begin assert (select count(*) from oportunidades) = 8, 'se ven ocultas o vencidas'; end $$;
+-- Una denuncia por posible menor la esconde sola; una cuenta suspendida deja de mostrarse.
+select denunciar('oportunidad', (select id from oportunidades where titulo = 'Búsqueda 3'), 'menor');
+do $$ begin assert (select count(*) from oportunidades) = 7, 'no se escondió al denunciarla'; end $$;
+reset role;
+insert into suspensiones (perfil, hasta, motivo) values ('00000000-0000-0000-0000-00000000000a', now() + interval '1 day', 'prueba');
+set local role authenticated;
+do $$ begin assert (select count(*) from oportunidades) = 1, 've lo de una cuenta suspendida donde no se anotó'; end $$;
+select pg_temp.soy('a');
+select pg_temp.falla($$select pg_temp.buscar('Con suspensión')$$, 'muchas');
 do $$ begin raise notice 'OK oportunidades'; end $$;
 rollback;

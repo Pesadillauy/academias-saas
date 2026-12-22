@@ -220,7 +220,7 @@ main .comentar input[name=texto]{flex:1;min-width:0;background:transparent;borde
 .seccion a:hover,.seccion a[aria-current]{background:#1c2028;color:var(--texto)}
 .seccion b{min-width:22px;text-align:center;border-radius:11px;background:var(--electrico);color:var(--tinta);font-size:12px;line-height:22px;padding:0 6px}
 @media(min-width:768px){.seccion{position:sticky;top:calc(var(--alto) + 24px);align-self:start}}
-.pendientes{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.pendientes{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .pendientes a{border:1px solid var(--borde);background:var(--tarjeta);border-radius:16px;padding:16px;font-size:14px;color:var(--suave)}
 .pendientes strong{display:block;font:800 28px/1.2 var(--font-jakarta),system-ui;color:var(--suave)}
 .pendientes [data-hay]{color:var(--texto);border-color:#5b5030}.pendientes [data-hay] strong{color:var(--oro)}

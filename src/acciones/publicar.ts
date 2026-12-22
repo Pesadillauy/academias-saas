@@ -1,7 +1,9 @@
 "use server";
 import sharp from "sharp";
 import { revalidatePath } from "next/cache";
+import { leerPermiso } from "@/dominio/cuidado";
 import { leerReceta } from "@/dominio/receta";
+import { estaSuspendida, SUSPENDIDA } from "@/lib/cuidado";
 import { rutasFotos } from "@/lib/trabajos";
 import { buscarPista } from "@/lib/pistas";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
@@ -58,6 +60,9 @@ export async function publicarTrabajo(f: FormData): Promise<Resultado> {
   if (!uid) return { error: SIN_SESION };
   const texto = campo(f, "texto", 800);
   if (!texto) return { error: "Contá qué técnica usaste." };
+  const permiso = leerPermiso(f.get("personas"), !!f.get("permiso"));
+  if (permiso.error !== undefined) return { error: permiso.error };
+  if (await estaSuspendida(db)) return { error: SUSPENDIDA };
   const foto = await aWebp(f.get("archivo"), 1440, 1800);
   if (!foto) return { error: FOTO_MALA };
 
@@ -76,7 +81,7 @@ export async function publicarTrabajo(f: FormData): Promise<Resultado> {
   const base = campo(f, "basado_en", 36);
   // Las columnas opcionales solo viajan con valor: así funciona aunque falte una migración.
   const { error } = await db.from("trabajos").insert({
-    id, autor: uid, texto, fotos: cantidad,
+    id, autor: uid, texto, fotos: cantidad, permiso_imagen: permiso.valor,
     ...(rubro && { rubro_id: rubro.id }), ...(musica && { musica }), ...(lugar && { lugar }),
     ...(receta && { receta }), ...(UUID.test(base) && { basado_en: base }),
   });
@@ -84,9 +89,13 @@ export async function publicarTrabajo(f: FormData): Promise<Resultado> {
     await fotos.remove([ruta]);
     return { error: REINTENTAR };
   }
+  const desafio = campo(f, "desafio", 36);
+  const participa = UUID.test(desafio) ? await db.rpc("desafio_participar", { p_desafio: desafio, p_trabajo: id }) : null;
   despacharAvisos();
   revalidatePath("/", "layout");
-  return { ok: "Listo, tu trabajo ya está en la comunidad." };
+  if (participa?.error) return { ok: `Recibimos tu trabajo, pero no entró al desafío. ${participa.error.code === "PL001" ? participa.error.message : "Probá presentarlo desde la página del desafío"}.` };
+  if (permiso.valor === "menor") return { ok: "Recibimos tu trabajo. Como aparece un menor, lo revisamos antes de mostrarlo." };
+  return { ok: participa ? "Listo, tu trabajo ya está participando." : "Listo, tu trabajo ya está en la comunidad." };
 }
 
 /** Peso máximo de video que acepta hoy el bucket. */
@@ -141,7 +150,9 @@ export async function publicarMedio(f: FormData): Promise<Resultado> {
   const titulo = campo(f, "texto", 140);
   const enlace = campo(f, "enlace", 500);
   if (!titulo) return descartar("Contá qué técnica estás mostrando.");
-  if (!f.get("permiso")) return descartar("Confirmá que tenés permiso para publicar este material.");
+  const permiso = leerPermiso(f.get("personas"), !!f.get("permiso"));
+  if (permiso.error !== undefined) return descartar(permiso.error);
+  if (await estaSuspendida(db)) return descartar(SUSPENDIDA);
   if (tipo === "toma" && !video) return { error: "Las tomas son videos. Elegí uno o publicá la foto como historia." };
   if (enlace && (!/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#][^\s\\]*)?$/i.test(enlace) || !URL.canParse(enlace)))
     return descartar("Revisá el enlace: tiene que empezar con https://");
@@ -163,7 +174,7 @@ export async function publicarMedio(f: FormData): Promise<Resultado> {
   const directo = Boolean((await db.rpc("es_admin")).data);
   const { error } = await crearClienteAdmin().from("red_medios").insert({
     autor: uid, archivo, tipo, titulo, musica: buscarPista(f.get("musica"))?.archivo ?? null,
-    lugar: campo(f, "lugar", 100), enlace, etiqueta: campo(f, "etiqueta", 48), seguidores: f.get("publico") !== "comunidad",
+    permiso_imagen: permiso.valor, lugar: permiso.valor === "menor" ? "" : campo(f, "lugar", 100), enlace, etiqueta: campo(f, "etiqueta", 48), seguidores: f.get("publico") !== "comunidad",
     ...(directo && { estado: "visible", visible_desde: new Date().toISOString() }),
   });
   if (error) {

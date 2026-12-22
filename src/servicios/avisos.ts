@@ -36,7 +36,7 @@ async function enviar(celular: Celular & { id: string }, aviso: AvisoCelular) {
 }
 
 type Tomado = AvisoPendiente & Celular & { celular: string };
-async function vaciarCola() {
+export async function vaciarCola() {
   try {
     for (let vuelta = 0; vuelta < 20; vuelta++) {
       const { data, error } = await crearClienteAdmin().rpc("avisos_tomar");
@@ -48,6 +48,13 @@ async function vaciarCola() {
   } catch (e) {
     console.error("[avisos]", e instanceof Error ? e.message : e);
   }
+}
+
+/** Recordatorio del día anterior. Corre solo, sin que nadie abra la página. */
+export async function recordarTurnos() {
+  const { data, error } = await crearClienteAdmin().rpc("turnos_recordar");
+  if (error) throw new Error(error.message);
+  if (data) await vaciarCola();
 }
 
 /** Manda lo que la base dejó en la cola, después de responder: nadie espera a que salga el aviso. */

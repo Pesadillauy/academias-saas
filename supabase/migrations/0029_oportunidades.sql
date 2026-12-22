@@ -102,6 +102,12 @@ $$;
 create function public.oportunidad_mia(p_oportunidad uuid) returns boolean language sql stable security definer set search_path = public as $$
   select exists (select 1 from oportunidades where id = p_oportunidad and autor_id = auth.uid())
 $$;
+-- Mientras una cuenta está suspendida no se muestra lo que publicó.
+create function public.autor_activo(p_oportunidad uuid) returns boolean language sql stable security definer set search_path = public as $$
+  select not exists (select 1 from oportunidades o join suspensiones s on s.perfil = o.autor_id where o.id = p_oportunidad and s.hasta > now())
+$$;
+revoke execute on function public.autor_activo(uuid) from public;
+grant execute on function public.autor_activo(uuid) to anon, authenticated;
 revoke execute on function public.me_postule(uuid), public.oportunidad_mia(uuid) from public, anon;
 grant execute on function public.me_postule(uuid), public.oportunidad_mia(uuid) to authenticated;
 
@@ -118,10 +124,10 @@ grant select, delete,
   on public.oportunidades to authenticated;
 grant select on public.postulaciones to authenticated;
 
-create policy publicas on public.oportunidades for select to anon using (estado = 'abierta' and not oculta and vence_en > now());
+create policy publicas on public.oportunidades for select to anon using (estado = 'abierta' and not oculta and vence_en > now() and public.autor_activo(id));
 create policy ver on public.oportunidades for select to authenticated using (
   autor_id = auth.uid() or public.es_admin()
-  or (not oculta and public.red_visible(autor_id) and ((estado = 'abierta' and vence_en > now()) or public.me_postule(id))));
+  or (not oculta and public.red_visible(autor_id) and ((estado = 'abierta' and vence_en > now() and public.autor_activo(id)) or public.me_postule(id))));
 create policy publicar on public.oportunidades for insert to authenticated with check (
   autor_id = auth.uid() and public.soy_mayor() and public.puede_participar() and (academia_id is null or public.es_miembro_academia(academia_id)));
 create policy editar on public.oportunidades for update to authenticated using (autor_id = auth.uid()) with check (
@@ -161,7 +167,7 @@ begin
   if not puede_participar() then raise exception 'Tu cuenta no puede anotarse por ahora.'; end if;
   perform pg_advisory_xact_lock(hashtext('postular' || auth.uid()::text));
   select * into o from oportunidades where id = p_oportunidad and estado = 'abierta' and not oculta and vence_en > now() for share;
-  if o.id is null or not red_visible(o.autor_id) then raise exception 'Esta publicación ya no está disponible.'; end if;
+  if o.id is null or not red_visible(o.autor_id) or not autor_activo(o.id) then raise exception 'Esta publicación ya no está disponible.'; end if;
   if o.autor_id = auth.uid() then raise exception 'Esta publicación es tuya.'; end if;
   if (select count(*) from postulaciones where persona_id = auth.uid() and creado_en > now() - interval '1 day') >= 20 then
     raise exception 'Ya te anotaste en muchas hoy. Probá mañana.';
@@ -209,8 +215,8 @@ revoke execute on function public.postularme(uuid, text, text), public.retirar_p
 grant execute on function public.postularme(uuid, text, text), public.retirar_postulacion(uuid), public.responder_postulacion(uuid, boolean) to authenticated;
 
 -- 5. Denuncias: Administración las ve y las baja con la herramienta común.
-insert into public.denuncia_tipos (tipo, nombre, tabla, col_autor, col_texto, retiro_columna, retiro_valor, ruta)
-values ('oportunidad', 'una búsqueda o un aviso de trabajo', 'oportunidades', 'autor_id', 'titulo', 'oculta', 'true', '/oportunidades/{id}')
+insert into public.denuncia_tipos (tipo, nombre, tabla, col_autor, col_texto, retiro_columna, retiro_valor, visible_valor, pausa_valor, ruta)
+values ('oportunidad', 'una búsqueda o un aviso de trabajo', 'oportunidades', 'autor_id', 'titulo', 'oculta', 'true', 'false', 'true', '/oportunidades/{id}')
 on conflict do nothing;
 
 notify pgrst, 'reload schema';

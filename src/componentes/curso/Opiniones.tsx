@@ -1,5 +1,6 @@
 import { borrarOpinion, ocultarOpinion, opinar } from "@/acciones/resenas";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
+import { Denunciar } from "@/componentes/cuidado/Denunciar";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { AreaTexto, Campo, MensajeError } from "@/componentes/ui/basicos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
@@ -70,6 +71,7 @@ export async function Opiniones({ curso, ruta, usuario, valoracion, error, ok }:
               </div>
               <p className="mt-3 whitespace-pre-line text-sm leading-relaxed [overflow-wrap:anywhere]">{o.texto}</p>
               {o.oculta && <p className="mt-2 text-xs text-suave">Oculta por administración</p>}
+              {usuario && usuario !== o.perfil_id && admin?.data !== true && <Denunciar className="enlace-denunciar" tipo="opinion" id={o.id} persona={{ id: o.perfil_id, nombre: o.perfiles?.nombre || "Alumno" }} />}
               {admin?.data === true && (
                 <form action={ocultarOpinion} className="mt-2">
                   <input type="hidden" name="resena_id" value={o.id} /><input type="hidden" name="ruta" value={ruta} /><input type="hidden" name="oculta" value={o.oculta ? "0" : "1"} />

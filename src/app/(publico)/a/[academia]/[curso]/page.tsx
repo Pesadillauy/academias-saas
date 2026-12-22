@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Denunciar } from "@/componentes/cuidado/Denunciar";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { jsonLd, metadatosPublicos } from "@/lib/seo";
@@ -169,6 +171,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
             <AntesDeEmpezar ficha={ficha} />
             {instructor && <QuienEnsena docente={instructor} />}
             <Opiniones curso={c.id} ruta={ruta} usuario={user?.id} valoracion={valoracion} error={uno(sp.error_opinion)} ok={uno(sp.ok_opinion)} />
+            <p className="flex flex-wrap gap-x-6"><Link href="/ayuda" className="enlace-denunciar inline-flex items-center">Ayuda y devoluciones</Link>{instructor?.id !== user?.id && <Denunciar className="enlace-denunciar" texto="Denunciar este curso" tipo="curso" id={c.id} />}</p>
           </div>
           {(vivos?.length ?? 0) > 0 && (
             <aside>

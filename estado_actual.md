@@ -55,7 +55,14 @@
 - Solo mayores de 18 para publicar y anotarse. Se pregunta la fecha de nacimiento una vez; `mayoria_edad` guarda solo desde qué día puede. Es una declaración, no se comprueba con documento. Si alguien se equivocó de fecha, hay que borrar su renglón a mano.
 - Se muestra ciudad y barrio, nunca dirección. El formulario rechaza teléfonos, correos y enlaces. Sin cuenta no se ve quién publica. Quién se anotó lo ve solo quien publicó; en un trabajo ve también certificados y últimos trabajos.
 - Al aceptar a alguien se abren los mensajes entre los dos. Una búsqueda de modelo se cierra sola al completar los lugares o pasar la fecha; el resto, a los 30 días (45 los trabajos).
-- `postulaciones.curriculum_codigo` queda listo para el currículum automático. Requiere `0028` y `0029_oportunidades.sql`, prueba `supabase/tests/oportunidades.sql`.
+- Al postularse se puede adjuntar el currículum. Se denuncia con el botón común (tipo `oportunidad`): se esconde sola con una denuncia por menores o con tres personas distintas, y también mientras la cuenta esté suspendida. Requiere `0028` y `0029_oportunidades.sql`, prueba `supabase/tests/oportunidades.sql`.
+
+## Desafío de la semana
+- `/desafios` y `/desafios/[id]`: administración propone una consigna para un rubro o para todos, la gente presenta un trabajo (nuevo o ya publicado) y vota. Puede haber varios a la vez. El inicio muestra el que más le interesa a cada persona.
+- Votos: 3 por persona, en trabajos distintos, nunca en el propio, con cuenta de al menos un día. Los números no se ven hasta el final y los trabajos salen en un orden distinto para cada persona. Todo lo valida la base (`desafio_votar`).
+- Cierre: el servidor lo revisa cada 5 minutos (`servicios/desafios.ts`) y publica solo. Si los votos dudosos cambiarían al ganador, o hay una denuncia sin resolver sobre su trabajo, espera en `/admin/desafios`, donde se anulan votos, se deja fuera un trabajo y se publica. Empate: gana quien se presentó primero.
+- Premio: una semana en el inicio, marca en el trabajo, reconocimiento en el perfil y aviso. Un premio con plata o descuentos lo decide Agustín.
+- La migración deja seis desafíos cargados hasta el 24/1/2027; después hay que programar más. Requiere `0033_desafios.sql`, prueba `supabase/tests/desafios.sql`.
 
 ## Invitar amigos
 - `/invitar`: enlace propio, premios, insignias y quién llegó. `/invitacion/<código>` es la página que abre el enlace. Se entra desde Mi perfil y desde el panel docente.
@@ -69,6 +76,20 @@
 - Recomendaciones: las escribe quien enseña en una academia donde la persona está inscripta, abriendo su enlace. Se ven cuando ella las acepta.
 - El PDF (`servicios/curriculum-pdf.tsx`, `@react-pdf/renderer`) saca los emojis y los alfabetos no latinos: la letra no los trae.
 - Requiere `0040_curriculum.sql`, prueba `supabase/tests/curriculum.sql`. Otras partes piden el código con `miCodigoCurriculum()` (`lib/curriculum.ts`).
+
+## Cuidado de la comunidad
+- **Denunciar** (`componentes/cuidado/Denunciar.tsx`): trabajos, historias, tomas, comentarios, perfiles, mensajes, opiniones, academias y cursos. Sumar algo denunciable es agregar una fila en `denuncia_tipos` y el botón. Un trabajo, historia o toma se esconde solo con una denuncia de "aparece un menor" o con 3 personas distintas, hasta que administración lo mira. Lo ya revisado sin falta no se vuelve a esconder.
+- `/admin/cuidado`: no hacer nada, retirar, y suspender 7 días, 30 días o sin fecha. A la persona le llega el motivo a `/ayuda/pedidos` y puede responder ahí. Suspendida no publica, comenta ni escribe; conserva cursos y compras.
+- **Bloquear** vale para los dos lados. Lo que se construya nuevo entre personas tiene que usar `hay_bloqueo(a, b)` (con sesión responde solo si una de las dos es quien pregunta) y `puede_participar()`.
+- **Permiso de imagen**: al publicar se elige quién aparece. Con otra persona adulta se confirma su permiso. Con un menor se confirma la autorización de su madre, padre o tutor, no se guarda el lugar y no se ve hasta que administración lo aprueba.
+- Todo lo que lea `trabajos` con la clave de servicio tiene que filtrar `estado = 'visible'`: ahí no actúan las reglas de la base.
+- Un trabajo retirado sale del desafío de la semana (`0045_desafios_cuidado.sql`).
+- Requiere `0028_cuidado.sql`, prueba `supabase/tests/cuidado.sql`.
+
+## Ayuda y reclamos
+- `/ayuda` (preguntas en `src/contenido/ayuda.ts`), `/ayuda/pedir` (con o sin cuenta) y `/ayuda/pedidos`. Se responde desde `/admin/ayuda`; sin cuenta, la respuesta va por correo y necesita Resend.
+- La devolución se pide sobre una compra y administración ve si entró en el plazo legal y cuánto avanzó. La plata se devuelve a mano desde Mercado Pago; el webhook cierra el acceso y lo descuenta.
+- Sin decidir por Agustín: política propia de devoluciones, más allá del plazo legal. Falta probar en producción un reclamo completo y el correo.
 
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
@@ -104,6 +125,14 @@
 - Sin cuenta: mezcla que se ajusta con una cookie propia de 90 días.
 - Las historias no tienen rubro propio: se usa el rubro principal de quien publica (`rubro_de_personas`).
 - Requiere `0017_gustos.sql`; sin ella todo se ve por fecha, como antes. Prueba SQL: `supabase/tests/gustos.sql`.
+
+## Turnos
+- Botón "Reservar turno" en el perfil y en la vitrina cuando la agenda está activa. Reserva en `/reservar/[agenda]`, turnos propios en `/turnos`, agenda de quien atiende en `/agenda` y servicios, horarios, descansos y reglas en `/agenda/ajustes`.
+- Una agenda por perfil y una por academia. La de la academia la configura quien es propietario y la atiende todo el equipo; los avisos le llegan al propietario. "Personas que atienden a la vez" permite varios turnos a la misma hora; todavía no se elige con quién.
+- No cobra: sin seña, pago ni comisión hasta que Agustín lo decida.
+- Todo se escribe con funciones de la base, con una traba por agenda para que dos personas no tomen la misma hora. Un bloqueo esconde la agenda y cancela los turnos entre los dos. Topes: 3 turnos próximos por agenda y 10 en total por persona.
+- Otras partes ocupan la misma agenda con `agenda_libres`, `agenda_apartar` y `agenda_soltar`.
+- El recordatorio sale solo dentro de las 24 h previas, si se reservó con más de 26 h. Requiere `0031_turnos.sql`, prueba `supabase/tests/turnos.sql`.
 
 ## Que Google nos encuentre
 - `/rubros/<slug>` es la página de entrada de cada rubro (cursos, temas y guías). Su texto es `rubros.descripcion` (`0023`). `/explorar?rubro=` queda para filtrar y le indica a Google que la principal es `/rubros`.

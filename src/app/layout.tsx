@@ -18,6 +18,7 @@ import "./instalar.css";
 import "@/componentes/trabajo/trabajo.css";
 import "@/componentes/mensajes/mensajes.css";
 import "@/componentes/avisos/avisos.css";
+import "@/componentes/cuidado/cuidado.css";
 import "@/componentes/invitar/invitar.css";
 
 const sans = Inter({ variable: "--font-inter", subsets: ["latin"] });

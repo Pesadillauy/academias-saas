@@ -2,6 +2,7 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {crearClienteServidor} from "@/lib/supabase/servidor";
 import {relacion} from "@/acciones/red";
+import {Denunciar} from "@/componentes/cuidado/Denunciar";
 import {SELECT_TARJETA,type CursoTarjeta} from "@/lib/tipos";
 import {GrillaCursos} from "@/componentes/catalogo/TarjetaCurso";
 import {CabeceraPerfil} from "@/componentes/tema/CabeceraPerfil";
@@ -12,7 +13,10 @@ import {Local} from "@/componentes/perfil/Local";
 import {Redes} from "@/componentes/perfil/Redes";
 import {normalizarLocal} from "@/dominio/ficha-local";
 import {enlacesRedes,vitrinaInstagram} from "@/dominio/redes";
+import {BotonTurno} from "@/componentes/turnos/BotonTurno";
+import {enlaceReserva} from "@/lib/turnos";
 import {Avatar} from "@/componentes/ui/Avatar";
+import {DesafiosGanados} from "@/componentes/desafios/DesafioInicio";
 import {Destacadas} from "@/componentes/red/Historias";
 import {Muro} from "@/componentes/comun/Muro";
 import {Insignias} from "@/componentes/invitar/Insignias";
@@ -34,9 +38,10 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  // Consulta aparte: sin la migración 0013 el perfil sigue abriendo, con el estilo de la marca.
  const estilo=normalizarEstilo((await db.from("perfiles").select("estilo").eq("id",p.id).maybeSingle()).data?.estilo);
  // Igual que el estilo: sin la migración 0021 solo queda la página propia.
- const [{data:extra},{data:lugares}]=await Promise.all([
+ const [{data:extra},{data:lugares},reserva]=await Promise.all([
  db.from("perfiles").select("redes,local_fisico").eq("id",p.id).maybeSingle(),
- db.from("academia_miembros").select("academias(slug,nombre,logo_url)").eq("perfil_id",p.id).order("creado_en").limit(4).returns<{academias:{slug:string;nombre:string;logo_url:string|null}|null}[]>()]);
+ db.from("academia_miembros").select("academias(slug,nombre,logo_url)").eq("perfil_id",p.id).order("creado_en").limit(4).returns<{academias:{slug:string;nombre:string;logo_url:string|null}|null}[]>(),
+ enlaceReserva(db,{perfil_id:p.id})]);
  const local=normalizarLocal(extra?.local_fisico),instagram=vitrinaInstagram(extra?.redes);
  const enlaces=enlacesRedes({...extra?.redes,sitio:p.sitio_perfil}).map(e=>e.red==="sitio"&&p.texto_sitio?{...e,nombre:p.texto_sitio as string}:e);
  const secciones=seccionesVisibles(estilo,SECCIONES_PERFIL);
@@ -53,11 +58,13 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  {p.bio&&<p>{p.bio}</p>}
  <Insignias perfil={p.id}/>
  {lugares?.some(l=>l.academias)&&<ul className="perfil-lugares" aria-label="Academias">{lugares.map(({academias:a})=>a&&<li key={a.slug}><Link href={"/a/"+a.slug}><Avatar nombre={a.nombre} foto={foto(a.logo_url)}/>{a.nombre}</Link></li>)}</ul>}
+ <DesafiosGanados db={db} persona={p.id}/>
+ {!mio&&<BotonTurno href={reserva}/>}
  <Redes enlaces={enlaces} verLocal={local&&ruta+"?vista=local"}/>
  <div className="perfil-cuentas">{secciones.includes("trabajos")&&<Link href={ruta+"?vista=trabajos"}><b>{trabajos.count??0}</b>trabajos</Link>}<Link href={ruta+"?vista=seguidores"}><b>{seguidores.count??0}</b>seguidores</Link><Link href={ruta+"?vista=seguidos"}><b>{seguidos.count??0}</b>seguidos</Link></div>
- {mio?<div className="perfil-acciones"><Link href="/perfil/editar">Editar perfil</Link><Link href="/perfil/editar/estilo">Cambiar estilo</Link><Link href="/perfil/editar/redes">Redes y local</Link><Link href={ruta+"?vista=guardados"}>Guardados</Link></div>:<form action={relacion} className="perfil-acciones">
+ {mio?<div className="perfil-acciones"><Link href="/perfil/editar">Editar perfil</Link><Link href="/perfil/editar/estilo">Cambiar estilo</Link><Link href="/perfil/editar/redes">Redes y local</Link><Link href="/agenda">Turnos</Link><Link href={ruta+"?vista=guardados"}>Guardados</Link></div>:<form action={relacion} className="perfil-acciones">
  <input name="destino" type="hidden" value={p.id}/><button data-principal={estado.data?undefined:""} name="accion" value={estado.data?"dejar":"seguir"}>{estado.data?"Dejar de seguir":"Seguir"}</button><Link href={"/mensajes?con="+p.id}>Mensaje</Link>
- <details><summary>Más</summary><div><button name="accion" value="denunciar">Denunciar perfil</button><button name="accion" value="bloquear">Bloquear</button></div></details></form>}
+ <details><summary>Más</summary><div><Denunciar texto="Denunciar perfil" tipo="perfil" id={p.id} persona={{id:p.id,nombre:p.nombre||"Miembro"}}/><button name="accion" value="bloquear">Bloquear</button></div></details></form>}
  <Destacadas uid={user.id} perfil={p.id}/>
  <nav className="perfil-tabs" aria-label="Contenido del perfil">{pestanas.map(([k,nombre])=><Link key={k} aria-current={vista===k?"page":undefined} href={ruta+"?vista="+k}>{nombre}</Link>)}</nav>
  {vista==="local"&&local?<Local local={local}/>:vista==="instagram"&&instagram?<Instagram {...instagram}/>:vista==="seguidores"||vista==="seguidos"?<Lista id={p.id} seguidores={vista==="seguidores"}/>:vista==="cursos"?lista.length?<GrillaCursos cursos={lista}/>:<p>Sin cursos publicados todavía.</p>:vista==="vivos"?<Vivos id={p.id}/>:vista==="tomas"?<CuadriculaTomas perfil={p.id} mio={mio}/>:vista==="trabajos"&&!sp.p?<CuadriculaTrabajos perfil={p.id} ruta={ruta} pagina={pagina} mio={mio}/>:<Muro compacto sp={sp} perfil={p.id} guardados={mio&&vista==="guardados"}/>}

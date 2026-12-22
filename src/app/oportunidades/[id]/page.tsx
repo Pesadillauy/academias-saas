@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { cambiarOportunidad, retirarme } from "@/acciones/oportunidades";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
+import { Denunciar } from "@/componentes/cuidado/Denunciar";
 import { Anotados } from "@/componentes/oportunidades/Anotados";
 import { Anotarse } from "@/componentes/oportunidades/Anotarse";
 import { Edad } from "@/componentes/oportunidades/Edad";
@@ -34,6 +35,7 @@ export default async function DetalleOportunidad({ params, searchParams }: PageP
   const { db, user, o } = await cargar(id);
   if (!o) notFound();
   const abierta = sigueAbierta(o, new Date().getTime()) && !o.oculta, mia = !!user && o.autor_id === user.id, modelo = o.tipo === "modelo", cuando = cuandoEs(o);
+  const { data: autor } = user ? await db.from("perfiles").select("nombre").eq("id", o.autor_id).maybeSingle() : { data: null };
   const pais = listaPaises().find((p) => p.codigo === o.pais)?.nombre;
   const datos: [string, string | null | undefined | false][] = [
     ["Dónde", [dondeEs(o), pais].filter(Boolean).join(", ")], ["Lugar", o.lugar ? LUGARES[o.lugar] + (o.con_docente ? ", con un docente presente" : "") : o.negocio],
@@ -64,6 +66,7 @@ export default async function DetalleOportunidad({ params, searchParams }: PageP
           {modelo ? <ul><li>Mirá el perfil y los trabajos de quien publica.</li><li>Avisale a alguien a dónde vas, o andá con compañía.</li><li>Antes de color o productos en la piel, pedí una prueba de alergia.</li><li>Si algo no te cierra, podés irte en cualquier momento.</li></ul>
             : <ul><li>Nadie tiene que pedirte plata para darte un trabajo.</li><li>Conocé el lugar antes de arreglar o pagar un sillón.</li><li>No mandes fotos de tu documento por mensaje.</li></ul>}
         </aside>}
+        {user && !mia && <p><Denunciar className="enlace-denunciar" texto="Denunciar esta publicación" tipo="oportunidad" id={o.id} persona={{ id: o.autor_id, nombre: autor?.nombre || "esta persona" }} /></p>}
       </div>
     </section>
   );

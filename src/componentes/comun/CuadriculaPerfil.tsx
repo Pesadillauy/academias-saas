@@ -50,7 +50,7 @@ export async function CuadriculaTomas({ perfil, mio }: { perfil: string; mio: bo
         <li key={m.id}>
           <Link href={`/historias?tipo=toma#medio-${m.id}`} aria-label={m.titulo}>
             {urls?.[i]?.signedUrl && <video src={urls[i].signedUrl + "#t=0.1"} preload="metadata" muted playsInline tabIndex={-1} />}
-            <small>{m.estado === "visible" ? m.titulo : m.estado === "pendiente" ? "En revisión" : "No aprobada"}</small>
+            <small>{m.estado === "visible" ? m.titulo : m.estado === "pendiente" ? "En revisión" : m.estado === "retirado" ? "Retirada" : "No aprobada"}</small>
           </Link>
         </li>
       ))}
