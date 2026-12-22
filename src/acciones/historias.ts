@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { enviarMensaje } from "./mensajes";
+import { despacharAvisos } from "@/servicios/avisos";
 import type { Respuesta } from "./interactuar";
 import { REACCIONES } from "@/dominio/historias";
 
@@ -27,6 +28,7 @@ export async function reaccionar(medio: string, reaccion: string | null): Promis
   const { data, error } = await s.db.from("red_vistas").update({ reaccion }).match({ medio, actor: s.yo }).select("medio");
   if (error) return { error: REINTENTAR };
   if (!data.length && (await s.db.from("red_vistas").insert({ medio, reaccion })).error) return { error: REINTENTAR };
+  if (reaccion) despacharAvisos();
   return {};
 }
 
@@ -41,6 +43,7 @@ export async function responderHistoria(medio: string, autor: string, texto: str
   }
   if (p?.estado === "rechazado") return { error: "Esta persona no recibe mensajes tuyos." };
   if (!p && (await s.db.from("red_permisos").insert({ receptor: autor })).error) return { error: REINTENTAR };
+  despacharAvisos();
   return { error: p ? "Todavía no aceptó tu solicitud. Mientras tanto podés reaccionar." : "Le pedimos permiso para escribirle. Cuando acepte vas a poder responder; mientras tanto podés reaccionar." };
 }
 

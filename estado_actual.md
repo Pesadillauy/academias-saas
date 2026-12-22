@@ -14,7 +14,7 @@
 `PROVEEDOR_PAGOS=demo`, `PROVEEDOR_VIDEO=demo`, `PROVEEDOR_VIVO=demo`: pasarela simulada en `/checkout/demo`, video de muestra y salas Jitsi públicas. Las cuentas `@demo.com` tienen una clave al azar desde el 2026-12-22. Para entrar con ellas, cargar `DEMO_CLAVE` en Railway y publicar; nunca escribirla en el repo.
 
 ## Ingreso con otras cuentas
-- Google en uso. Facebook está listo en el código y aparece solo al activarlo en Supabase; falta la app de Meta. Ver `docs/04-login-social.md`.
+- Google en uso. Facebook está listo en el código y aparece solo al activarlo en Supabase; la app de Meta está creada; falta la clave en Supabase y la verificación de empresa para publicarla. Ver `docs/04-login-social.md`.
 
 ## Marca
 - PulsoLook aplicada en toda la app (logo, paleta, splash, carga, cierre de vivo, promo de portada). Ver `docs/05-marca.md`.
@@ -42,6 +42,7 @@
 - Todas las personas tienen `usuario`: se arma del nombre al registrarse. Requiere `0019_interaccion.sql`, prueba `supabase/tests/interaccion.sql`.
 - Mensajes (`/mensajes`): bandeja y conversación con lo que falta leer, "Visto" y trabajos compartidos. Sigue haciendo falta que acepten la solicitud; al aceptar, pueden escribirse los dos. La conversación consulta cada 6 segundos.
 - Historias: aro apagado si ya se vio, reacciones, respuesta por mensaje, mantener apretado para frenar y lista de quién la miró (solo la ve quien publicó). Las destacadas se arman en `/perfil/editar/destacadas` y quedan en el perfil. Requiere `0020_mensajes_historias.sql`, prueba `supabase/tests/mensajes_historias.sql`.
+- Avisos en el celular con la página cerrada: se activan en `/perfil/editar/avisos` (invitan `/actividad` y `/mensajes`). La base llena `avisos_cola` y el servidor la vacía después de cada acción (`servicios/avisos.ts`, adaptador Web Push). Las claves de firma se crean solas la primera vez en `avisos_claves`: no borrarlas, dejaría a todos sin avisos. `public/sw.js` no guarda páginas. En iPhone hacen falta la instalación y iOS 16.4 o más. Requiere `0022_avisos_celular.sql`, prueba `supabase/tests/avisos_celular.sql`. Falta probarlo en un celular real.
 - La verificación profesional se pide en `/perfil/editar/verificacion`.
 - Prueba SQL: `supabase/tests/flujo_red.sql`.
 

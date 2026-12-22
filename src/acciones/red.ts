@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import {redirect} from "next/navigation";
 import {leerEstilo} from "@/dominio/estilo";
 import {rutasFotos} from "@/lib/trabajos";
+import {despacharAvisos} from "@/servicios/avisos";
 import {subirImagen} from "@/servicios/imagenes";
 import {borrarFotos,leerFormularioRedes} from "@/servicios/perfil-publico";
 import {crearClienteServidor} from "@/lib/supabase/servidor";
@@ -69,6 +70,7 @@ export async function relacion(f:FormData){
  op==="quitar"?await db.from("red_guardados").delete().match({actor,trabajo}):
  op==="denunciar"?await db.from("red_avisos").insert({destino,trabajo:trabajo||null,motivo:String(f.get("motivo")||"Revisión de contenido").slice(0,400)}):null;
  if(!r||(r.error&&r.error.code!=="23505"))return fallo();
+ if(op==="seguir")despacharAvisos();
  revalidatePath("/","layout");
  if(op==="bloquear")redirect("/perfil");
  if(op==="denunciar")redirect("/perfil?aviso=recibido")

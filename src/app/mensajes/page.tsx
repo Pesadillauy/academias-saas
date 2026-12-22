@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { relacion } from "@/acciones/red";
 import { mensaje } from "@/acciones/social";
+import { ActivarAvisos } from "@/componentes/avisos/ActivarAvisos";
 import { Chat } from "@/componentes/mensajes/Chat";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { Icono } from "@/componentes/ui/Icono";
@@ -37,6 +38,7 @@ async function Bandeja({ db }: { db: Db }) {
   return (
     <section className="vista">
       <h1>Mensajes</h1>
+      <ActivarAvisos invitacion />
       {error ? <p role="alert">No pudimos abrir tus mensajes. Volvé a intentarlo en unos minutos.</p>
         : !filas.length ? <div className="feed-aviso mt-5"><h2>Todavía no tenés conversaciones</h2><p>Entrá al perfil de alguien y tocá Mensaje. Cuando te acepte, van a poder escribirse.</p><Link className="primary-link" href="/descubrir">Explorar</Link></div>
           : <ul className="bandeja mt-3">{filas.map((f) => {

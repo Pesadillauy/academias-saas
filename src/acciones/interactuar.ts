@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { rutasFotos, type Comentario, type Persona } from "@/lib/trabajos";
+import { despacharAvisos } from "@/servicios/avisos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 /**
@@ -27,7 +28,9 @@ export async function gustar(trabajo: string, si: boolean): Promise<Respuesta> {
   const s = await sesion(trabajo);
   if (s.error !== undefined) return s;
   const par = { trabajo, autor: s.yo };
-  return resultado((si ? await s.db.from("aplausos").insert(par) : await s.db.from("aplausos").delete().match(par)).error);
+  const { error } = si ? await s.db.from("aplausos").insert(par) : await s.db.from("aplausos").delete().match(par);
+  if (si) despacharAvisos();
+  return resultado(error);
 }
 
 export async function guardar(trabajo: string, si: boolean): Promise<Respuesta> {
@@ -41,7 +44,9 @@ export async function seguir(destino: string, si: boolean): Promise<Respuesta> {
   const s = await sesion(destino);
   if (s.error !== undefined) return s;
   const par = { destino, actor: s.yo };
-  return resultado((si ? await s.db.from("red_seguidores").insert(par) : await s.db.from("red_seguidores").delete().match(par)).error);
+  const { error } = si ? await s.db.from("red_seguidores").insert(par) : await s.db.from("red_seguidores").delete().match(par);
+  if (si) despacharAvisos();
+  return resultado(error);
 }
 
 export async function comentar(trabajo: string, texto: string, padre: string | null): Promise<Respuesta & { comentario?: Comentario }> {
@@ -51,6 +56,7 @@ export async function comentar(trabajo: string, texto: string, padre: string | n
   if (!limpio || limpio.length > 400) return { error: "Escribí hasta 400 letras." };
   const { data, error } = await s.db.from("respuestas").insert({ trabajo, autor: s.yo, texto: limpio, padre })
     .select("id,autor,texto,creado,padre,perfiles!respuestas_autor_fkey(nombre,avatar_url,usuario)").single().returns<Comentario>();
+  if (!error) despacharAvisos();
   return error ? { error: REINTENTAR } : { comentario: data as Comentario };
 }
 

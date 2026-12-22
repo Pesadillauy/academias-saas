@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { rutasFotos } from "@/lib/trabajos";
 import { buscarPista } from "@/lib/pistas";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
+import { despacharAvisos } from "@/servicios/avisos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 /** Devuelve el error en lugar de redirigir: quien publica no pierde el texto ni la foto. */
@@ -79,6 +80,7 @@ export async function publicarTrabajo(f: FormData): Promise<Resultado> {
     await fotos.remove([ruta]);
     return { error: REINTENTAR };
   }
+  despacharAvisos();
   revalidatePath("/", "layout");
   return { ok: "Listo, tu trabajo ya está en la comunidad." };
 }

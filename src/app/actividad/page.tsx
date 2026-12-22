@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { ActivarAvisos } from "@/componentes/avisos/ActivarAvisos";
 import { BotonSeguir } from "@/componentes/trabajo/BotonSeguir";
 import { Leida } from "@/componentes/trabajo/Leida";
 import { Avatar } from "@/componentes/ui/Avatar";
@@ -45,6 +46,7 @@ export default async function Actividad() {
     <section className="vista actividad">
       <Leida hay={filas.some((f) => !f.leido)} />
       <h1>Actividad</h1>
+      <ActivarAvisos invitacion />
       {error ? <p role="alert">No pudimos cargar tu actividad. Volvé a intentarlo en unos minutos.</p>
         : !grupos.length && <div className="feed-aviso"><h2>Todavía no hay actividad</h2><p>Cuando alguien te siga, comente o le guste un trabajo tuyo, lo vas a ver acá.</p><Link className="primary-link" href="/?publicar=trabajo">Publicar un trabajo</Link></div>}
       {(["Hoy", "Esta semana", "Antes"] as const).map((nombre) => {
