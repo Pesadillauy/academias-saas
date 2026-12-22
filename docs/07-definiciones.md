@@ -21,6 +21,8 @@ Decididas por el dueño del proyecto. No volver a proponer alternativas descarta
 
 **Tienda (2026-12-22):** a los vendedores se les cobra comisión por venta, no cuota fija: si la compra se cierra afuera no hay forma de saber quién compró. Primero vidriera, con la compra cerrada por el vendedor y sin costo; la comisión empieza con la compra directa. Cada marca se aprueba a mano. Porcentaje a confirmar (10 % propuesto).
 
+**Mentoría uno a uno (2026-12-22):** paga la misma comisión que los cursos, según el plan del docente.
+
 ## Cómo quedó implementado
 - `payout_accounts`, `ledger_entries` y `payout_requests` son `cuentas_cobro`, `movimientos_saldo` con `transacciones`, y `liquidaciones`. El libro y las liquidaciones ya existían.
 - Valores elegidos dentro de esos rangos, a confirmar: comisión 20, 10 y 8 %; retiro cada 30, 15 y 7 días; retención de 14 días; mínimo de USD 50 o equivalente. Son datos en `planes` y `minimos_retiro`.
