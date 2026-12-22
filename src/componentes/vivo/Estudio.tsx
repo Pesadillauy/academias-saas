@@ -6,8 +6,8 @@ import {Grabador} from "@/componentes/video/grabador";
 
 /** Clase con fecha que se va a empezar ahora. */
 export interface Programada{id:string;titulo:string;curso:string;grabar:boolean}
-interface Props{programada?:Programada;academia?:string;cursos?:{id:string;titulo:string}[];cupos?:number;grabacion?:boolean}
-export function Estudio({programada,academia,cursos=[],cupos=0,grabacion=false}:Props){
+interface Props{/** Un proveedor reparte el video: se sube una sola vez. */reparto?:boolean;programada?:Programada;academia?:string;cursos?:{id:string;titulo:string}[];cupos?:number;grabacion?:boolean}
+export function Estudio({reparto=false,programada,academia,cursos=[],cupos=0,grabacion=false}:Props){
  const [restante,reloj]=useState(3600);
  const video=useRef<HTMLVideoElement>(null),medio=useRef<MediaStream|null>(null),contador=useRef(0);
  const sala=useRef(""),pares=useRef(new Map<string,RTCPeerConnection>()),control=useRef<AbortController|null>(null);
@@ -122,10 +122,12 @@ export function Estudio({programada,academia,cursos=[],cupos=0,grabacion=false}:
    const id=setInterval(()=>{const t=Math.max(0,Math.ceil((fin-Date.now())/1000));reloj(t);if(!t)cerrar()},1000);
    return ()=>{activo=false;clearInterval(id);document.removeEventListener("visibilitychange",mantener);void bloqueo?.release()};
  },[enVivo]);
- function contar(){total([...pares.current.values()].filter(p=>p.connectionState==="connected").length)}
+ function contar(){if(!reparto)total([...pares.current.values()].filter(p=>p.connectionState==="connected").length)}
  async function responder(sesion:string,{cliente,oferta}:Participante,signal:AbortSignal){
   if(!oferta||!medio.current||signal.aborted)return;
-  const pc=conexion();pares.current.get(cliente)?.close();pares.current.set(cliente,pc);
+  const pc=await conexion();
+  if(signal.aborted){pc.close();return}
+  pares.current.get(cliente)?.close();pares.current.set(cliente,pc);
   // Si se cortó del todo, el alumno arma otra conexión solo.
   pc.onconnectionstatechange=()=>{if(["failed","closed"].includes(pc.connectionState)&&pares.current.get(cliente)===pc){pc.close();pares.current.delete(cliente)}contar()};
   try{
@@ -137,6 +139,44 @@ export function Estudio({programada,academia,cursos=[],cupos=0,grabacion=false}:
     const respuesta=await descripcion(pc,await pc.createAnswer());
     await enviar({op:"respuesta",sesion,cliente,respuesta},signal);
   }catch{pc.close();if(pares.current.get(cliente)===pc)pares.current.delete(cliente);if(!signal.aborted)await enviar({op:"expulsar",sesion,cliente},signal)}
+ }
+ /** Con reparto: mantiene una sola conexión publicada y la rehace si se corta. */
+ async function publicar(sesion:string,signal:AbortSignal){
+  let fallas=0;
+  while(!signal.aborted&&medio.current){
+   const pc=await conexion(),corte=new AbortController(),cortar=()=>corte.abort();
+   signal.addEventListener("abort",cortar,{once:true});
+   let espera=setTimeout(cortar,20000);
+   try{
+    if(signal.aborted)return;
+    pares.current.set("reparto",pc);
+    const pistas=medio.current.getTracks().map(t=>({nombre:t.kind,via:pc.addTransceiver(t,{direction:"sendonly",streams:[medio.current!],...(t.kind==="video"&&{sendEncodings:[{rid:"a",maxBitrate:900000},{rid:"b",maxBitrate:250000,scaleResolutionDownBy:2}]})})}));
+    const conectada=new Promise<void>(resolve=>{
+     corte.signal.addEventListener("abort",()=>resolve(),{once:true});
+     pc.onconnectionstatechange=()=>{
+      if(pc.connectionState==="connected"){clearTimeout(espera);resolve()}
+      if(pc.connectionState==="disconnected"){clearTimeout(espera);espera=setTimeout(cortar,5000)}
+      if(["failed","closed"].includes(pc.connectionState))cortar();
+     };
+    });
+    const oferta=await descripcion(pc,await pc.createOffer());
+    const r=await enviar({op:"publicar",sesion,oferta,pistas:pistas.map(p=>({mid:p.via.mid!,nombre:p.nombre}))},corte.signal);
+    await pc.setRemoteDescription({type:"answer",sdp:r.respuesta!});
+    await conectada;
+    if(!corte.signal.aborted){
+     await enviar({op:"alaire",sesion,emision:r.emision!},corte.signal);
+     fallas=0;
+     if(!corte.signal.aborted)await new Promise<void>(resolve=>corte.signal.addEventListener("abort",()=>resolve(),{once:true}));
+    }
+   }catch(e){
+    // El otro ciclo se entera de que la clase terminó o de que no hay permiso.
+    if(e instanceof ClaseTerminada||e instanceof Rechazada)return;
+   }finally{
+    clearTimeout(espera);signal.removeEventListener("abort",cortar);pc.close();
+    if(pares.current.get("reparto")===pc)pares.current.delete("reparto");
+   }
+   if(!signal.aborted)await dormir(Math.min(1000*++fallas,4000),signal);
+  }
  }
  async function iniciar(){
   if(!academia||!curso||!medio.current||ocupado||sala.current)return;
@@ -154,13 +194,15 @@ export function Estudio({programada,academia,cursos=[],cupos=0,grabacion=false}:
         ()=>{if(sala.current===sesion){marcarGrabando(false);setError("La clase está en vivo, pero no pudimos empezar a grabarla. No va a tener replay.")}});
     }
     const c=new AbortController();control.current=c;
+    if(reparto)void publicar(sesion,c.signal);
     let fallas=0;
     const ausentes=new Map<string,number>();
     while(!c.signal.aborted){
       try{
-        const {lista}=await enviar({op:"esperar",sesion},c.signal);
+        const {lista,viendo}=await enviar({op:"esperar",sesion},c.signal);
         if(c.signal.aborted)break;
         fallas=0;avisarSenal(false);
+        if(reparto){total(viendo??0);continue}
         // Quien sigue viendo pero no figura (el servidor se reinició) tiene tiempo de volver a anotarse.
         for(const {cliente} of lista)ausentes.delete(cliente);
         for(const [id,pc] of pares.current)if(!lista.some(p=>p.cliente===id)){
@@ -199,7 +241,7 @@ export function Estudio({programada,academia,cursos=[],cupos=0,grabacion=false}:
    {academia&&!enVivo&&<>{programada?<strong>{programada.titulo}</strong>:<><label>Curso<select value={curso} onChange={e=>setCurso(e.target.value)}>{cursos.map(c=><option key={c.id} value={c.id}>{c.titulo}</option>)}</select></label>
    <label>Tema de hoy<input maxLength={90} placeholder="Ej. Degradado paso a paso" value={titulo} onChange={e=>setTitulo(e.target.value)}/></label></>}
    {grabacion&&<label className="grabar"><input type="checkbox" checked={quiereGrabar} onChange={e=>elegirGrabar(e.target.checked&&Grabador.disponible())}/> Grabar la clase y dejar el replay en el curso</label>}
-   <p>Hasta {cupos} alumnos del curso · 60 min · {quiereGrabar?"Se graba tu cámara y tu micrófono, no el chat ni a los alumnos. Vas a usar más datos y no vas a poder cambiar de cámara durante la clase. ":"Sin grabación. "}La conexión directa puede mostrar tu dirección IP a los asistentes. Usá una red estable y pedí permiso antes de mostrar a otra persona.</p>
+   <p>Hasta {cupos} alumnos del curso · 60 min · {quiereGrabar?"Se graba tu cámara y tu micrófono, no el chat ni a los alumnos. Vas a usar más datos y no vas a poder cambiar de cámara durante la clase. ":"Sin grabación. "}{!reparto&&"La conexión directa puede mostrar tu dirección IP a los asistentes. "}Usá una red estable y pedí permiso antes de mostrar a otra persona.</p>
    <button className="goLive" onClick={iniciar} disabled={ocupado||!listo||!curso||!!titulo.trim()&&titulo.trim().length<3}>{ocupado?"Preparando…":"Empezar clase en vivo"}</button></>}
    {enVivo&&<><strong>{titulo||"Clase en vivo"}{grabando&&" · Grabando"}</strong><p>Los alumnos entran desde Aprender. El reloj indica cuánto tiempo queda. Dejá abierta esta pantalla y evitá bloquear el celular.</p>
    <Chat sesion={idSala} docente/>{confirmar?<><button className="endLive" onClick={cerrar}>Sí, finalizar para todos</button><button onClick={()=>preguntar(false)}>Seguir transmitiendo</button></>:<button className="endLive" onClick={()=>preguntar(true)}>Finalizar clase</button>}</>}

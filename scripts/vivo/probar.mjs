@@ -1,5 +1,6 @@
 // Transmite una clase de verdad en una copia local y le corta la señal a propósito.
 // Uso: node --env-file=.env.local scripts/vivo/probar.mjs <prueba> [turno]   (ver docs/13-vivos.md)
+// Con las claves de Cloudflare o el reparto simulado prueba esa forma de transmitir; sin ellas, la directa.
 // Nunca contra la base real: crea alumnos de prueba y reinicia el servidor.
 import { execFileSync, spawn } from "node:child_process";
 import http from "node:http";
@@ -62,6 +63,7 @@ const navegador = await chromium.launch({ args: ["--use-fake-device-for-media-st
 async function pantalla(c) {
   const ctx = await navegador.newContext({ viewport: { width: 420, height: 800 }, permissions: ["camera", "microphone"] });
   await ctx.addCookies([...c.cookies, { name: "pulso_idioma", value: "es", url: SITIO }]);
+  await ctx.addInitScript(() => { const O = window.RTCPeerConnection; window.pcs = []; window.RTCPeerConnection = class extends O { constructor(...a) { super(...a); window.pcs.push(this); } }; });
   return ctx.newPage();
 }
 /** Anota cada 250 ms si la imagen avanzó: así se mide cada corte tal como lo ve la persona. */
@@ -118,8 +120,9 @@ async function conAlumnos(n) { const c = await clase(n); await Promise.all(Array
 
 const resumir = (r) => `  base: ${r.enLaBase} · docente: ${r.docente}\n` + r.alumnos.map((a) => `  ${JSON.stringify(a)}`).join("\n");
 
+const CUANTOS = Number(process.env.CUANTOS ?? 6);
 const PRUEBAS = {
-  async sumar() { const c = await clase(6); for (let i = 1; i <= 6; i++) { const r = await c.sumar(); console.log(`  alumno ${i}:`, JSON.stringify(r)); } await dormir(8000); console.log(resumir(await c.resumen())); },
+  async sumar() { const c = await clase(CUANTOS); for (let i = 1, r; i <= CUANTOS && r?.entro !== false; i++) { r = await c.sumar(); console.log(`  alumno ${i}:`, JSON.stringify(r)); } await dormir(8000); console.log(resumir(await c.resumen())); },
   async servidor() { const c = await conAlumnos(3); caido = true; await dormir(12000); caido = false; await dormir(12000); console.log(resumir(await c.resumen())); },
   async publicar() { const c = await conAlumnos(3); await apagar(); await encender(); await dormir(20000); console.log(resumir(await c.resumen())); },
   async corte() { const c = await conAlumnos(3); senal(false); await dormir(8000); senal(true); await dormir(20000); console.log(resumir(await c.resumen())); },
@@ -150,6 +153,13 @@ const PRUEBAS = {
     await dormir(9000); await mostrar("conectados");
     await apagar(); await encender(); await dormir(12000); await mostrar("servidor reiniciado");
     senal(false); await dormir(25000); senal(true); await dormir(18000); await mostrar("25 s sin señal");
+  },
+  /** Con reparto: el docente cambia de red. Los alumnos tienen que pasarse solos a su nueva transmisión. */
+  async docentered() {
+    const c = await conAlumnos(3);
+    await c.docente.evaluate(() => window.pcs.at(-1).close());
+    await c.docente.evaluate(() => { const p = window.pcs.at(-1); p.dispatchEvent(new Event("connectionstatechange")); });
+    await dormir(15000); console.log(resumir(await c.resumen()));
   },
   async sinfin() { const c = await conAlumnos(2); await c.docente.getByRole("button", { name: "Finalizar clase" }).click(); await c.docente.getByRole("button", { name: "Sí, finalizar para todos" }).click(); await dormir(4000); for (const v of c.vistas) console.log("  alumno ve:", (await v.locator(".pl-cierre h1").textContent().catch(() => "nada"))); },
   async cortelargo() { const c = await conAlumnos(3); senal(false); caido = true; await dormir(40000); caido = false; senal(true); await dormir(25000); console.log(resumir(await c.resumen())); },

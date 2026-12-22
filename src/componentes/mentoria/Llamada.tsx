@@ -56,9 +56,10 @@ export function Llamada({ reserva, con }: { reserva: string; con: string }) {
       void pedir({ op: "salir", reserva, cliente }).catch(() => {});
     };
 
-    const conectar = (r: string) => {
+    const conectar = async (r: string) => {
+      const pc = await conexion();
+      if (!activo) { pc.close(); throw new Error(); }
       par.current?.close();
-      const pc = conexion();
       par.current = pc; respondida = false; reunir(false);
       for (const t of medio.current?.getTracks() ?? []) pc.addTrack(t, medio.current!);
       pc.ontrack = ({ streams }) => { if (suyo.current && suyo.current.srcObject !== streams[0]) { suyo.current.srcObject = streams[0]; void suyo.current.play().catch(() => {}); } };
@@ -101,7 +102,7 @@ export function Llamada({ reserva, con }: { reserva: string; con: string }) {
         if (rol === "docente") {
           if (v.otro && intento !== ronda) {
             intento = ronda; avisar("Conectando…");
-            const pc = conectar(ronda), de = ronda;
+            const de = ronda, pc = await conectar(ronda);
             await pedir({ op: "senal", reserva, cliente, ronda: de, sdp: await descripcion(pc, await pc.createOffer()) });
           } else if (v.sdp && !respondida && par.current?.signalingState === "have-local-offer") {
             respondida = true;
@@ -109,7 +110,7 @@ export function Llamada({ reserva, con }: { reserva: string; con: string }) {
           }
         } else if (v.sdp && intento !== ronda) {
           intento = ronda; avisar("Conectando…");
-          const pc = conectar(ronda), de = ronda;
+          const de = ronda, pc = await conectar(ronda);
           await pc.setRemoteDescription({ type: "offer", sdp: v.sdp });
           await pedir({ op: "senal", reserva, cliente, ronda: de, sdp: await descripcion(pc, await pc.createAnswer()) });
         }

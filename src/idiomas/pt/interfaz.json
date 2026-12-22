@@ -3135,5 +3135,9 @@
   "Por ahora pegás el enlace de cada clase desde YouTube, como “No listado”, o desde Vimeo. Se ve dentro de tu curso.": "Por enquanto você cola o link de cada aula do YouTube, como “Não listado”, ou do Vimeo. Ela aparece dentro do seu curso.",
   "Pegá un enlace de YouTube, de Vimeo o de un archivo .mp4. Si lo dejás vacío, se mantiene el video actual.": "Cole um link do YouTube, do Vimeo ou de um arquivo .mp4. Se deixar vazio, o vídeo atual é mantido.",
   "Pegá un enlace de YouTube, de Vimeo o de un archivo .mp4, o dejalo vacío: después de agregar el módulo podés subir el archivo.": "Cole um link do YouTube, do Vimeo ou de um arquivo .mp4, ou deixe vazio: depois de adicionar o módulo você pode enviar o arquivo.",
-  "Pegá un enlace de YouTube, de Vimeo o de un archivo .mp4. En YouTube, subilo como “No listado”.": "Cole um link do YouTube, do Vimeo ou de um arquivo .mp4. No YouTube, envie como “Não listado”."
+  "Pegá un enlace de YouTube, de Vimeo o de un archivo .mp4. En YouTube, subilo como “No listado”.": "Cole um link do YouTube, do Vimeo ou de um arquivo .mp4. No YouTube, envie como “Não listado”.",
+  "Tu cámara y tu micrófono quedan apagados.": "Sua câmera e seu microfone ficam desligados.",
+  "Vas a recibir el video directamente del dispositivo docente, que podría ver tu dirección IP.": "Você vai receber o vídeo diretamente do dispositivo do professor, que poderia ver seu endereço IP.",
+  "La conexión directa puede mostrar tu dirección IP a los asistentes.": "A conexão direta pode mostrar seu endereço IP aos participantes.",
+  "Usá una red estable y pedí permiso antes de mostrar a otra persona.": "Use uma rede estável e peça permissão antes de mostrar outra pessoa."
 }
