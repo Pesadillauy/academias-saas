@@ -7,6 +7,8 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 import { destinoSeguro } from "@/lib/destino";
 import { trasIngresar } from "@/lib/gustos";
+import { esProveedor, PROVEEDORES, proveedoresActivos } from "@/lib/proveedores";
+
 const conError = (ruta: string, msg: string, siguiente: string) =>
   `${ruta}?error=${encodeURIComponent(msg)}&siguiente=${encodeURIComponent(siguiente)}`;
 
@@ -37,32 +39,13 @@ export async function registrarse(formData: FormData) {
   redirect(await trasIngresar(supabase, siguiente));
 }
 
-const PROVEEDORES = { google: "Google", apple: "Apple" } as const;
-type ProveedorSocial = keyof typeof PROVEEDORES;
-
-/** Consulta a Supabase si el proveedor está activado, para no mandar al usuario a una página de error cruda. */
-async function proveedorActivo(p: ProveedorSocial): Promise<boolean> {
-  try {
-    const r = await fetch(`${env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
-      headers: { apikey: env.NEXT_PUBLIC_SUPABASE_ANON_KEY! },
-      cache: "no-store",
-    });
-    if (!r.ok) return true; // ante la duda, dejamos que Supabase responda
-    const ajustes = (await r.json()) as { external?: Record<string, boolean> };
-    return ajustes.external?.[p] === true;
-  } catch {
-    return true;
-  }
-}
-
-/** Ingreso o registro con Google / Apple (OAuth de Supabase, flujo PKCE). Sirve igual para cuentas nuevas y existentes. */
+/** Ingreso o registro con una cuenta externa (OAuth de Supabase, flujo PKCE). Sirve igual para cuentas nuevas y existentes. */
 export async function entrarConProveedor(formData: FormData) {
   const siguiente = destinoSeguro(formData.get("siguiente"));
   const origen = formData.get("origen") === "registro" ? "/registro" : "/ingresar";
-  const valor = formData.get("proveedor");
-  if (valor !== "google" && valor !== "apple") redirect(conError(origen, "Proveedor no válido", siguiente));
-  const proveedor = valor as ProveedorSocial;
-  if (!(await proveedorActivo(proveedor))) {
+  const proveedor = formData.get("proveedor");
+  if (!esProveedor(proveedor)) redirect(conError(origen, "Proveedor no válido", siguiente));
+  if (!(await proveedoresActivos()).includes(proveedor)) {
     redirect(conError(origen, `El ingreso con ${PROVEEDORES[proveedor]} todavía no está activado. Usá tu email por ahora.`, siguiente));
   }
   const supabase = await crearClienteServidor();
