@@ -1,5 +1,7 @@
 import "server-only";
 import type { Valoracion } from "@/componentes/curso/Estrellas";
+import { mezclar } from "@/dominio/gustos";
+import { misGustos } from "@/lib/gustos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { SELECT_TARJETA, type CursoTarjeta, type Rubro } from "@/lib/tipos";
 
@@ -11,6 +13,7 @@ export async function listarRubros(): Promise<Rubro[]> {
 
 export interface FiltrosCatalogo { rubro?: string; categoria?: string; nivel?: string; q?: string; precio?: string; modalidad?: string; orden?: string; limite?: number }
 
+/** Sin rubro, búsqueda ni orden elegidos, van primero los rubros que le interesan a quien mira. */
 export async function buscarCursos(f: FiltrosCatalogo): Promise<CursoTarjeta[]> {
   const supabase = await crearClienteServidor();
   let q = supabase.from("cursos").select(SELECT_TARJETA).eq("estado", "publicado").eq("academias.estado", "activa");
@@ -24,8 +27,11 @@ export async function buscarCursos(f: FiltrosCatalogo): Promise<CursoTarjeta[]> 
   if (f.precio === "suscripcion") q = q.in("modelo_acceso", ["suscripcion", "pago_unico_o_suscripcion"]);
   if (f.q?.trim()) q = q.textSearch("busqueda", f.q.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), { type: "websearch", config: "spanish" });
   q = f.orden === "precio" ? q.order("precio_centavos") : q.order("destacado", { ascending: false }).order("publicado_en", { ascending: false });
-  const { data } = await q.limit(f.limite ?? 48);
-  return (data ?? []) as unknown as CursoTarjeta[];
+  const limite = f.limite ?? 48;
+  const gustos = f.rubro || f.q?.trim() || f.orden === "precio" ? [] : await misGustos();
+  const { data } = await q.limit(gustos.length ? Math.max(limite, 200) : limite);
+  const cursos = (data ?? []) as unknown as CursoTarjeta[];
+  return gustos.length ? mezclar(cursos, (c) => gustos.includes(c.rubros?.slug ?? "")).slice(0, limite) : cursos;
 }
 
 /** Promedio de opiniones por curso. Los cursos sin opiniones no aparecen. */

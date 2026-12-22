@@ -2,9 +2,11 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
 import { Reintentar } from "@/componentes/comun/Reintentar";
+import { Vista } from "@/componentes/comun/Vista";
 import { Historias } from "@/componentes/red/Historias";
 import { Destacados } from "@/componentes/publicidad/Destacados";
 import { listarRubros } from "@/lib/catalogo";
+import { misGustos } from "@/lib/gustos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Explorar" };
@@ -19,19 +21,24 @@ export default async function Descubrir({ searchParams }: PageProps<"/descubrir"
   const [rubros, { data: { user } }] = await Promise.all([listarRubros(), db.auth.getUser()]);
   const rubro = rubros.find((r) => r.slug === sp.rubro);
   const texto = q.replace(/[%_\\]/g, "\\$&");
-  let consulta = db.from("trabajos").select("id,autor,texto,perfiles!trabajos_autor_fkey(nombre)").order("creado", { ascending: false }).range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+  let consulta = db.from("trabajos").select("id,autor,texto,perfiles!trabajos_autor_fkey(nombre)");
+  const paraVos = !rubro && !q && (await misGustos()).length
+    ? (await db.rpc("trabajos_para_mi", { p_desde: (pagina - 1) * POR_PAGINA, p_limite: POR_PAGINA + 1 })).data as { id: string }[] | null : null;
+  consulta = paraVos ? consulta.in("id", paraVos.map((t) => t.id)) : consulta.order("creado", { ascending: false }).range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
   if (rubro) consulta = consulta.eq("rubro_id", rubro.id);
   if (q) consulta = consulta.ilike("texto", `%${texto}%`);
-  const [{ data, error }, { data: personas }] = await Promise.all([
+  const [{ data: filas, error }, { data: personas }] = await Promise.all([
     consulta,
     q ? db.from("perfiles").select("id,nombre,oficio").ilike("nombre", `%${texto}%`).limit(6) : Promise.resolve({ data: null }),
   ]);
+  const data = paraVos ? paraVos.flatMap((p) => filas?.find((t) => t.id === p.id) ?? []) : filas;
   const lista = (data ?? []).slice(0, POR_PAGINA) as unknown as { id: string; autor: string; texto: string; perfiles: { nombre: string } | null }[];
   const { data: fotos } = lista.length ? await db.storage.from("trabajos").createSignedUrls(lista.map((t) => `${t.autor}/${t.id}.webp`), 3600) : { data: [] };
   const enlace = (r: string, p = 1) => "/descubrir?" + new URLSearchParams({ ...(q && { q }), ...(r && { rubro: r }), ...(p > 1 && { p: String(p) }) });
   return (
     <div className="vista ancha descubrir">
       <h1 className="sr-only">Explorar</h1>
+      {rubro && <Vista rubro={rubro.slug} cuenta />}
       <form action="" role="search"><input type="search" name="q" defaultValue={q} placeholder="Buscar técnicas o personas" aria-label="Buscar técnicas o personas" />{rubro && <input type="hidden" name="rubro" value={rubro.slug} />}</form>
       <FiltroRubros rubros={rubros} actual={rubro?.slug} enlace={(r) => enlace(r)} />
       {!!personas?.length && <nav className="personas" aria-label="Personas">{personas.map((p) => <Link key={p.id} href={"/perfil/" + p.id}><strong>{p.nombre || "Miembro"}</strong>{p.oficio && <small>{p.oficio}</small>}</Link>)}</nav>}

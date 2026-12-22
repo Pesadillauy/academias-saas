@@ -7,6 +7,7 @@ import {env} from "@/lib/env";
 import {precioCurso} from "@/lib/precios";
 import {firmaPrecio} from "@/dominio/local";
 import { precioTexto } from "@/componentes/catalogo/TarjetaCurso";
+import { Vista } from "@/componentes/comun/Vista";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { ProveedorTema, type Tema } from "@/componentes/tema/ProveedorTema";
 import { AntesDeEmpezar, EnNumeros, ParaQuien, QuienEnsena, Seccion, type Docente } from "@/componentes/curso/Detalles";
@@ -80,9 +81,11 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
   const reqPorModulo = new Map<string, string[]>();
   (requisitos ?? []).forEach((r) => reqPorModulo.set(r.modulo_id, [...(reqPorModulo.get(r.modulo_id) ?? []), r.tipo]));
   const error = uno(sp.error);
+  const rubro = (c.rubros as unknown as { slug: string } | null)?.slug;
 
   return (
     <ProveedorTema tema={ac.tema}>
+      {rubro && c.estado === "publicado" && instructor?.id !== user?.id && <Vista rubro={rubro} cuenta={!!user} />}
       {c.estado === "publicado" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "Course", name: c.titulo, description: (c.subtitulo || c.descripcion || c.titulo).slice(0, 500), inLanguage: "es", provider: { "@type": "Organization", name: ac.nombre }, ...(valoracion && { aggregateRating: { "@type": "AggregateRating", ratingValue: valoracion.promedio, reviewCount: valoracion.cantidad, bestRating: 5 } }) }) }} />}
       <section className="relative overflow-hidden bg-primario text-white">
         {portada && (

@@ -15,6 +15,8 @@ Decididas por el dueño del proyecto. No volver a proponer alternativas descarta
 
 **Dinero:** el libro solo agrega asientos. El neto queda retenido de 7 a 14 días y después pasa a disponible. El retiro pide un mínimo (ej. USD 50), cuenta verificada e identificación fiscal. El admin liquida con comprobante. Un reembolso de algo ya liquidado queda como saldo negativo.
 
+**Orden de lo que se ve (2026-12-22):** cada persona ve primero los rubros que eligió y los que más usa, con cerca de un 20 % de otros. En publicidad, quien paga más aparece más arriba, primero entre la gente de su rubro y siempre con la etiqueta "Promocionado".
+
 ## Cómo quedó implementado
 - `payout_accounts`, `ledger_entries` y `payout_requests` son `cuentas_cobro`, `movimientos_saldo` con `transacciones`, y `liquidaciones`. El libro y las liquidaciones ya existían.
 - Valores elegidos dentro de esos rangos, a confirmar: comisión 20, 10 y 8 %; retiro cada 30, 15 y 7 días; retención de 14 días; mínimo de USD 50 o equivalente. Son datos en `planes` y `minimos_retiro`.
