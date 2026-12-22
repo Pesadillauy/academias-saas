@@ -1,29 +1,29 @@
 ﻿.lab{max-width:1020px;margin:auto;padding:24px 16px 118px;color:white;overflow-wrap:anywhere}
-.lab small,.lab .lbTag,.lbFields>a{color:#c3fc67;font-weight:650}
+.lab small,.lab .lbTag,.lbFields>a{color:#00d1ff;font-weight:650}
 .lab h1,.lab h2{font-weight:800;line-height:1.12;letter-spacing:-.035em;margin:8px 0}
 .lab h1{font-size:clamp(26px,5vw,42px)}.lab h2{font-size:22px}
 .lab p,.lab summary{font-size:15px;line-height:1.5;color:#e4e4e5}
-.lab button,.lbStory a{min-height:44px;cursor:pointer;font-size:14px;font-weight:650;border-radius:24px;padding:9px 15px;background:#282a30;color:white}
-.lab button[aria-pressed=true]:not(.lbPeople button){background:#bafd62;color:#141615}
+.lab button,.lbStory a{min-height:44px;cursor:pointer;font-size:14px;font-weight:650;border-radius:24px;padding:9px 15px;background:#1c2028;color:white}
+.lab button[aria-pressed=true]:not(.lbPeople button){background:#00d1ff;color:#141615}
 .lab .lbTag{background:none;min-height:32px;padding:0}
 .lbRow,.lbPeople{display:flex;gap:7px;overflow:auto;padding:12px 0;scrollbar-width:thin;white-space:nowrap}
 .lbRow button{flex:none}.lab>.lbRow{margin-bottom:8px}
 .lbPeople button{background:none;padding:0 2px;font-size:12px}
 .lbPeople i{display:block;width:65px;height:65px;background-size:cover;background-position:center;border-radius:50%;border:2px solid #535860;margin:4px auto}
-.lbPeople button:nth-child(-n+4) i{border-color:#c3fc67}.lbPeople button[aria-pressed=true] i{outline:2px solid white;outline-offset:2px}
+.lbPeople button:nth-child(-n+4) i{border-color:#00d1ff}.lbPeople button[aria-pressed=true] i{outline:2px solid white;outline-offset:2px}
 .lbGrid,.lbStudio{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
-.lab article,.lbFields{border-radius:22px;overflow:hidden;background:#1c1e23}
+.lab article,.lbFields{border-radius:22px;overflow:hidden;background:#14171d}
 .lab article>div,.lbFields{padding:16px}.lab .lbCover,.lbProfile,.lbStory{background-position:center;background-size:cover;display:flex;flex-direction:column;justify-content:flex-end}
 .lab .lbCover{width:100%;border-radius:0;aspect-ratio:1.65;align-items:flex-start;font-size:17px;padding:16px}
 .lab .lbProfile{background-size:cover;background-position:center;min-height:290px;padding:24px 18px 0;margin-bottom:16px;text-shadow:0 1px 5px black}
 .lbProfile h2,.lbStory h2{font-size:30px}.lbProfile .lbRow{padding-left:0}
-.lab summary{cursor:pointer;padding:14px 0;border-top:1px solid #393b42}.lab details button{margin:12px 0}
+.lab summary{cursor:pointer;padding:14px 0;border-top:1px solid #242933}.lab details button{margin:12px 0}
 .lbStory{border-radius:24px;min-height:450px;height:min(65svh,650px);justify-content:space-between;padding:20px;min-width:0}
 .lbStory b{align-self:flex-start;background:#0009;padding:8px 14px;border-radius:22px}
 .lbStory a{display:block;width:fit-content;white-space:normal;background:white;color:#121314;margin:8px 0}
 .lbStory strong,.lbStory audio{display:block;margin-top:12px;max-width:100%}
 .lbFields{min-width:0}.lbFields label{display:block;font-weight:600;font-size:14px;margin-top:16px}
-.lbFields input{display:block;margin:5px 0;padding:12px;background:#111216;border-radius:14px;width:100%;font-size:16px}
+.lbFields input{display:block;margin:5px 0;padding:12px;background:#0f1216;border-radius:14px;width:100%;font-size:16px}
 @media(max-width:500px){.lab>.lbRow{gap:4px}.lab>.lbRow button{font-size:12px;padding:8px 9px;flex:1}}
 
 .lab .lbTracks{flex-wrap:wrap;max-height:205px;overflow:auto}

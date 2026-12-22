@@ -5,7 +5,7 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 type Variante = "primario" | "secundario" | "fantasma" | "peligro";
 const estilos: Record<Variante, string> = {
-  primario: "bg-primario text-white hover:opacity-90",
+  primario: "bg-primario text-sobre-primario hover:opacity-90",
   secundario: "border border-borde bg-tarjeta hover:bg-stone-100",
   fantasma: "hover:bg-stone-100",
   peligro: "bg-red-600 text-white hover:bg-red-700",

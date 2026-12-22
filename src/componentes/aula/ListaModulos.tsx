@@ -20,8 +20,8 @@ export function ListaModulos({ cursoId, modulos, estados, actual }: {
           const estado = e?.estado ?? "bloqueado";
           const bloqueado = estado === "bloqueado";
           const contenido = (
-            <span className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${m.id === actual ? "bg-primario text-white" : bloqueado ? "text-suave" : "hover:bg-stone-100"}`}>
-              <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs ${estado === "completado" ? "bg-acento text-white" : m.id === actual ? "bg-white/20" : "bg-stone-200"}`}>{ICONO[estado]}</span>
+            <span className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm ${m.id === actual ? "bg-primario text-sobre-primario" : bloqueado ? "text-suave" : "hover:bg-stone-100"}`}>
+              <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs ${estado === "completado" ? "bg-acento text-sobre-acento" : m.id === actual ? "bg-white/20" : "bg-stone-200"}`}>{ICONO[estado]}</span>
               <span className="flex-1 leading-tight">{m.orden}. {m.titulo}</span>
               {e && e.requisitos_total > 0 && estado !== "completado" && <span className="text-xs opacity-70">{e.requisitos_cumplidos}/{e.requisitos_total}</span>}
             </span>

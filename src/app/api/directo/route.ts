@@ -22,6 +22,8 @@ type Sala={mensajes?:Mensaje[];ultimo?:Map<string,number>;curso:string; docente:
 const salas=new Map<string,Sala>();
 const iniciando=new Set<string>();
 const error=(mensaje:string,status=400)=>Response.json({mensaje},{status});
+// `fin` le indica al alumno que la clase terminó (y no que falló su conexión).
+const terminada=(mensaje="La clase terminó.")=>Response.json({mensaje,fin:true},{status:410});
 function pausa(obj:{aviso?:()=>void}){
   return new Promise<void>(resolve=>{
     obj.aviso?.();
@@ -78,7 +80,7 @@ export async function POST(req:Request){
   const {data:{user}}=await db.auth.getUser();
   if(!user)return error("Volvé a iniciar sesión.",401);
   const s=salas.get(d.sesion);
-  if(!s||s.hasta<=Date.now())return error("La clase terminó o se interrumpió.",410);
+  if(!s||s.hasta<=Date.now())return terminada("La clase terminó o se interrumpió.");
   const docente=s.docente===user.id;
   if(d.op==="fin"){
     if(!docente)return error("Solo el anfitrión puede finalizar.",403);
@@ -132,6 +134,7 @@ export async function POST(req:Request){
   }
   c.visto=Date.now();
   if(!d.oferta||!c.respuesta)await pausa(c);
-  if(!salas.has(d.sesion)||!s.clientes.has(d.cliente))return error("La conexión terminó.",410);
+  if(!salas.has(d.sesion))return terminada();
+  if(!s.clientes.has(d.cliente))return error("La conexión terminó.",410);
   return Response.json({respuesta:d.oferta?c.respuesta:undefined});
 }

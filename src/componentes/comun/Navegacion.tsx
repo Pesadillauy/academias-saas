@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {useEffect} from "react";
+import {Logo} from "@/componentes/marca/Logo";
 
 const trazos = [
   "M3 10 12 3l9 7v11h-6v-7H9v7H3z",
@@ -31,7 +32,7 @@ export function Navegacion({sesion}:{sesion:boolean}) {
   },[path]);
   return <header className="app-head">
     <div className="app-bar">
-      <Link className="app-brand" href="/"><span>A</span>Academias</Link>
+      <Link className="app-brand" href="/" aria-label="PulsoLook, inicio"><Logo/></Link>
       <nav aria-label="Principal" className="app-tabs">
         {destinos.map(([nombre,href],i)=><Link key={nombre} href={href} aria-current={activo===i?"page":undefined}
           onClick={()=>{if(path===href) window.scrollTo(0,0)}}>

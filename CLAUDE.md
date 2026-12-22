@@ -16,4 +16,4 @@ SaaS multi-academia y multi-rubro (LATAM). Next.js App Router + TypeScript + Tai
 - Probar SQL: `psql -f supabase/migrations/0001_esquema_inicial.sql && psql -f supabase/migrations/0002_pagos_rpc.sql && psql -f supabase/migrations/0003_datos_base.sql && psql -f supabase/tests/flujo_meritos.sql`
 
 ## Docs
-- `docs/01-arquitectura.md` · `docs/02-supuestos-criticos.md` · `estado_actual.md`
+- `docs/01-arquitectura.md` · `docs/02-supuestos-criticos.md` · `docs/05-marca.md` · `estado_actual.md`

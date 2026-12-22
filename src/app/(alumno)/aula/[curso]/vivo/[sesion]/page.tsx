@@ -1,3 +1,4 @@
+import { CierreVivo } from "@/componentes/marca/CierreVivo";
 import { Alumno } from "@/componentes/vivo/Alumno";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -11,10 +12,12 @@ export default async function SalaVivo({ params }: PageProps<"/aula/[curso]/vivo
   const { curso: cursoId, sesion: sesionId } = await params;
   const { supabase, uid } = await cargarAula(cursoId); // valida acceso
   const { data: s } = await supabase.from("sesiones_vivo").select("id, titulo, proveedor, sala_id_externo, anfitrion_id, inicia_en, duracion_min, modulo_id, estado").eq("id", sesionId).eq("curso_id", cursoId).maybeSingle();
-  if (!s || s.estado==="cancelada" || s.estado==="finalizada") notFound();
+  if (!s || s.estado==="cancelada") notFound();
+  if (s.estado==="finalizada") return <CierreVivo titulo={s.titulo} curso={cursoId}/>;
+  if(s.proveedor==="directo"&&(s.estado!=="en_curso"||new Date().getTime()>=new Date(s.inicia_en).getTime()+3600000))return <CierreVivo titulo={s.titulo} curso={cursoId}/>;
   if(s.proveedor==="directo")return <div className="space-y-4">
     <h2 className="text-xl font-semibold">{s.titulo}</h2>
-    {s.estado==="en_curso"&&new Date().getTime()<new Date(s.inicia_en).getTime()+3600000?<Alumno sesion={s.id}/>:<p>La clase ya terminó.</p>}
+    <Alumno sesion={s.id} titulo={s.titulo} curso={cursoId}/>
     <Link className="panel-link" href="/mi-aprendizaje">Volver a mis clases</Link>
   </div>;
   if(!s.sala_id_externo)notFound();

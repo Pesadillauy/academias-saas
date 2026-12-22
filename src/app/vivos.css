@@ -1,18 +1,18 @@
 ﻿.liveStudio{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,1fr);align-items:start;gap:20px;max-width:100%;min-width:0;margin-bottom:22px}
-.liveCamera{position:relative;aspect-ratio:4/5;max-height:62dvh;width:100%;background:radial-gradient(ellipse at 50% 40%,#2a3330,#121416 72%);border-radius:23px;overflow:hidden;border:1px solid #34393e;color:#f8f8fa;min-height:235px}
+.liveCamera{position:relative;aspect-ratio:4/5;max-height:62dvh;width:100%;background:#14171d;border-radius:23px;overflow:hidden;border:1px solid #242933;color:#f8f8fa;min-height:235px}
 .liveCamera video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;background:transparent}
 .liveCamera>span{position:absolute;top:14px;left:14px;background:#18191cd9;border-radius:32px;padding:8px 13px;font-weight:600;font-size:13px}
-.liveCamera>span.on{background:#c32845}
-.liveOpen{display:grid;position:absolute;inset:0;align-content:center;justify-items:center;gap:20px;color:#c6fa63}
+.liveCamera>span.on{background:#00d1ff;color:#0b0c0e}
+.liveOpen{display:grid;position:absolute;inset:0;align-content:center;justify-items:center;gap:20px;color:#00d1ff}
 .liveButtons{position:absolute;bottom:14px;left:0;right:0;display:flex;gap:8px;justify-content:center}
-.liveStudio button,.liveForm button{border-radius:30px;padding:12px 15px;background:#303338;min-height:46px;font-weight:650;font-size:14px}
+.liveStudio button,.liveForm button{border-radius:30px;padding:12px 15px;background:#242933;min-height:46px;font-weight:650;font-size:14px}
 .liveButtons button{background:#131619de;color:white;border:1px solid #ffffff36}
-.liveOpen button,.liveForm .goLive{background:#c6fa63;color:#101113}
+.liveOpen button,.liveForm .goLive{background:#00d1ff;color:#101113}
 .liveForm .endLive{background:#c32845;color:white}
 .liveForm{display:flex;min-width:0;flex-direction:column;gap:13px}
 .liveForm label{display:grid;gap:6px;font-weight:600;font-size:14px}
-.liveForm select,.liveForm input{width:100%;min-width:0;max-width:100%;border:1px solid #44464d;border-radius:12px;padding:11px;font-size:16px;font-weight:400}
-.liveForm summary{font-size:14px;color:#c6fa63;cursor:pointer;padding:10px 0}
+.liveForm select,.liveForm input{width:100%;min-width:0;max-width:100%;border:1px solid #343b48;border-radius:12px;padding:11px;font-size:16px;font-weight:400}
+.liveForm summary{font-size:14px;color:#00d1ff;cursor:pointer;padding:10px 0}
 .liveForm p{font-size:14px;color:#c4c7cf;line-height:1.5}
 .liveForm p[role=alert]{color:#ffaf95}
 .liveForm meter{width:100%;height:13px}

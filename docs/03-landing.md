@@ -1,5 +1,7 @@
 # Landing (Home + Footer) · "Modern Clean & Electric"
 
+> Los colores de esta página quedaron reemplazados por la marca PulsoLook: ver `05-marca.md`.
+
 ## Tokens (Tailwind v4, `src/app/globals.css`)
 
 | Token | Valor | Uso | Clase |
