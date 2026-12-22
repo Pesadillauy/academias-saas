@@ -3,18 +3,20 @@ import { Alumno } from "@/componentes/vivo/Alumno";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adaptadorVivo } from "@/adaptadores/vivo";
+import { cierreDeSala } from "@/dominio/vivo/fase";
 import { env } from "@/lib/env";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { cargarAula } from "@/lib/aula";
+import { estadoSesion } from "@/servicios/vivo";
 
 /** Sala embebida dentro del curso. El token se emite solo si el usuario tiene acceso al curso. */
 export default async function SalaVivo({ params }: PageProps<"/aula/[curso]/vivo/[sesion]">) {
   const { curso: cursoId, sesion: sesionId } = await params;
   const { supabase, uid } = await cargarAula(cursoId); // valida acceso
-  const { data: s } = await supabase.from("sesiones_vivo").select("id, titulo, proveedor, sala_id_externo, anfitrion_id, inicia_en, duracion_min, modulo_id, estado").eq("id", sesionId).eq("curso_id", cursoId).maybeSingle();
-  if (!s || s.estado==="cancelada") notFound();
-  if (s.estado==="finalizada") return <CierreVivo titulo={s.titulo} curso={cursoId}/>;
-  if(s.proveedor==="directo"&&(s.estado!=="en_curso"||new Date().getTime()>=new Date(s.inicia_en).getTime()+3600000))return <CierreVivo titulo={s.titulo} curso={cursoId}/>;
+  const r = await estadoSesion(supabase, sesionId, cursoId);
+  if (!r || r.sesion.estado === "cancelada") notFound();
+  const { sesion: s, fase } = r;
+  if (fase !== "programado" && fase !== "en_vivo") return <CierreVivo titulo={s.titulo} curso={cursoId} sesion={s.id} fase={fase} />;
   if(s.proveedor==="directo")return <div className="space-y-4">
     <h2 className="text-xl font-semibold">{s.titulo}</h2>
     <Alumno sesion={s.id} titulo={s.titulo} curso={cursoId}/>
@@ -22,8 +24,8 @@ export default async function SalaVivo({ params }: PageProps<"/aula/[curso]/vivo
   </div>;
   if(!s.sala_id_externo)notFound();
   const { data: perfil } = await supabase.from("perfiles").select("nombre").eq("id", uid).single();
-  const fin = new Date(new Date(s.inicia_en).getTime() + (s.duracion_min + 60) * 60_000);
-  const token = await adaptadorVivo().tokenParticipante({ sala: s.sala_id_externo, perfilId: uid, nombre: perfil?.nombre ?? "Alumno", esAnfitrion: s.anfitrion_id === uid, expiraEn: fin });
+  const fin = new Date(cierreDeSala(s));
+  const token = await adaptadorVivo().tokenParticipante({ sala: s.sala_id_externo, perfilId: uid, nombre: perfil?.nombre ?? "Alumno", esAnfitrion: s.anfitrion_id === uid, grabar: s.grabar, expiraEn: fin });
 
   // Registro de asistencia. En producción los minutos llegan por webhook del proveedor;
   // en modo demo se acredita al entrar para poder probar el requisito de asistencia.

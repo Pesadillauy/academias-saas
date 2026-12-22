@@ -1,4 +1,4 @@
-import { revisarEntrega } from "@/acciones/creador";
+import { marcarRevision, revisarEntrega } from "@/acciones/creador";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { contextoConAcademia, primerValor } from "@/componentes/creador/contexto";
@@ -17,6 +17,36 @@ const SELECT =
 
 const fecha = (iso: string) => new Date(iso).toLocaleString("es-UY", { dateStyle: "short", timeStyle: "short" });
 
+interface CursoRevision {
+  id: string; titulo: string; desbloqueo_secuencial: boolean;
+  modulos: { id: string; titulo: string; orden: number; requisitos_modulo: { id: string; titulo: string; tipo: string }[] }[];
+}
+
+/** Alumnos activos que ya pueden cursar un módulo con requisito "revisión docente" y todavía no lo cumplieron. */
+async function revisionesPendientes(supabase: Awaited<ReturnType<typeof contextoConAcademia>>["supabase"], academiaId: string) {
+  const { data } = await supabase.from("cursos").select("id, titulo, desbloqueo_secuencial, modulos(id, titulo, orden, requisitos_modulo(id, titulo, tipo))").eq("academia_id", academiaId).eq("modulos.publicado", true);
+  const cursos = ((data ?? []) as unknown as CursoRevision[]).filter((c) => c.modulos.some((m) => m.requisitos_modulo.some((r) => r.tipo === "revision_docente")));
+  if (!cursos.length) return [];
+  const ids = cursos.map((c) => c.id);
+  const requisitos = cursos.flatMap((c) => c.modulos.flatMap((m) => m.requisitos_modulo.filter((r) => r.tipo === "revision_docente").map((r) => r.id)));
+  const [{ data: inscriptos }, { data: completados }, { data: cumplidos }] = await Promise.all([
+    supabase.from("inscripciones").select("curso_id, perfil_id, perfiles(nombre)").in("curso_id", ids).eq("estado", "activa").limit(500),
+    supabase.from("modulos_completados").select("modulo_id, perfil_id").in("curso_id", ids),
+    supabase.from("progreso_requisitos").select("requisito_id, perfil_id").in("requisito_id", requisitos),
+  ]);
+  const hechos = new Set([...(completados ?? []).map((x) => x.modulo_id + x.perfil_id), ...(cumplidos ?? []).map((x) => x.requisito_id + x.perfil_id)]);
+  return cursos.flatMap((c) => {
+    const modulos = [...c.modulos].sort((a, b) => a.orden - b.orden);
+    return (inscriptos ?? []).filter((i) => i.curso_id === c.id).flatMap((i) =>
+      modulos
+        .filter((_, n) => !c.desbloqueo_secuencial || n === 0 || hechos.has(modulos[n - 1].id + i.perfil_id))
+        .flatMap((m) => m.requisitos_modulo.filter((r) => r.tipo === "revision_docente" && !hechos.has(r.id + i.perfil_id)).map((r) => ({
+          requisito: r.id, titulo: r.titulo, alumno: i.perfil_id as string, nombre: (i.perfiles as unknown as { nombre: string } | null)?.nombre || "Alumno", curso: c.titulo, modulo: m.titulo,
+        }))),
+    );
+  });
+}
+
 export default async function EntregasPanel({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const { supabase, academia } = await contextoConAcademia(primerValor(sp.academia));
@@ -27,6 +57,8 @@ export default async function EntregasPanel({ searchParams }: { searchParams: Pr
   ]);
   const pendientes = (pend ?? []) as unknown as Entrega[];
   const revisadas = (rev ?? []) as unknown as Entrega[];
+
+  const revisiones = await revisionesPendientes(supabase, academia.id);
 
   // URLs firmadas (1 hora) para ver las evidencias privadas
   const rutas = pendientes.flatMap((e) => e.archivos.map((a) => a.path.replace(/^entregas\//, "")));
@@ -87,6 +119,27 @@ export default async function EntregasPanel({ searchParams }: { searchParams: Pr
             </Tarjeta>
           ))}
         </div>
+      )}
+
+      {revisiones.length > 0 && (
+        <section className="mt-10">
+          <h2 className="text-lg font-semibold">Revisiones en clase o en vivo</h2>
+          <p className="mb-3 text-sm text-suave">Alumnos que llegaron a un requisito que confirmás vos, sin archivo.</p>
+          <div className="divide-y divide-borde rounded-xl border border-borde bg-tarjeta">
+            {revisiones.map((r) => (
+              <form key={r.requisito + r.alumno} action={marcarRevision} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+                <input type="hidden" name="academia_id" value={academia.id} />
+                <input type="hidden" name="requisito_id" value={r.requisito} />
+                <input type="hidden" name="alumno_id" value={r.alumno} />
+                <div>
+                  <p className="font-medium">{r.nombre} · {r.titulo}</p>
+                  <p className="text-suave">{r.curso} › {r.modulo}</p>
+                </div>
+                <BotonEnvio variante="secundario">Marcar como cumplido</BotonEnvio>
+              </form>
+            ))}
+          </div>
+        </section>
       )}
 
       {revisadas.length > 0 && (

@@ -1,6 +1,7 @@
 ﻿import Link from "next/link";
 import { conBase } from "@/lib/rutas";
-import { buscarCursos } from "@/lib/catalogo";
+import { buscarCursos, listarRubros } from "@/lib/catalogo";
+import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { PrecioVisible } from "@/componentes/catalogo/TarjetaCurso";
 
@@ -35,12 +36,21 @@ export function Practicas({cuenta}:{cuenta?:string}){
   return <div className="practicas">{[["historia","Historia",""],["desafio","Desafío","barberia-1"],["tomas","Tomas","colorimetria"],["guardados","Guardados","unas"],["agenda","Agenda","estetica"]].map(([k,t,p])=>
     <Link key={k} href={cuenta&&k==="historia"?"/historias?crear=1":cuenta&&k==="tomas"?"/historias?tipo=toma":cuenta&&k==="guardados"?"/perfil/"+cuenta+"?vista=guardados":"/taller?abrir="+k}><span style={p?{backgroundImage:"url("+conBase(p==="barberia-1"?"/landing/cursos/barberia-1.jpg":"/landing/rubros/"+p+".jpg")+")"}:{}}>{p?"":"+"}</span>{t}</Link>)}</div>
 }
-export function Muestra(){
-  return <section className="muestra"><div className="linea"><h2>Prácticas de alumnos</h2><small>Ejemplos</small></div>
-    {[["colorimetria","Colorimetría","Lavanda en capas","¿Qué tono probarías en las puntas para conseguir una transición más suave?"],["unas","Uñas","Acabado y brillo","¿Cómo mejorarías el brillo del acabado?"]].map(([r,oficio,t,p])=><article key={r}>
-      <div className="muestra-photo" role="img" aria-label={t} style={{backgroundImage:"url("+conBase("/landing/rubros/"+r+".jpg")+")"}}/>
-      <div className="linea"><h3>{t}</h3><Link href={"/explorar?rubro="+r}>{oficio}</Link></div><p>{p}</p>
+const MUESTRAS=[
+  {rubro:"colorimetria",titulo:"Lavanda en capas",texto:"¿Qué tono probarías en las puntas para conseguir una transición más suave?"},
+  {rubro:"unas",titulo:"Acabado y brillo",texto:"¿Cómo mejorarías el brillo del acabado?"},
+];
+export async function Muestra({rubro,ruta="/"}:{rubro?:string;ruta?:string}){
+  const rubros=await listarRubros();
+  const elegido=rubros.find(r=>r.slug===rubro);
+  const lista=MUESTRAS.filter(m=>!elegido||m.rubro===elegido.slug);
+  return <section className="muestra">
+    <FiltroRubros rubros={rubros} actual={elegido?.slug} enlace={r=>ruta+(r?"?rubro="+r:"")}/>
+    <div className="linea"><h2>Prácticas de alumnos</h2><small>Ejemplos</small></div>
+    {!lista.length&&<div className="feed-aviso"><h2>Todavía no hay ejemplos de {elegido?.nombre.toLowerCase()}</h2><p>Ingresá para ver y publicar trabajos de la comunidad.</p><Link className="primary-link" href={"/ingresar?siguiente="+encodeURIComponent("/comunidad?rubro="+elegido?.slug)}>Ingresar</Link></div>}
+    {lista.map(m=><article key={m.rubro}>
+      <div className="muestra-photo" role="img" aria-label={m.titulo} style={{backgroundImage:"url("+conBase("/landing/rubros/"+m.rubro+".jpg")+")"}}/>
+      <div className="linea"><h3>{m.titulo}</h3><Link href={"/explorar?rubro="+m.rubro}>{rubros.find(r=>r.slug===m.rubro)?.nombre}</Link></div><p>{m.texto}</p>
       <div className="linea"><Link href="/ingresar?siguiente=/comunidad">Ingresá para participar</Link><Link href="/taller?abrir=desafio">Practicar</Link></div></article>)}
     </section>
 }
-

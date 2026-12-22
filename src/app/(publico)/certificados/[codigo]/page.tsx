@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { ProveedorTema, type Tema } from "@/componentes/tema/ProveedorTema";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
+export const metadata = { title: "Certificado", robots: { index: false } };
+
 export default async function Certificado({ params }: PageProps<"/certificados/[codigo]">) {
   const { codigo } = await params;
   const supabase = await crearClienteServidor();

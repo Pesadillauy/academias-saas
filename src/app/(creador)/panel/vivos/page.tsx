@@ -1,5 +1,8 @@
 import { Estudio } from "@/componentes/vivo/Estudio";
-import { cancelarVivo, programarVivo } from "@/acciones/creador";
+import Link from "next/link";
+import { adaptadorVideo } from "@/adaptadores/video";
+import { cancelarVivo, finalizarVivo, programarVivo } from "@/acciones/creador";
+import { faseVivo, type EstadoVideo } from "@/dominio/vivo/fase";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { contextoConAcademia, primerValor } from "@/componentes/creador/contexto";
@@ -8,7 +11,7 @@ import { Campo, Encabezado, Etiqueta, Input, Selector, Tarjeta, Vacio } from "@/
 
 interface Sesion {
   id: string; titulo: string; inicia_en: string; duracion_min: number; capacidad: number; estado: "programada" | "en_curso" | "finalizada" | "cancelada";
-  grabar: boolean; proveedor:string; sala_id_externo: string | null; cursos: { titulo: string } | null; modulos: { titulo: string } | null;
+  grabar: boolean; proveedor:string; sala_id_externo: string | null; curso_id: string; video_assets: { estado: EstadoVideo } | null; cursos: { titulo: string } | null; modulos: { titulo: string } | null;
 }
 const ESTADO = { programada: ["Programada", "azul"], en_curso: ["En curso", "verde"], finalizada: ["Finalizada", "stone"], cancelada: ["Cancelada", "rojo"] } as const;
 
@@ -18,10 +21,14 @@ export default async function VivosPanel({ searchParams }: { searchParams: Promi
   const plan = academia.plan;
 
   const [{ data: ses }, { data: cursos }] = await Promise.all([
-    supabase.from("sesiones_vivo").select("id, titulo, inicia_en, duracion_min, capacidad, estado, grabar, proveedor, sala_id_externo, cursos(titulo), modulos(titulo)").eq("academia_id", academia.id).order("inicia_en", { ascending: false }).limit(50),
+    supabase.from("sesiones_vivo").select("id, titulo, inicia_en, duracion_min, capacidad, estado, grabar, proveedor, sala_id_externo, curso_id, video_assets(estado), cursos(titulo), modulos(titulo)").eq("academia_id", academia.id).order("inicia_en", { ascending: false }).limit(50),
     supabase.from("cursos").select("id, estado, titulo, modulos(id, titulo, orden)").eq("academia_id", academia.id).order("titulo"),
   ]);
-  const sesiones = ((ses ?? []) as unknown as Sesion[]).map(s=>s.proveedor==="directo"&&s.estado==="en_curso"&&Date.parse(s.inicia_en)+3600000<=new Date().getTime()?{...s,estado:"finalizada" as const}:s);
+  const sesiones = ((ses ?? []) as unknown as Sesion[]).map((s) => {
+    const fase = faseVivo(s, s.video_assets?.estado ?? null);
+    const abierta = fase === "programado" || fase === "en_vivo";
+    return { ...s, fase, estado: abierta || s.estado === "cancelada" ? s.estado : ("finalizada" as const) };
+  });
   const listaCursos = (cursos ?? []) as unknown as { id: string; estado:string; titulo: string; modulos: { id: string; titulo: string; orden: number }[] }[];
 
   const publicados=listaCursos.filter(c=>c.estado==="publicado").map(({id,titulo})=>({id,titulo}));
@@ -30,7 +37,7 @@ export default async function VivosPanel({ searchParams }: { searchParams: Promi
       <Encabezado titulo="Clases en vivo" subtitulo="Prepará tu cámara y elegí un curso para empezar ahora." />
       <Avisos sp={sp} />
       {plan.max_participantes_vivo>1&&["propietario","instructor"].includes(academia.rol)&&publicados.length>0?
-        <Estudio key={usuario.id+academia.id} academia={academia.id} cursos={publicados} cupos={Math.min(4,plan.max_participantes_vivo-1)}/>:
+        <Estudio key={usuario.id+academia.id} academia={academia.id} cursos={publicados} cupos={Math.min(4,plan.max_participantes_vivo-1)} grabacion={plan.grabacion_vivos&&adaptadorVideo().admiteSubidas}/>:
         <p className="mb-5 text-suave">Para transmitir necesitás un curso publicado, permiso de docente y un plan con capacidad para alumnos.</p>}
 
       {plan.max_participantes_vivo > 0 && listaCursos.length > 0 && (
@@ -94,6 +101,16 @@ export default async function VivosPanel({ searchParams }: { searchParams: Promi
               </div>
               <div className="flex items-center gap-2">
                 <Etiqueta color={ESTADO[s.estado][1]}>{ESTADO[s.estado][0]}</Etiqueta>
+                {s.estado === "finalizada" && s.fase === "procesando" && <Etiqueta color="ambar">Preparando replay</Etiqueta>}
+                {s.estado === "finalizada" && s.fase === "replay" && <Link href={`/aula/${s.curso_id}/vivo/${s.id}/replay`} className="text-sm underline">Ver replay</Link>}
+                {s.proveedor !== "directo" && s.sala_id_externo && (s.estado === "programada" || s.estado === "en_curso") && <Link href={`/aula/${s.curso_id}/vivo/${s.id}`} className="text-sm underline">Entrar a la sala</Link>}
+                {s.proveedor !== "directo" && (s.estado === "en_curso" || (s.estado === "programada" && Date.parse(s.inicia_en) <= new Date().getTime())) && (
+                  <form action={finalizarVivo}>
+                    <input type="hidden" name="academia_id" value={academia.id} />
+                    <input type="hidden" name="sesion_id" value={s.id} />
+                    <button className="text-sm underline">Finalizar clase</button>
+                  </form>
+                )}
                 {s.estado === "programada" && (
                   <form action={cancelarVivo}>
                     <input type="hidden" name="academia_id" value={academia.id} />

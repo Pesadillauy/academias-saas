@@ -19,10 +19,19 @@
 - Historias (24 h desde su aprobación) y tomas con editor, mensajes con permiso previo y verificación profesional. Necesitan `0009_publicaciones.sql`; sin esa migración el inicio y el muro siguen funcionando, pero `/historias` y `/mensajes` no.
 - Prueba SQL: `supabase/tests/flujo_red.sql`. Sin validar todavía con cuentas reales.
 
+## Lanzamiento
+- `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
+- Cursos: requisitos por módulo, orden, subida de video y revisión docente. Los módulos sin requisitos obligatorios se completan a mano.
+- Vivos: cierre, procesamiento y replay. La grabación necesita `PROVEEDOR_VIDEO=mux` y un plan con `grabacion_vivos`.
+- Correos de compra, corrección y Founder Pass; recuperar contraseña; SEO (sitemap, robots, Open Graph, JSON-LD).
+- Prueba SQL: `supabase/tests/lanzamiento.sql`.
+
 ## Pendiente
 - Aplicar `0009_publicaciones.sql` en el Supabase de producción (no está confirmado).
 - Crear proyecto Supabase y aplicar `supabase/migrations/*` + `seed.sql`.
-- Probar en sandbox Mercado Pago / Stripe / Mux / Daily (adaptadores escritos, sin validar contra las APIs reales).
+- Aplicar `0012_lanzamiento.sql` y completar la configuración de `docs/06-lanzamiento.md`.
+- Revisión de los textos legales por un abogado y datos del titular (`LEGAL_*`).
+- Probar en sandbox Mercado Pago / Stripe / Mux / Daily / Resend (adaptadores escritos, sin validar contra las APIs reales).
 - (hecho) Panel de admin: métricas, moderación de cursos, verificación/suspensión de academias y liquidaciones.
-- Badges automáticos por criterio, webhooks de video y vivo.
+- Badges automáticos por criterio.
 - Deploy en noxory.com/academias.

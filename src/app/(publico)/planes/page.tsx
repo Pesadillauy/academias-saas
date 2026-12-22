@@ -1,3 +1,4 @@
+import { metadatosPublicos } from "@/lib/seo";
 import {env} from "@/lib/env";
 import { suscribirmePlan } from "@/acciones/inscripciones";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
@@ -7,7 +8,7 @@ import { precioPlan } from "@/lib/precios";
 import { porcentajeComision } from "@/dominio/planes/limites";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
-export const metadata = { title: "Planes" };
+export const metadata = metadatosPublicos({ titulo: "Planes", descripcion: "Planes para alumnos, docentes y academias de PulsoLook.", ruta: "/planes" });
 
 interface Plan {
   id: string; slug: string; nombre: string; audiencia: "alumno" | "creador"; es_gratuito: boolean; comision_bps: number; beneficios: string[];

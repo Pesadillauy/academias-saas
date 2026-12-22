@@ -1,7 +1,7 @@
 import type { Tema } from "@/componentes/tema/ProveedorTema";
 import type { ModeloAcceso } from "@/dominio/acceso/puede-acceder";
 
-export interface Rubro { id: string; slug: string; nombre: string; color: string | null; icono: string | null; descripcion: string | null; imagen_url?: string | null }
+export interface Rubro { id: string; slug: string; nombre: string; nombre_corto?: string | null; color: string | null; icono: string | null; descripcion: string | null; imagen_url?: string | null }
 export interface AcademiaResumen { id: string; slug: string; nombre: string; logo_url: string | null; portada_url: string | null; tema: Tema; verificada: boolean; tipo: "personal" | "estudio" }
 export interface CursoTarjeta {
   id: string; slug: string; titulo: string; subtitulo: string | null; portada_url: string | null; nivel: "inicial" | "intermedio" | "avanzado";

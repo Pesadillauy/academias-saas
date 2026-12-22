@@ -81,3 +81,22 @@ export async function salir() {
   await supabase.auth.signOut();
   redirect("/");
 }
+
+export async function pedirClaveNueva(formData: FormData) {
+  const email = z.email().safeParse(formData.get("email"));
+  if (!email.success) redirect(`/recuperar?error=${encodeURIComponent("Revisá el email")}`);
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.auth.resetPasswordForEmail(email.data, { redirectTo: urlSitio("/auth/callback?siguiente=/clave-nueva", env.NEXT_PUBLIC_SITIO_URL) });
+  if (error) console.error("[recuperar clave]", error.message);
+  // Misma respuesta exista o no la cuenta, para no revelar quién está registrado.
+  redirect(`/recuperar?ok=${encodeURIComponent("Si hay una cuenta con ese email, el enlace llega en unos minutos. Revisá también el correo no deseado.")}`);
+}
+
+export async function guardarClaveNueva(formData: FormData) {
+  const clave = z.string().min(8, "La contraseña necesita 8 caracteres").safeParse(formData.get("clave"));
+  if (!clave.success) redirect(`/clave-nueva?error=${encodeURIComponent(clave.error.issues[0].message)}`);
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.auth.updateUser({ password: clave.data });
+  if (error) redirect(`/clave-nueva?error=${encodeURIComponent("No pudimos guardarla. Elegí una distinta a la anterior o pedí otro enlace.")}`);
+  redirect("/mi-aprendizaje");
+}

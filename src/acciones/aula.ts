@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
@@ -12,6 +13,15 @@ export async function rendirQuiz(requisitoId: string, respuestas: Record<string,
   const r = (data as { puntaje: number; aprobado: boolean; intentos_restantes: number | null }[])[0];
   revalidatePath(ruta, "layout");
   return { ok: true, puntaje: Number(r.puntaje), aprobado: r.aprobado, intentosRestantes: r.intentos_restantes };
+}
+
+/** Módulos sin requisitos obligatorios: el alumno confirma que terminó y la base valida que le corresponda. */
+export async function completarModulo(formData: FormData) {
+  const ruta = String(formData.get("ruta") ?? "");
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.rpc("completar_modulo", { p_modulo: String(formData.get("modulo_id") ?? "") });
+  revalidatePath(ruta, "layout");
+  if (error && ruta.startsWith("/aula/")) redirect(`${ruta}?error=${encodeURIComponent("No pudimos completar el módulo. " + error.message)}`);
 }
 
 const archivoSchema = z.object({ path: z.string().min(3), mime: z.string(), bytes: z.number().int().nonnegative() });

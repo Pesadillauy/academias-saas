@@ -12,6 +12,8 @@
 .liveForm{display:flex;min-width:0;flex-direction:column;gap:13px}
 .liveForm label{display:grid;gap:6px;font-weight:600;font-size:14px}
 .liveForm select,.liveForm input{width:100%;min-width:0;max-width:100%;border:1px solid #343b48;border-radius:12px;padding:11px;font-size:16px;font-weight:400}
+.liveForm .grabar{display:flex;align-items:center;gap:10px;min-height:44px}
+.liveForm .grabar input{width:20px;height:20px;flex:none}
 .liveForm summary{font-size:14px;color:#00d1ff;cursor:pointer;padding:10px 0}
 .liveForm p{font-size:14px;color:#c4c7cf;line-height:1.5}
 .liveForm p[role=alert]{color:#ffaf95}

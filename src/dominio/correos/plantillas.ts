@@ -1,0 +1,34 @@
+export type DatosCorreo =
+  | { tipo: "compra"; curso: string; monto: string; url: string }
+  | { tipo: "entrega"; aprobada: boolean; practica: string; feedback: string | null; url: string }
+  | { tipo: "fundador"; academia: string; hasta: string; url: string };
+
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+function contenido(d: DatosCorreo): { asunto: string; titulo: string; parrafos: string[]; boton: string } {
+  switch (d.tipo) {
+    case "compra":
+      return { asunto: `Ya tenés acceso a ${d.curso}`, titulo: "Tu compra está confirmada", parrafos: [`Curso: ${d.curso}`, `Total: ${d.monto}`, "Podés empezar cuando quieras."], boton: "Ir al curso" };
+    case "entrega":
+      return d.aprobada
+        ? { asunto: `Aprobaron tu práctica: ${d.practica}`, titulo: "Práctica aprobada", parrafos: [d.practica, ...(d.feedback ? [`Tu docente escribió: ${d.feedback}`] : [])], boton: "Seguir el curso" }
+        : { asunto: `Tu docente te pidió rehacer: ${d.practica}`, titulo: "Hay algo para mejorar", parrafos: [d.practica, ...(d.feedback ? [`Tu docente escribió: ${d.feedback}`] : []), "Cuando la tengas lista, subila de nuevo."], boton: "Volver a la práctica" };
+    case "fundador":
+      return { asunto: "Tu Founder Pass está activo", titulo: "Founder Pass activo", parrafos: [`${d.academia} no paga costo fijo hasta el ${d.hasta}.`, "El siguiente paso es crear tu primer curso y sus módulos."], boton: "Abrir mi panel" };
+  }
+}
+
+/** Los datos los escriben usuarios: todo se escapa antes de entrar al HTML. */
+export function armarCorreo(d: DatosCorreo) {
+  const c = contenido(d);
+  // Una sola línea en el asunto: evita cabeceras inyectadas.
+  const asunto = c.asunto.replace(/\s+/g, " ").slice(0, 150);
+  const texto = [c.titulo, ...c.parrafos, `${c.boton}: ${d.url}`, "PulsoLook. El ritmo detrás de cada look."].join("\n\n");
+  const html = `<!doctype html><html lang="es"><body style="margin:0;background:#0B0C0E;padding:32px 16px;font-family:Inter,Arial,sans-serif;color:#F4F5F7">
+<table role="presentation" width="100%" style="max-width:520px;margin:0 auto;border-collapse:collapse"><tr><td style="padding:0 0 20px;font:800 24px 'Plus Jakarta Sans',Arial,sans-serif;letter-spacing:-.03em"><span style="color:#D4AF37">Pulso</span><span style="color:#F4F5F7">Look</span></td></tr>
+<tr><td style="background:#14171D;border:1px solid #242933;border-radius:16px;padding:28px"><h1 style="margin:0 0 16px;font:700 22px/1.25 'Plus Jakarta Sans',Arial,sans-serif;color:#F4F5F7">${esc(c.titulo)}</h1>
+${c.parrafos.map((p) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.55;color:#F4F5F7;white-space:pre-line">${esc(p)}</p>`).join("\n")}
+<a href="${esc(d.url)}" style="display:inline-block;margin-top:12px;background:#00D1FF;color:#0B0C0E;font-weight:700;font-size:15px;text-decoration:none;padding:13px 22px;border-radius:22px">${esc(c.boton)}</a></td></tr>
+<tr><td style="padding:18px 4px;font-size:13px;color:#8B93A3">El ritmo detrás de cada look.</td></tr></table></body></html>`;
+  return { asunto, texto, html };
+}

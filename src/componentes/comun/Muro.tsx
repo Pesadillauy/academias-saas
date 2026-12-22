@@ -8,6 +8,9 @@ import { participar } from "@/acciones/comunidad";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 
+import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
+import { Reintentar } from "@/componentes/comun/Reintentar";
+import { listarRubros } from "@/lib/catalogo";
 import { Practicas } from "@/componentes/landing/InicioAcademia";
 type Entrada = {
   id: string;
@@ -17,6 +20,7 @@ type Entrada = {
   perfiles: { nombre: string };
 };
 type Trabajo = Entrada & {
+  rubro_id?: string | null;
   respuestas: Entrada[];
   aplausos: { autor: string }[];
 };
@@ -60,23 +64,30 @@ export async function Muro({sp,compacto=false,perfil,guardados=false}:{perfil?:s
   const tag=typeof sp.tag==="string"&&/^[\p{L}\d]{1,60}$/u.test(sp.tag)?sp.tag:"";
   const {data:guardadosDB}=await db.from("red_guardados").select("trabajo").eq("actor",user.id);
   const ids=(guardadosDB??[]).map(r=>r.trabajo);
+  const siguiendo=sp.siguiendo==="1"&&!perfil?((await db.from("red_seguidores").select("destino").eq("actor",user.id)).data??[]).map(r=>r.destino as string):null;
+  const rubros=await listarRubros();
+  const rubro=rubros.find(r=>r.slug===sp.rubro);
+  const armar=(conRubro:boolean)=>{
   const consulta=db.from("trabajos")
     .select(
-      "id,autor,texto,creado,perfiles!trabajos_autor_fkey(nombre),respuestas!respuestas_trabajo_fkey(id,autor,texto,creado,perfiles!respuestas_autor_fkey(nombre)),aplausos!aplausos_trabajo_fkey(autor)",
+      "id,autor,texto,creado,"+(conRubro?"rubro_id,":"")+"perfiles!trabajos_autor_fkey(nombre),respuestas!respuestas_trabajo_fkey(id,autor,texto,creado,perfiles!respuestas_autor_fkey(nombre)),aplausos!aplausos_trabajo_fkey(autor)",
     )
     ;
   if(guardados)consulta.in("id",ids.length?ids:["00000000-0000-0000-0000-000000000000"]);
   else if(perfil)consulta.eq("autor",perfil);
   if(tag)consulta.ilike("texto","%#"+tag+"%");
-  if(sp.siguiendo==="1"&&!perfil){
-   const {data}=await db.from("red_seguidores").select("destino").eq("actor",user.id);
-   consulta.in("autor",data?.length?data.map(r=>r.destino):["00000000-0000-0000-0000-000000000000"])
-  }
-  const ruta=perfil?"/perfil/"+perfil+"?vista="+(guardados?"guardados":"trabajos"):"/comunidad?tag="+encodeURIComponent(tag)+"&siguiendo="+(sp.siguiendo==="1"?"1":"0");
-  const { data, error } = await consulta.order("creado", { ascending: false })
+  if(rubro&&conRubro)consulta.eq("rubro_id",rubro.id);
+  if(siguiendo)consulta.in("autor",siguiendo.length?siguiendo:["00000000-0000-0000-0000-000000000000"]);
+  return consulta.order("creado", { ascending: false })
     .order("creado", { referencedTable: "respuestas" })
     .range((pagina - 1) * 10, pagina * 10)
     .returns<Trabajo[]>();
+  };
+  const ruta=perfil?"/perfil/"+perfil+"?vista="+(guardados?"guardados":"trabajos"):"/comunidad?tag="+encodeURIComponent(tag)+"&siguiendo="+(sp.siguiendo==="1"?"1":"0")+(rubro?"&rubro="+rubro.slug:"");
+  let { data, error } = await armar(true);
+  // Base sin la migración 0012: el feed sigue funcionando sin rubros.
+  const conRubros = error?.code !== "42703";
+  if (!conRubros) ({ data, error } = await armar(false));
   const lista = data?.slice(0, 10) ?? [];
   const rutas = lista.map((t) => t.autor + "/" + t.id + ".webp");
   const fotos = rutas.length
@@ -89,14 +100,15 @@ export async function Muro({sp,compacto=false,perfil,guardados=false}:{perfil?:s
         <p className="mt-2 text-suave">
           Compartí tus trabajos con los miembros de todas las academias.
         </p>
-      <nav className="redTabs"><Link href="/comunidad">Todos</Link><Link href="/comunidad?siguiendo=1">Siguiendo</Link><Link href={"/perfil/"+user.id+"?vista=guardados"}>Guardados</Link>{tag&&<Link href="/comunidad">#{tag} ×</Link>}</nav><Practicas cuenta={user.id}/></header>}{!perfil&&<Medios inicio/>}
+      <nav className="redTabs"><Link href="/comunidad" aria-current={sp.siguiendo!=="1"&&!tag?"page":undefined}>Todos</Link><Link href="/comunidad?siguiendo=1" aria-current={sp.siguiendo==="1"?"page":undefined}>Siguiendo</Link><Link href={"/perfil/"+user.id+"?vista=guardados"}>Guardados</Link>{tag&&<Link href="/comunidad">#{tag} ×</Link>}</nav><Practicas cuenta={user.id}/></header>}{!perfil&&<Medios inicio/>}
+      {!perfil&&conRubros&&<FiltroRubros rubros={rubros} actual={rubro?.slug} enlace={r=>(compacto?"/?":"/comunidad?"+(sp.siguiendo==="1"?"siguiendo=1&":"")+(tag?"tag="+encodeURIComponent(tag)+"&":""))+(r?"rubro="+r:"")}/>}
       {typeof sp.error === "string" && (
         <p role="alert" className="text-red-700">
           {avisos[sp.error] || avisos.guardar}
         </p>
       )}
       {error ? (
-        <p role="alert">El muro no está disponible en este momento.</p>
+        <div className="feed-aviso" role="alert"><h2>No pudimos cargar la comunidad</h2><p>Puede ser tu conexión o algo pasajero de nuestro lado.</p><Reintentar/></div>
       ) : !perfil && (
         <form action={participar} className={tarjeta}>
           <input type="hidden" name="inicio" value={compacto?"1":""}/>
@@ -110,15 +122,16 @@ export async function Muro({sp,compacto=false,perfil,guardados=false}:{perfil?:s
             placeholder="¿Qué técnica usaste? ¿Sobre qué te gustaría recibir consejos?"
           />
           <FotoTrabajo />
+          {conRubros&&<label className="block text-sm font-semibold">Rubro<select name="rubro" required defaultValue={rubro?.slug??""} className={campo+" mt-1.5 font-normal"}><option value="" disabled>Elegí el rubro</option>{rubros.map(r=><option key={r.id} value={r.slug}>{r.nombre}</option>)}</select></label>}
           <BotonEnvio textoCargando="Publicando…">Publicar trabajo</BotonEnvio>
         </form>
       )}
       {!error && !lista.length && (
-        <p className="text-center text-suave">
-          {pagina === 1
-            ? guardados?"Todavía no guardaste trabajos.":"Todavía no hay trabajos para mostrar."
-            : "No hay más trabajos."}
-        </p>
+        <div className="feed-aviso">
+          <h2>{pagina>1?"Llegaste al final":guardados?"Todavía no guardaste trabajos":sp.siguiendo==="1"?"Todavía no hay trabajos de las personas que seguís":rubro?"Todavía no hay trabajos de "+rubro.nombre.toLowerCase():"Todavía no hay trabajos"}</h2>
+          <p>{pagina>1?"No hay más trabajos para mostrar.":guardados?"Tocá Guardar en un trabajo de la comunidad para encontrarlo acá.":perfil?"Cuando publique un trabajo lo vas a ver acá.":"Publicá el primero: contá qué técnica usaste y pedí consejos."}</p>
+          {(pagina>1||guardados||(rubro&&!perfil))&&<Link className="primary-link" href={compacto?"/":"/comunidad"}>Ver toda la comunidad</Link>}
+        </div>
       )}
       {lista.map((t, i) => {
         const gusto = t.aplausos.some((a) => a.autor === user.id);
@@ -131,6 +144,7 @@ export async function Muro({sp,compacto=false,perfil,guardados=false}:{perfil?:s
                 <time className="ml-2 text-xs text-suave" dateTime={t.creado}>
                   {new Date(t.creado).toLocaleDateString("es-UY")}
                 </time>
+                {rubros.filter(r=>r.id===t.rubro_id).map(r=><Link key={r.id} className="ml-2 text-xs text-oro" href={"/comunidad?rubro="+r.slug}>{r.nombre_corto||r.nombre}</Link>)}
               </div>
               {t.autor === user.id && <Borrar id={t.id} />}
             </header>

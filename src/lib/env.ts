@@ -16,9 +16,18 @@ const esquema = z.object({
   MUX_TOKEN_SECRET: z.string().optional(),
   MUX_SIGNING_KEY_ID: z.string().optional(),
   MUX_SIGNING_PRIVATE_KEY: z.string().optional(),
+  MUX_WEBHOOK_SECRET: z.string().optional(),
   DAILY_API_KEY: z.string().optional(),
+  DAILY_WEBHOOK_SECRET: z.string().optional(),
   DAILY_DOMINIO: z.string().optional(),
   DEMO_WEBHOOK_SECRET: z.string().default("demo-secreto-local"),
+  PROVEEDOR_CORREO: z.enum(["demo", "resend"]).default("demo"),
+  RESEND_API_KEY: z.string().optional(),
+  CORREO_REMITENTE: z.string().default("PulsoLook <hola@pulsolook.com>"),
+  CORREO_RESPUESTA: z.string().optional(),
+  /** Con código de país y solo dígitos. Sin número, el botón de WhatsApp no aparece. */
+  WHATSAPP_NUMERO: z.string().regex(/^\d{8,15}$/).optional().catch(undefined),
+  FOUNDER_PASS: z.enum(["0", "1"]).default("1"),
 });
 
 export const env = esquema.parse({
@@ -37,9 +46,17 @@ export const env = esquema.parse({
   MUX_TOKEN_SECRET: process.env.MUX_TOKEN_SECRET,
   MUX_SIGNING_KEY_ID: process.env.MUX_SIGNING_KEY_ID,
   MUX_SIGNING_PRIVATE_KEY: process.env.MUX_SIGNING_PRIVATE_KEY,
+  MUX_WEBHOOK_SECRET: process.env.MUX_WEBHOOK_SECRET,
   DAILY_API_KEY: process.env.DAILY_API_KEY,
+  DAILY_WEBHOOK_SECRET: process.env.DAILY_WEBHOOK_SECRET,
   DAILY_DOMINIO: process.env.DAILY_DOMINIO,
   DEMO_WEBHOOK_SECRET: process.env.DEMO_WEBHOOK_SECRET || undefined,
+  PROVEEDOR_CORREO: process.env.PROVEEDOR_CORREO || undefined,
+  RESEND_API_KEY: process.env.RESEND_API_KEY,
+  CORREO_REMITENTE: process.env.CORREO_REMITENTE || undefined,
+  CORREO_RESPUESTA: process.env.CORREO_RESPUESTA || undefined,
+  WHATSAPP_NUMERO: process.env.WHATSAPP_NUMERO?.replace(/[\s+()-]/g, "") || undefined,
+  FOUNDER_PASS: process.env.FOUNDER_PASS || undefined,
 });
 
 export const supabaseConfigurado = Boolean(env.NEXT_PUBLIC_SUPABASE_URL && env.NEXT_PUBLIC_SUPABASE_ANON_KEY);

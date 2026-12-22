@@ -10,6 +10,9 @@ export const vivoDemo: AdaptadorVivo = {
   async tokenParticipante({ sala, nombre }) {
     return { url: `https://meet.jit.si/${sala}#userInfo.displayName=%22${encodeURIComponent(nombre)}%22` };
   },
+  async urlGrabacion() {
+    throw new Error("Las salas de prueba no se graban.");
+  },
   async interpretarWebhook() {
     return null;
   },

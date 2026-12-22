@@ -41,9 +41,9 @@ export function Footer() {
         <div className="flex flex-col gap-4 border-t border-white/10 py-6 text-xs text-white/50 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3"><Logo claro /><span>© {new Date().getFullYear()} {MARCA}. Hecho en Latinoamérica.</span></div>
           <nav aria-label="Legales" className="flex gap-5">
-            <Link href="#" className="hover:text-white">Términos</Link>
-            <Link href="#" className="hover:text-white">Privacidad</Link>
-            <Link href="#" className="hover:text-white">Reembolsos</Link>
+            <Link href="/legales/terminos" className="hover:text-white">Términos</Link>
+            <Link href="/legales/privacidad" className="hover:text-white">Privacidad</Link>
+            <Link href="/legales/reembolsos" className="hover:text-white">Reembolsos</Link>
           </nav>
         </div>
       </div>

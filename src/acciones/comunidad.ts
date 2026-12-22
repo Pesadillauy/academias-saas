@@ -44,7 +44,9 @@ export async function participar(form: FormData) {
     const ruta = autor + "/" + clave + ".webp";
     if ((await fotos.upload(ruta, bytes, { contentType: "image/webp" })).error)
       return fallo();
-    if ((await db.from("trabajos").insert({ id: clave, texto, autor })).error) {
+    const slug = String(form.get("rubro") ?? "");
+    const rubro = slug ? (await db.from("rubros").select("id").eq("slug", slug).maybeSingle()).data : null;
+    if ((await db.from("trabajos").insert({ id: clave, texto, autor, ...(rubro ? { rubro_id: rubro.id } : {}) })).error) {
       await fotos.remove([ruta]);
       return fallo();
     }
