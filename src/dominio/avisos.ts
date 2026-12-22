@@ -1,0 +1,32 @@
+import type { TipoAviso } from "./actividad";
+
+export type TipoAvisoCelular = TipoAviso | "mensaje" | "solicitud" | "aceptada";
+export interface AvisoPendiente { tipo: TipoAvisoCelular; actor: string; nombre: string; trabajo: string | null; texto: string | null }
+/** `tema`: un aviso nuevo del mismo tema reemplaza al anterior en vez de amontonarse. */
+export interface AvisoCelular { titulo: string; cuerpo: string; ruta: string; tema: string }
+
+/** Grupos que cada persona puede apagar; coinciden con las columnas de `avisos_preferencias`. */
+export const GRUPOS_AVISOS = [
+  ["mensajes", "Mensajes y pedidos para escribirte"],
+  ["comentarios", "Comentarios, respuestas y menciones"],
+  ["gusta", "Me gusta y reacciones a tus historias"],
+  ["seguidores", "Personas que empiezan a seguirte"],
+] as const;
+
+export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendiente): AvisoCelular {
+  const quien = nombre.trim() || "Alguien";
+  const chat = { ruta: "/mensajes?con=" + actor, tema: "chat-" + actor };
+  const deTrabajo = { ruta: trabajo ? "/trabajo/" + trabajo : "/actividad", tema: `${tipo}-${trabajo ?? actor}` };
+  const conTexto = (accion: string) => ({ titulo: `${quien} ${accion}`, cuerpo: texto ?? "" });
+  switch (tipo) {
+    case "mensaje": return { titulo: quien, cuerpo: texto ?? (trabajo ? "Te compartió un trabajo" : "Te escribió"), ...chat };
+    case "solicitud": return { titulo: quien, cuerpo: "Quiere escribirte", ...chat };
+    case "aceptada": return { titulo: quien, cuerpo: "Aceptó tu pedido. Ya pueden escribirse.", ...chat };
+    case "comentario": return { ...conTexto("comentó tu trabajo"), ...deTrabajo };
+    case "respuesta": return { ...conTexto("respondió tu comentario"), ...deTrabajo };
+    case "mencion": return { ...conTexto("te mencionó"), ...deTrabajo };
+    case "gusta": return { titulo: "PulsoLook", cuerpo: `A ${quien} le gusta tu trabajo`, ...deTrabajo };
+    case "reaccion": return { titulo: "PulsoLook", cuerpo: `${quien} reaccionó ${texto ?? ""} a tu historia`.replace("  ", " "), ruta: "/actividad", tema: "reaccion-" + actor };
+    case "seguidor": return { titulo: "PulsoLook", cuerpo: `${quien} empezó a seguirte`, ruta: "/perfil/" + actor, tema: "seguidor-" + actor };
+  }
+}

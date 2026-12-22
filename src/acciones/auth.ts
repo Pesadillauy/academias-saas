@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { urlSitio } from "@/lib/rutas";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
+import { desactivarCelular } from "./avisos";
 import { destinoSeguro } from "@/lib/destino";
 import { trasIngresar } from "@/lib/gustos";
 import { esProveedor, PROVEEDORES, proveedoresActivos } from "@/lib/proveedores";
@@ -62,6 +63,8 @@ export async function entrarConProveedor(formData: FormData) {
 
 export async function salir() {
   const supabase = await crearClienteServidor();
+  // Quien cierra sesión deja de recibir avisos en ese celular.
+  await desactivarCelular();
   await supabase.auth.signOut();
   redirect("/");
 }

@@ -10,7 +10,7 @@ export default async function Edicion({searchParams}:PageProps<"/perfil/editar">
  const {data:p}=await db.from("perfiles").select("nombre,usuario,bio,ciudad,oficio,especialidades,experiencia").eq("id",user.id).single();
  const err=String((await searchParams).error||"");
  const errores:Record<string,string>={foto:"Revisá las fotos. Usá JPG, PNG o WebP.",ocupado:"El usuario ya está ocupado.",usuario:"Usá de 3 a 30 letras, números, puntos o guiones bajos."};
- return <section className="vista"><Link href="/perfil">‹ Mi perfil</Link><h1 className="my-5">Editar perfil</h1><Link className="panel-link" href="/perfil/editar/estilo">Colores y estilo de tu perfil</Link><Link className="panel-link" href="/perfil/editar/redes">Tus redes, tu página y tu local</Link>
+ return <section className="vista"><Link href="/perfil">‹ Mi perfil</Link><h1 className="my-5">Editar perfil</h1><Link className="panel-link" href="/perfil/editar/estilo">Colores y estilo de tu perfil</Link><Link className="panel-link" href="/perfil/editar/avisos">Avisos en tu celular</Link><Link className="panel-link" href="/perfil/editar/redes">Tus redes, tu página y tu local</Link>
  {!p?<p>La edición aún no está disponible. Volvé a intentarlo en unos minutos.</p>:<form action={editarPerfil} className="redForm">
  {err&&<p role="alert">{errores[err]||"No se pudieron guardar los cambios."}</p>}
  <FotosPerfil/>

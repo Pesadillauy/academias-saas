@@ -2,6 +2,7 @@
 import {revalidatePath} from "next/cache";
 import {redirect} from "next/navigation";
 import {crearClienteServidor} from "@/lib/supabase/servidor";
+import {despacharAvisos} from "@/servicios/avisos";
 import {crearClienteAdmin} from "@/lib/supabase/admin";
 
 async function sesion(){
@@ -17,6 +18,7 @@ export async function mensaje(f:FormData){
  const r=op==="pedir"?await db.from("red_permisos").insert({receptor}):
  op==="aceptado"||op==="rechazado"?await db.from("red_permisos").update({estado:op}).match({emisor:receptor,receptor:user.id}).select().single():null;
  if(!r||r.error)redirect(ruta+"&error=1");
+ despacharAvisos();
  revalidatePath("/mensajes")
 }
 export async function verificar(f:FormData){
