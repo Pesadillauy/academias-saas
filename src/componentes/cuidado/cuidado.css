@@ -56,3 +56,4 @@ p.solo-vos a{text-decoration:underline;text-underline-offset:3px}
 .denuncia :is(select,textarea){display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #343b48;border-radius:12px;background:#0f1216;color:var(--texto);font-size:16px;font-weight:400}
 .denuncia form>div{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:560px){.ayuda-accesos{grid-template-columns:1fr}.denuncia-datos :is(img,video){width:84px;height:108px}.denuncia form>div>*{flex:1 1 100%}}
+.centro-ayuda p.solo-vos{margin-top:16px}
