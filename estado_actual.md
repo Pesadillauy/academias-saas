@@ -7,6 +7,7 @@
 - Alumno: registro/ingreso, mi aprendizaje, aula con módulos bloqueados/desbloqueados, video, quiz corregido en la DB, subida de evidencias, feedback "rehacer", comentarios, notas, sala en vivo embebida.
 - Creador: academia, marca/colores, cursos, módulos, requisitos, editor de quiz, publicar/revisión, cola de entregas, vivos, ingresos y liquidaciones, tier del plan.
 - Pagos: checkout por adaptador (demo, Mercado Pago, Stripe), webhook idempotente, comisión según plan, ledger de saldo con retención de 14 días, reembolsos, suscripciones.
+- Cuotas: hasta 12 en compras únicas por Mercado Pago; el interés lo paga quien compra. Falta conectar la cuenta real (`docs/06-lanzamiento.md`, sección 7).
 - Billetera del docente (`/panel/ingresos`) y retiros en `/admin/liquidaciones`: cuentas de cobro verificadas, mínimo, frecuencia por plan, liquidación en lote y comprobantes. Requiere la migración `0010`.
 
 ## Modo demo
@@ -41,7 +42,7 @@
 - Opiniones (`resenas`): solo quien está inscripto y completó un módulo. El admin puede ocultarlas desde la ficha del curso; el docente no.
 - Catálogo con filtro online o presencial. Requiere `0016_ficha_curso.sql`: sin ella no abren las fichas ni el catálogo.
 - Prueba SQL: `supabase/tests/ficha_curso.sql`.
-- Ideas de la referencia marciamakeup.com que cambian el negocio, sin decidir: seña, cuotas y descuento por transferencia, garantía de 7 días, reserva de servicios, lista de materiales con tienda.
+- Ideas de la referencia marciamakeup.com que cambian el negocio, sin decidir: seña, descuento por transferencia, garantía de 7 días, reserva de servicios, lista de materiales con tienda.
 
 ## Publicidad
 - `/panel/publicidad`: el docente promociona un curso o su academia eligiendo monto por día y duración. Quien paga más por día aparece antes; varias compras de lo mismo se suman. Es ingreso de la plataforma, no toca la billetera.
@@ -65,7 +66,8 @@
 
 ## Pendiente
 **Ahora**
-- Probados en la página: ingreso, inscripción, quiz, publicar trabajo e historia (queda pendiente de revisión), entrega de práctica con foto y su corrección. Falta: videos, mensajes, verificación, compra, billetera, retiros, publicidad y vivos.
+- Probados en la página el 2026-12-22: ingreso, inscripción, quiz, bloqueo de módulos, entrega con foto y su corrección, publicar trabajo e historia, historia aprobada visible para otra cuenta, mensajes con permiso previo, y programar y cancelar un vivo. Falta: tocar Aprobar en `/admin`, videos, verificación, compra, billetera, retiros, publicidad y transmitir un vivo.
+- Antes de abrir al público, cambiar la clave de las cuentas `@demo.com` o borrarlas: está en este repo público, y `CARGAR_DEMO=1` las vuelve a crear en cada publicación.
 
 **Más adelante**
 - Dominio `pulsolook.com`, correo (Resend y DNS), WhatsApp y datos legales. Los textos legales son borradores y los tiene que revisar un abogado. Ver `docs/06-lanzamiento.md`.

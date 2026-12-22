@@ -18,4 +18,5 @@ export function proveedorParaMoneda(moneda: string): ProveedorPago {
   if (env.STRIPE_SECRET_KEY) return "stripe";
   return env.PROVEEDOR_PAGOS;
 }
+export { CUOTAS_MAXIMAS } from "./tipos";
 export type { AdaptadorPagos, EventoPago, ItemCheckout, ProveedorPago } from "./tipos";

@@ -4,6 +4,7 @@ import { cache } from "react";
 import { jsonLd, metadatosPublicos } from "@/lib/seo";
 import { comprarCurso, inscribirme } from "@/acciones/inscripciones";
 import {env} from "@/lib/env";
+import { CUOTAS_MAXIMAS, proveedorParaMoneda } from "@/adaptadores/pagos";
 import {precioCurso} from "@/lib/precios";
 import {firmaPrecio} from "@/dominio/local";
 import { precioTexto } from "@/componentes/catalogo/TarjetaCurso";
@@ -111,6 +112,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
             {precio&&<p className="mb-2 text-sm font-semibold">Curso completo · Pago único</p>}<p className="text-2xl font-semibold">{precio?.texto??precioTexto(c)}</p>{precio?.cambio&&<a className="block mt-2 text-xs underline" target="_blank" rel="noreferrer" href="https://www.exchangerate-api.com">Cambio de referencia · ExchangeRate-API</a>}
             {precio&&<div className="my-4 text-sm space-y-2">
               {env.PROVEEDOR_PAGOS==="demo"&&<p>Pago de prueba. No se realizará ningún cargo.</p>}<p>Incluye todas las clases del curso. Sin mensualidad ni cargos por clase.</p>
+              {proveedorParaMoneda(precio.base.moneda) === "mercadopago" && <p>Pagá en hasta {CUOTAS_MAXIMAS} cuotas con tarjeta de crédito en Mercado Pago. Si tienen interés, ves el total antes de confirmar.</p>}
               {c.beneficios_compra?.length>0&&<><strong>Extras incluidos con la compra</strong><ul>{c.beneficios_compra.map((b:string,i:number)=><li key={i} className="mt-1 break-words">✓ {b}</li>)}</ul></>}
             </div>}
             <div className="mt-4 space-y-2">

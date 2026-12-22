@@ -37,7 +37,14 @@ La app envía: compra confirmada, práctica aprobada o a rehacer, y Founder Pass
 - `WHATSAPP_NUMERO`: código de país y número, solo dígitos (`5989…`). Vacío, el botón no aparece.
 - El pase guarda el período de 3 meses. No cambia el plan ni la comisión, y no cobra nada al vencer.
 
-## 7. Legales
+## 7. Cobros con Mercado Pago y cuotas
+1. Variables: `PROVEEDOR_PAGOS=mercadopago`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`.
+2. Webhook en Mercado Pago (Tus integraciones, Webhooks): `SITIO/api/webhooks/pagos/mercadopago`, eventos de pagos y suscripciones.
+3. Probar primero con las credenciales y tarjetas de prueba. Antes de cobrar de verdad, compensar en el libro las ventas simuladas.
+
+Las compras únicas admiten hasta 12 cuotas (`CUOTAS_MAXIMAS`). Mercado Pago muestra las que permite cada tarjeta. El interés, si hay, lo paga quien compra y no toca lo que cobra el docente. Ofrecer cuotas sin interés se activa en la cuenta de Mercado Pago y ese costo sí se descuenta de la venta. Los planes se cobran todos los meses, sin cuotas.
+
+## 8. Legales
 Textos en `src/contenido/legales.ts`. Son un borrador: los tiene que revisar un abogado antes de vender. `LEGAL_TITULAR`, `LEGAL_IDENTIFICACION`, `LEGAL_DOMICILIO` y `LEGAL_CORREO` completan los datos; mientras falte alguno, las páginas muestran "Versión preliminar". Al cambiar un texto, actualizar `VERSION_LEGAL`.
 
 Suponen ley uruguaya. Las comisiones y los plazos salen de la tabla `planes`.
