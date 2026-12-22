@@ -19,7 +19,7 @@ export default async function PublicidadPanel({ searchParams }: PageProps<"/pane
   const sp = await searchParams;
   const { supabase, academia, academias } = await contextoConAcademia(primerValor(sp.academia));
   const reglas = await reglasPublicidad();
-  const encabezado = <><Encabezado titulo="Publicidad" subtitulo="Mostrá tu curso o tu academia en la página principal. Quien paga más por día aparece primero." /><Avisos sp={sp} /></>;
+  const encabezado = <><Encabezado titulo="Publicidad" subtitulo="Mostrá tu curso o tu academia en la página principal. Quien paga más por día aparece primero, y cada persona ve antes lo de los rubros que le interesan." /><Avisos sp={sp} /></>;
   if (!reglas) return <>{encabezado}<Vacio titulo="La publicidad todavía no está disponible" texto="Estamos terminando de activarla." /></>;
 
   const [{ data: cs }, { data: ps }, { data: lg }] = await Promise.all([
@@ -97,7 +97,7 @@ export default async function PublicidadPanel({ searchParams }: PageProps<"/pane
               <Tarjeta className="order-first p-5 lg:order-none">
                 <h2 className="font-semibold">Revisá y pagá</h2>
                 <p className="mt-4 text-3xl font-semibold">Puesto {puestoEstimado(lugares, objetivo, diario)}</p>
-                <p className="mt-1 text-sm text-suave">Es el puesto de hoy. Puede bajar si otra persona paga más por día.</p>
+                <p className="mt-1 text-sm text-suave">Es el puesto general de hoy. Quien se interesa por tu rubro te ve antes que a los de otros rubros. Puede bajar si otra persona paga más por día.</p>
                 <dl className="mt-4 divide-y divide-borde text-sm">
                   <div className="flex justify-between gap-4 py-2"><dt className="text-suave">Se muestra</dt><dd className="min-w-0 break-words text-right font-medium">{titulo}</dd></div>
                   <div className="flex justify-between gap-4 py-2"><dt className="text-suave">Duración</dt><dd className="text-right font-medium">{dias} días desde que se confirma el pago</dd></div>

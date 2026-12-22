@@ -6,6 +6,7 @@ import { urlSitio } from "@/lib/rutas";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 import { destinoSeguro } from "@/lib/destino";
+import { trasIngresar } from "@/lib/gustos";
 const conError = (ruta: string, msg: string, siguiente: string) =>
   `${ruta}?error=${encodeURIComponent(msg)}&siguiente=${encodeURIComponent(siguiente)}`;
 
@@ -16,7 +17,7 @@ export async function ingresar(formData: FormData) {
   const supabase = await crearClienteServidor();
   const { error } = await supabase.auth.signInWithPassword({ email: datos.data.email, password: datos.data.clave });
   if (error) redirect(conError("/ingresar", "Email o contraseña incorrectos", siguiente));
-  redirect(siguiente);
+  redirect(await trasIngresar(supabase, siguiente));
 }
 
 export async function registrarse(formData: FormData) {
@@ -33,7 +34,7 @@ export async function registrarse(formData: FormData) {
   });
   if (error) redirect(conError("/registro", error.message, siguiente));
   if (!data.session) redirect(`/ingresar?ok=${encodeURIComponent("Te enviamos un email para confirmar tu cuenta")}`);
-  redirect(siguiente);
+  redirect(await trasIngresar(supabase, siguiente));
 }
 
 const PROVEEDORES = { google: "Google", apple: "Apple" } as const;

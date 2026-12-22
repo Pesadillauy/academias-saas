@@ -15,6 +15,7 @@ const TRAZOS = {
   play: "M8 5l11 7-11 7z",
   pausa: "M8 5v14M16 5v14",
   opciones: "M5 12h.01M12 12h.01M19 12h.01",
+  listo: "M5 12.5l4.5 4.5L19 7.5",
   flecha: "M9 5l7 7-7 7",
 } as const;
 export type NombreIcono = keyof typeof TRAZOS;

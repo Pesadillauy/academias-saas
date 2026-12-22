@@ -6,6 +6,7 @@ import { relacion } from "@/acciones/red";
 import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
 import { Reintentar } from "@/componentes/comun/Reintentar";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
+import { Vista } from "@/componentes/comun/Vista";
 import { Historias } from "@/componentes/red/Historias";
 import { BotonPista } from "@/componentes/red/Musica";
 import { Publicar } from "@/componentes/red/Publicar";
@@ -13,6 +14,7 @@ import { Avatar } from "@/componentes/ui/Avatar";
 import { Icono } from "@/componentes/ui/Icono";
 import { haceCuanto } from "@/dominio/fecha";
 import { listarRubros } from "@/lib/catalogo";
+import { misGustos } from "@/lib/gustos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 type Persona = { nombre: string; avatar_url: string | null };
@@ -39,12 +41,16 @@ export async function Muro({sp,compacto=false,perfil,guardados=false,trabajo}:{p
   const siguiendo=sp.siguiendo==="1"&&!perfil?((await db.from("red_seguidores").select("destino").eq("actor",user.id)).data??[]).map(r=>r.destino as string):null;
   const rubros=await listarRubros();
   const rubro=rubros.find(r=>r.slug===sp.rubro);
+  // "Para vos": el orden lo decide la base según los gustos. Sin gustos, sin la migración 0017 o con un filtro, lo más nuevo primero.
+  const paraVos=!perfil&&!trabajo&&!guardados&&!tag&&!rubro&&!siguiendo&&(await misGustos()).length>0
+    ?(await db.rpc("trabajos_para_mi",{p_desde:(pagina-1)*10,p_limite:11})).data as {id:string}[]|null:null;
   const armar=(conRubro:boolean)=>{
   const consulta=db.from("trabajos")
     .select(
       "id,autor,texto,creado,"+(conRubro?"rubro_id,":"")+"perfiles!trabajos_autor_fkey(nombre,avatar_url),respuestas!respuestas_trabajo_fkey(id,autor,texto,creado,perfiles!respuestas_autor_fkey(nombre,avatar_url)),aplausos!aplausos_trabajo_fkey(autor)",
     )
     ;
+  if(paraVos)return consulta.in("id",paraVos.map(t=>t.id)).order("creado",{referencedTable:"respuestas"}).returns<Trabajo[]>();
   if(trabajo)consulta.eq("id",trabajo);
   if(guardados)consulta.in("id",ids.length?ids:["00000000-0000-0000-0000-000000000000"]);
   else if(perfil)consulta.eq("autor",perfil);
@@ -61,6 +67,7 @@ export async function Muro({sp,compacto=false,perfil,guardados=false,trabajo}:{p
   // Base sin la migración 0012: el feed sigue funcionando sin rubros.
   const conRubros = error?.code !== "42703";
   if (!conRubros) ({ data, error } = await armar(false));
+  if (paraVos && data) data = paraVos.flatMap((p) => data!.find((t) => t.id === p.id) ?? []);
   const lista = data?.slice(0, 10) ?? [];
   const rutas = lista.map((t) => t.autor + "/" + t.id + ".webp");
   const fotos = rutas.length
@@ -77,8 +84,11 @@ export async function Muro({sp,compacto=false,perfil,guardados=false,trabajo}:{p
   // Rubros con cursos publicados: desde cada trabajo se llega a aprender esa técnica.
   const conCursos = new Set(((await db.from("cursos").select("rubro_id").eq("estado", "publicado").in("rubro_id", lista.flatMap((t) => t.rubro_id ?? []))).data ?? []).map((c) => c.rubro_id));
   const base = compacto ? "/?" : "/comunidad?";
+  // Mirar un rubro o abrir un trabajo enseña qué le interesa.
+  const mirado = rubro?.slug ?? (trabajo && lista[0]?.autor !== user.id ? rubros.find((r) => r.id === lista[0]?.rubro_id)?.slug : undefined);
   return (
     <div className={solo || compacto ? "muro" : "vista muro"}>
+      {mirado && <Vista rubro={mirado} cuenta />}
       {!compacto && !solo && <h1>Comunidad</h1>}
       {!solo && <Historias uid={user.id} modo="circulos" nombre={yo?.nombre} foto={yo?.avatar_url} publicar={base + "publicar=historia"} />}
       {!solo && !error && <Publicar nombre={yo?.nombre ?? ""} foto={yo?.avatar_url} rubros={conRubros ? rubros.map((r) => ({ slug: r.slug, nombre: r.nombre_corto || r.nombre })) : []} rubro={rubro?.slug} extras={!sinExtras} abrir={publicar} />}

@@ -103,6 +103,19 @@ h2+.fila,.fila:first-child{border-top:0}
 .comentar{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--borde)}
 main .comentar input[name=texto]{flex:1;min-width:0;background:transparent;border:0;padding:0 6px;font-size:14px}.comentar button{border:0;background:none;color:var(--electrico);font-weight:700}
 
+/* Intereses */
+.fila.gustos{border:1px solid var(--oro);border-radius:18px;padding:10px 16px}.fila.gustos strong{color:var(--oro)}
+.intereses>p{color:var(--suave);max-width:56ch;margin-top:8px}.intereses>p[role=alert]{color:#ff9797}
+.intereses fieldset{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:22px}
+.intereses label{position:relative;display:flex;align-items:flex-end;aspect-ratio:1;border-radius:16px;padding:14px;background:var(--tarjeta) center/cover;font-weight:700;cursor:pointer}
+.intereses label:hover{outline:2px solid #3b4352;outline-offset:2px}
+.intereses label:has(:checked){outline:3px solid var(--electrico);outline-offset:2px}.intereses label:has(:focus-visible){outline:3px solid var(--texto);outline-offset:2px}
+.intereses label input{position:absolute;opacity:0}
+.intereses label i{position:absolute;right:10px;top:10px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px solid #fffc;background:#0b0c0e80;color:transparent}
+.intereses label :checked+i{background:var(--electrico);border-color:var(--electrico);color:var(--tinta)}
+.intereses-pie{display:flex;align-items:center;gap:8px;margin:24px 0 16px}.intereses-pie button{min-height:46px;padding:0 24px;font-weight:600}
+.intereses small{display:block;max-width:60ch;font-size:13px;line-height:1.5;color:var(--suave)}
+
 /* Explorar */
 .descubrir input[type=search]{width:100%;min-height:48px;border:1px solid var(--borde);border-radius:14px;padding:0 16px;margin-bottom:14px;font-size:16px}
 .cuadricula{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
