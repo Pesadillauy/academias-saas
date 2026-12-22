@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { cambiarCompartir, decidirRecomendacion } from "@/acciones/curriculum";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
@@ -7,13 +7,13 @@ import { FormularioCurriculum } from "@/componentes/curriculum/FormularioCurricu
 import { MensajeError, Tarjeta } from "@/componentes/ui/basicos";
 import { normalizarCurriculum } from "@/dominio/curriculum";
 import { conBase } from "@/lib/rutas";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import { firmarFotos } from "@/lib/trabajos";
 
 export const metadata = { title: "Tu currículum" };
 
 export default async function EditarCurriculum({ searchParams }: PageProps<"/perfil/editar/curriculum">) {
-  const db = await crearClienteServidor(), { data: { user } } = await db.auth.getUser();
+  const db = await crearClienteServidor(), user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/perfil/editar/curriculum");
   const [{ data: cv, error: sinTabla }, { data: p }, { data: certificados }, { data: trabajos }, { data: recomendaciones }, sp] = await Promise.all([
     db.from("curriculos").select("codigo,compartido,datos,actualizado_en").maybeSingle(),

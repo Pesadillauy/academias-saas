@@ -1,11 +1,11 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
 import { TarjetaOportunidad } from "@/componentes/oportunidades/Tarjeta";
 import { esTipo, porCercania, TIPOS } from "@/dominio/oportunidades";
 import { listarRubros } from "@/lib/catalogo";
 import { buscarOportunidades, miZona } from "@/lib/oportunidades";
 import { metadatosPublicos } from "@/lib/seo";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = metadatosPublicos({ titulo: "Modelos y trabajo", descripcion: "Sumate como modelo para prácticas de corte, color, uñas y estética, o encontrá empleo y alquiler de sillón en tu zona.", ruta: "/oportunidades" });
 const POR_PAGINA = 24;
@@ -15,7 +15,7 @@ export default async function Oportunidades({ searchParams }: PageProps<"/oportu
   const uno = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string).slice(0, 70) : "");
   const tipo = esTipo(sp.tipo) ? sp.tipo : undefined, rubro = uno("rubro"), donde = uno("donde");
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   const [rubros, lista, zona] = await Promise.all([listarRubros(), buscarOportunidades(db, { tipo, rubro, donde }), miZona(db, user)]);
   const ruta = (cambio: Record<string, string>) => {
     const q = new URLSearchParams(Object.entries({ tipo: tipo ?? "", rubro, donde, ...cambio }).filter(([, v]) => v));

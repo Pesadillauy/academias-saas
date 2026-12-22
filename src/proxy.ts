@@ -24,7 +24,9 @@ export async function proxy(request: NextRequest) {
     },
   });
 
-  const { data } = await supabase.auth.getUser();
+  // Comprueba la firma acá mismo y renueva la sesión si venció. Corre en cada pedido: no tiene que salir a consultar.
+  const { data } = await supabase.auth.getClaims();
+  const uid = data?.claims.sub;
   const opciones = { path: process.env.NEXT_PUBLIC_BASE_PATH || "/", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" } as const;
   const idioma = RUTA_IDIOMA.exec(request.nextUrl.pathname)?.[1];
   if (idioma) {
@@ -32,13 +34,13 @@ export async function proxy(request: NextRequest) {
     destino.pathname = request.nextUrl.pathname.slice(3) || "/";
     if (VISTA_PREVIA.test(request.headers.get("user-agent") ?? "")) return NextResponse.rewrite(destino);
     // Queda guardado también en la cuenta, para sus correos y avisos.
-    if (data.user) await supabase.from("idiomas_perfil").upsert({ perfil_id: data.user.id, idioma });
+    if (uid) await supabase.from("idiomas_perfil").upsert({ perfil_id: uid, idioma });
     const vuelta = NextResponse.redirect(destino);
     vuelta.cookies.set(COOKIE_IDIOMA, idioma, { ...opciones, maxAge: 31536000 });
     return vuelta;
   }
   const privada = RUTAS_PRIVADAS.some((r) => request.nextUrl.pathname.startsWith(r));
-  if (privada && !data.user) {
+  if (privada && !uid) {
     const destino = request.nextUrl.clone();
     destino.pathname = "/ingresar"; destino.search = "";
     destino.searchParams.set("siguiente", request.nextUrl.pathname + request.nextUrl.search);
@@ -46,9 +48,9 @@ export async function proxy(request: NextRequest) {
   }
   // Invitaciones: el enlace queda anotado hasta que se registre, salvo que acá ya haya entrado una cuenta.
   const conocido = request.cookies.has(COOKIE_CUENTA);
-  if (data.user && !conocido) respuesta.cookies.set(COOKIE_CUENTA, "1", { ...opciones, maxAge: 31536000 });
+  if (uid && !conocido) respuesta.cookies.set(COOKIE_CUENTA, "1", { ...opciones, maxAge: 31536000 });
   const codigo = /^\/invitacion\/([a-f0-9]{10})$/.exec(request.nextUrl.pathname)?.[1];
-  if (codigo && !data.user && !conocido) respuesta.cookies.set(COOKIE_INVITACION, codigo, { ...opciones, maxAge: 2592000 });
+  if (codigo && !uid && !conocido) respuesta.cookies.set(COOKIE_INVITACION, codigo, { ...opciones, maxAge: 2592000 });
   return respuesta;
 }
 

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Muro } from "@/componentes/comun/Muro";

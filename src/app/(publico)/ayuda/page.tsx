@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { Icono } from "@/componentes/ui/Icono";
 import { partes, PREGUNTAS, sinEnlaces } from "@/contenido/ayuda";
 import { enlaceWhatsapp } from "@/lib/contacto";

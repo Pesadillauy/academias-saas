@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import type { ReactNode } from "react";
 import { Avatar } from "@/componentes/ui/Avatar";
 import type { Ficha } from "@/dominio/ficha";

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { EditorAgenda } from "@/componentes/turnos/EditorAgenda";
 import { AGENDA_NUEVA, MONEDAS, type Agenda } from "@/dominio/turnos";
 import { monedaLocal } from "@/lib/precios";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata: Metadata = { title: "Servicios y horarios" };
 
@@ -13,7 +13,7 @@ type Fila = Omit<Agenda, "servicios" | "horarios" | "cerrados" | "aclaracion"> &
 };
 
 export default async function AjustesAgenda({ searchParams }: PageProps<"/agenda/ajustes">) {
-  const { de } = await searchParams, db = await crearClienteServidor(), { data: { user } } = await db.auth.getUser();
+  const { de } = await searchParams, db = await crearClienteServidor(), user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/agenda/ajustes");
   const { data: academias } = await db.from("academias").select("id,nombre").eq("propietario_id", user.id).order("creado_en");
   const academia = de === "academia" ? academias?.[0] : academias?.find((a) => a.id === de);

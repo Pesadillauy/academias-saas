@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- URLs firmadas que vencen */
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { abrirConversacion, enviarMensaje } from "@/acciones/mensajes";
 import { avisosCambiaron } from "@/componentes/comun/Avisos";

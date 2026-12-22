@@ -23,16 +23,17 @@ const NADIE = ["00000000-0000-0000-0000-000000000000"];
 
 /** Una página del muro lista para dibujar. La base decide qué puede ver cada persona. */
 export async function paginaMuro(db: SupabaseClient, yo: string, f: FiltroMuro, pagina: number): Promise<PaginaMuro> {
-  const [rubros, { data: guardadosDB }, { data: seguidosDB }] = await Promise.all([
+  const [rubros, { data: guardadosDB }, { data: seguidosDB }, gustos] = await Promise.all([
     listarRubros(),
     db.from("red_guardados").select("trabajo").eq("actor", yo),
     db.from("red_seguidores").select("destino").eq("actor", yo),
+    misGustos(),
   ]);
   const guardados = (guardadosDB ?? []).map((r) => r.trabajo as string);
   const sigo = new Set((seguidosDB ?? []).map((r) => r.destino as string));
   const rubro = rubros.find((r) => r.slug === f.rubro);
   // "Para vos": el orden lo decide la base según los gustos. Sin gustos o con un filtro, lo más nuevo primero.
-  const paraVos = !f.perfil && !f.trabajo && !f.guardados && !f.recetas && !f.tag && !rubro && !f.siguiendo && (await misGustos()).length > 0
+  const paraVos = !f.perfil && !f.trabajo && !f.guardados && !f.recetas && !f.tag && !rubro && !f.siguiendo && gustos.length > 0
     ? (await db.rpc("trabajos_para_mi", { p_desde: (pagina - 1) * POR_PAGINA, p_limite: POR_PAGINA + 1 })).data as { id: string }[] | null : null;
 
   let consulta = db.from("trabajos").select(SELECT_TRABAJO).order("creado", { referencedTable: "respuestas" });

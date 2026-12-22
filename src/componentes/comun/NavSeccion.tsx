@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { usePathname } from "next/navigation";
 
 /** Menú lateral del panel docente y de administración; en el celular se desliza. */

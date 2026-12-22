@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { Suspense } from "react";
 import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
 import { Reintentar } from "@/componentes/comun/Reintentar";
@@ -12,7 +12,7 @@ import { Icono } from "@/componentes/ui/Icono";
 import { listarRubros } from "@/lib/catalogo";
 import { sinBloqueados } from "@/lib/bloqueos";
 import { misGustos } from "@/lib/gustos";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Explorar" };
 const POR_PAGINA = 24;
@@ -23,7 +23,7 @@ export default async function Descubrir({ searchParams }: PageProps<"/descubrir"
   const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
   const pagina = Math.max(1, Math.min(1000, parseInt(String(sp.p), 10) || 1));
   const db = await crearClienteServidor();
-  const [rubros, { data: { user } }] = await Promise.all([listarRubros(), db.auth.getUser()]);
+  const [rubros, user] = await Promise.all([listarRubros(), usuarioActual()]);
   const rubro = rubros.find((r) => r.slug === sp.rubro);
   const texto = q.replace(/[%_\\]/g, "\\$&");
   const patron = `"%${q.replace(/^@/, "").replace(/["\\%]/g, "").replace(/_/g, "\\\\_")}%"`;

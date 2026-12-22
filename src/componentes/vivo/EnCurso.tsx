@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+﻿import Link from "@/componentes/ui/Enlace";
 import {crearClienteServidor} from "@/lib/supabase/servidor";
 export async function EnCurso({cursos}:{cursos:string[]}){
  if(!cursos.length)return null;

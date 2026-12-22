@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import Image from "next/image";
 import { conBase } from "@/lib/rutas";
 import { crearClienteServidor } from "@/lib/supabase/servidor";

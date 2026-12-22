@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { guardarMentoria } from "@/acciones/mentoria";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";

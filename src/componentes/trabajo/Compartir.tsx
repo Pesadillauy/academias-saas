@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useEffect, useRef, useState } from "react";
 import { enviarMensaje, misContactos, type Contacto } from "@/acciones/mensajes";
 import { Avatar } from "@/componentes/ui/Avatar";

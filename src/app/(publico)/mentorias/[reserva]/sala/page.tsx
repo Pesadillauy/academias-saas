@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound, redirect } from "next/navigation";
 import { adaptadorVivo } from "@/adaptadores/vivo";
 import { Llamada } from "@/componentes/mentoria/Llamada";
@@ -7,7 +7,7 @@ import "@/componentes/mentoria/mentoria.css";
 import { cierreSala, situacion } from "@/dominio/mentoria";
 import { env } from "@/lib/env";
 import { archivosReserva, reservaPorId } from "@/lib/mentorias";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Videollamada", robots: { index: false } };
 
@@ -15,7 +15,7 @@ export const metadata = { title: "Videollamada", robots: { index: false } };
 export default async function SalaMentoria({ params }: PageProps<"/mentorias/[reserva]/sala">) {
   const { reserva: id } = await params;
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect(`/ingresar?siguiente=/mentorias/${id}/sala`);
   const r = await reservaPorId(db, id, user.id);
   if (!r) notFound();

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useRef, useState } from "react";
 import { borrarTrabajo, editarTrabajo, fijarTrabajo, guardar, gustar, seguir } from "@/acciones/interactuar";
 import { Denunciar } from "@/componentes/cuidado/Denunciar";

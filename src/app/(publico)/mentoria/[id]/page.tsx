@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { reservarMentoria } from "@/acciones/mentoria";
@@ -16,7 +16,7 @@ import { cobrosDePrueba } from "@/lib/env";
 import { huecos, ofertaMentoria } from "@/lib/mentorias";
 import { precioCurso } from "@/lib/precios";
 import { metadatosPublicos } from "@/lib/seo";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 const cargar = cache(async (id: string) => (/^[0-9a-f-]{36}$/i.test(id) ? ofertaMentoria(await crearClienteServidor(), id) : null));
 
@@ -33,7 +33,7 @@ export default async function Mentoria({ params, searchParams }: PageProps<"/men
   const o = await cargar(id);
   if (!o) notFound();
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   const propia = user?.id === o.docente_id;
   const [precio, libres] = await Promise.all([precioCurso(o), user && !propia ? huecos(db, { mentoria: id }) : []]);
   const p = o.perfiles;

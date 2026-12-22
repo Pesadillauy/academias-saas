@@ -1,5 +1,5 @@
 import { NavSeccion } from "@/componentes/comun/NavSeccion";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 const enlaces = [
   { href: "/vender", texto: "Resumen" },
@@ -12,7 +12,7 @@ const enlaces = [
 /** Sin tienda creada, /vender es una página pública que cuenta cómo funciona. */
 export default async function LayoutVender({ children }: LayoutProps<"/vender">) {
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   const { data } = user ? await db.from("vendedores").select("id").eq("perfil_id", user.id).maybeSingle() : { data: null };
   if (!data) return children;
   return (

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { ActivarAvisos } from "@/componentes/avisos/ActivarAvisos";
 import { BotonSeguir } from "@/componentes/trabajo/BotonSeguir";
@@ -9,7 +9,7 @@ import { agruparAvisos, quienes, rutaTurno, tramo, type Aviso, type GrupoAvisos 
 import { PUNTOS_ACADEMIA, PUNTOS_PERSONA } from "@/dominio/invitaciones";
 import { haceCuanto } from "@/dominio/fecha";
 import { diaDe, horaDe, nombreDia } from "@/dominio/turnos";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Actividad" };
 
@@ -42,7 +42,7 @@ function frase(g: GrupoAvisos): React.ReactNode {
 
 export default async function Actividad() {
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/actividad");
   const { data, error } = await db.from("red_actividad")
     .select("id,tipo,actor,trabajo,oportunidad,oportunidades(titulo),creado,leido,perfiles!red_actividad_actor_fkey(nombre,avatar_url),trabajos(autor),respuestas(texto),reaccion,turnos(servicio,inicia,turnos_agendas(zona))")

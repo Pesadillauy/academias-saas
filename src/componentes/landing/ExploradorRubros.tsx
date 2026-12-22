@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { conBase } from "@/lib/rutas";
 import { IconoFlecha, IconoRubro } from "./Iconos";

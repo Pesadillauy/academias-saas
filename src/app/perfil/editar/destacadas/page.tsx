@@ -1,8 +1,8 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { guardarDestacada } from "@/acciones/historias";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Historias destacadas" };
 const ERRORES: Record<string, string> = { nombre: "Poné un nombre para el grupo.", elegir: "Elegí al menos una historia.", guardar: "No pudimos guardarlo. Volvé a intentarlo." };
@@ -11,7 +11,7 @@ const ERRORES: Record<string, string> = { nombre: "Poné un nombre para el grupo
 export default async function EditarDestacadas({ searchParams }: PageProps<"/perfil/editar/destacadas">) {
   const sp = await searchParams;
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/perfil/editar/destacadas");
   const { data, error } = await db.from("red_medios").select("id,titulo,archivo,destacada,creado").match({ autor: user.id, tipo: "historia", estado: "visible" }).order("creado", { ascending: false }).limit(100);
   const lista = data ?? [];

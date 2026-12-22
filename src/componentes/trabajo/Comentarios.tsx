@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useState, type RefObject } from "react";
 import { borrarComentario, comentar } from "@/acciones/interactuar";
 import { Denunciar } from "@/componentes/cuidado/Denunciar";

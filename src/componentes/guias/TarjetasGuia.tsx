@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { minutosLectura, type Guia } from "@/contenido/guias";
 import { conBase } from "@/lib/rutas";
 

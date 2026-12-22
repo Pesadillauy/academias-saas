@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { relacion } from "@/acciones/red";
 import { Denunciar } from "@/componentes/cuidado/Denunciar";
@@ -9,7 +9,7 @@ import { Avatar } from "@/componentes/ui/Avatar";
 import { Icono } from "@/componentes/ui/Icono";
 import { haceCuanto } from "@/dominio/fecha";
 import { leerMensajes } from "@/lib/mensajes";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Mensajes" };
 
@@ -19,7 +19,7 @@ interface Renglon { persona: string; texto: string | null; trabajo: string | nul
 export default async function Mensajes({ searchParams }: PageProps<"/mensajes">) {
   const sp = await searchParams;
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   const con = typeof sp.con === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(sp.con) ? sp.con : "";
   if (!user) redirect("/ingresar?siguiente=" + encodeURIComponent("/mensajes" + (con && "?con=" + con)));
   return con && con !== user.id ? <Conversacion db={db} yo={user.id} con={con} error={!!sp.error} /> : <Bandeja db={db} />;

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { primerValor } from "@/componentes/creador/contexto";
@@ -10,14 +10,14 @@ import { BotonLink, Encabezado, Etiqueta, Vacio } from "@/componentes/ui/basicos
 import { ETIQUETA, situacion } from "@/dominio/mentoria";
 import { ofertasMentoria, reservasDe } from "@/lib/mentorias";
 import { metadatosPublicos } from "@/lib/seo";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata: Metadata = metadatosPublicos({ titulo: "Mentorías uno a uno", descripcion: "Videollamadas privadas con profesionales que miran tu trabajo y te dicen qué mejorar.", ruta: "/mentorias" });
 
 export default async function Mentorias({ searchParams }: PageProps<"/mentorias">) {
   const sp = await searchParams, rubro = primerValor(sp.rubro);
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   const [ofertas, mias] = await Promise.all([ofertasMentoria(db), user ? reservasDe(db, user.id, "alumno") : []]);
   const ahora = new Date().getTime();
   const reservas = mias.map((r) => ({ ...r, s: situacion(r, ahora) })).filter((r) => r.s !== "vencida");

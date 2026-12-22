@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { cache } from "react";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { codigoValido, COOKIE_CUENTA } from "@/dominio/invitaciones";
 import { metadatosPublicos } from "@/lib/seo";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 interface Anfitrion { id: string; nombre: string; usuario: string | null; avatar_url: string | null }
 
@@ -27,8 +27,7 @@ export async function generateMetadata({ params }: PageProps<"/invitacion/[codig
 /** Adonde llega quien abre un enlace de invitación. El código lo guarda proxy.ts. */
 export default async function Invitacion({ params }: PageProps<"/invitacion/[codigo]">) {
   const { codigo } = await params;
-  const db = await crearClienteServidor();
-  const [a, { data: { user } }, galletas] = await Promise.all([quienInvita(codigo), db.auth.getUser(), cookies()]);
+  const [a, user, galletas] = await Promise.all([quienInvita(codigo), usuarioActual(), cookies()]);
   const nombre = a?.nombre.trim() || "Alguien";
   if (user) return (
     <section className="vista recibir">

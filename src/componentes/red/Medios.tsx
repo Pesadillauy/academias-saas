@@ -1,11 +1,11 @@
-import Link from "next/link";
-import {crearClienteServidor} from "@/lib/supabase/servidor";
+import Link from "@/componentes/ui/Enlace";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import {moderarMedio,verificar} from "@/acciones/social";
 import {Denunciar} from "@/componentes/cuidado/Denunciar";
 import {conBase} from "@/lib/rutas";
 import {pistas} from "@/lib/pistas";
 export async function Medios({revision=false,video=false}:{revision?:boolean;video?:boolean}){
- const db=await crearClienteServidor(),{data:{user}}=await db.auth.getUser();
+ const db=await crearClienteServidor(),user = await usuarioActual();
  if(!user)return null;
  let consulta=db.from("red_medios").select("id,autor,titulo,tipo,archivo,estado,visible_desde,musica,lugar,enlace,etiqueta,permiso_imagen,perfiles!red_medios_autor_fkey(nombre)").order("creado",{ascending:false});
  if(revision)consulta=consulta.eq("estado","pendiente");
@@ -36,7 +36,7 @@ export async function Medios({revision=false,video=false}:{revision?:boolean;vid
 }
 export async function Verificaciones(){
  const db=await crearClienteServidor();
- const {data:{user}}=await db.auth.getUser();
+ const user = await usuarioActual();
  const {data}=await db.from("red_verificacion").select("perfil,tipo,respaldo,estado").in("estado",["pendiente","aprobada"]);
  return data?.map(v=><form key={v.perfil} action={verificar} className="redTabs"><input type="hidden" name="perfil" value={v.perfil}/><Link href={"/perfil/"+v.perfil}>{v.tipo} · {v.estado}</Link><p className="break-all">{v.respaldo}</p>{v.perfil===user?.id?<small>Es tu propia solicitud: la tiene que revisar otro administrador.</small>:<>{v.estado==="pendiente"&&<button name="estado" value="aprobada">Verificar</button>}<button name="estado" value="rechazada">{v.estado==="pendiente"?"Rechazar":"Revocar"}</button></>}</form>)
 }

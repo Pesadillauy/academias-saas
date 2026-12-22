@@ -1,6 +1,6 @@
 import { CierreVivo } from "@/componentes/marca/CierreVivo";
 import { Alumno } from "@/componentes/vivo/Alumno";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound } from "next/navigation";
 import { hayReparto } from "@/adaptadores/reparto";
 import { adaptadorVivo } from "@/adaptadores/vivo";

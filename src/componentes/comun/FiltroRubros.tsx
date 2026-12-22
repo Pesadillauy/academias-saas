@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import type { Rubro } from "@/lib/tipos";
 
 /** Filtro horizontal del feed. Los rubros salen de la base. */

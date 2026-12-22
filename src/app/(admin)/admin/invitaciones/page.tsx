@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { anularInvitacion } from "@/acciones/admin";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { Boton, Encabezado, Etiqueta, Tarjeta, Vacio } from "@/componentes/ui/basicos";

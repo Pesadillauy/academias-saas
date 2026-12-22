@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { usePathname } from "next/navigation";
 import { Icono } from "@/componentes/ui/Icono";
 import { conBase } from "@/lib/rutas";

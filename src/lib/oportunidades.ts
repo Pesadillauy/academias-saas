@@ -1,6 +1,7 @@
 import "server-only";
-import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import type { Usuario } from "@/lib/supabase/servidor";
 import { paisValido, sinTildes, type Oportunidad, type TipoOportunidad } from "@/dominio/oportunidades";
 
 /** Sin cuenta la base no entrega quién publicó: autor_id se pide aparte. */
@@ -36,7 +37,7 @@ export async function misPublicadas(db: SupabaseClient, uid: string) {
 }
 
 /** De dónde es quien mira: su perfil o, sin cuenta, el país que dedujo el navegador. */
-export async function miZona(db: SupabaseClient, user: User | null): Promise<{ ciudad: string | null; pais: string | null }> {
+export async function miZona(db: SupabaseClient, user: Usuario | null): Promise<{ ciudad: string | null; pais: string | null }> {
   const { data } = user ? await db.from("perfiles").select("ciudad,pais").eq("id", user.id).maybeSingle() : { data: null };
   return { ciudad: data?.ciudad?.trim() || null, pais: paisValido(data?.pais) ?? paisValido((await cookies()).get("academia_region")?.value) };
 }

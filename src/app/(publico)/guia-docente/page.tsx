@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { BotonImprimir } from "@/componentes/armador/BotonImprimir";
 import { DibujoToma } from "@/componentes/armador/DibujoToma";
 import { CUIDADOS, consejosDe, DE_PRESENCIAL_A_ONLINE, LO_QUE_ESPERAMOS, PARA_GRABAR, SI_NO_QUERES_GRABAR, TOMAS } from "@/contenido/ensenar";

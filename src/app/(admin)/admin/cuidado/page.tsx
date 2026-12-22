@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { levantarSuspension, resolverDenuncia, revisarTrabajo } from "@/acciones/cuidado";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { Encabezado, Vacio } from "@/componentes/ui/basicos";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { ListaModulos } from "@/componentes/aula/ListaModulos";
 import { ProveedorTema } from "@/componentes/tema/ProveedorTema";
 import { cargarAula } from "@/lib/aula";

@@ -1,8 +1,8 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { FormularioAyuda } from "@/componentes/cuidado/FormularioAyuda";
 import { esTema } from "@/dominio/cuidado";
 import { comprasPagas } from "@/lib/compras-pagas";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Escribinos" };
 
@@ -10,7 +10,7 @@ export default async function Pedir({ searchParams }: PageProps<"/ayuda/pedir">)
   const sp = await searchParams;
   const tema = esTema(sp.tema) ? sp.tema : "";
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   const compras = user ? await comprasPagas(db, user.id) : [];
   const ingresar = "/ingresar?siguiente=" + encodeURIComponent("/ayuda/pedir" + (tema ? "?tema=" + tema : ""));
   return (

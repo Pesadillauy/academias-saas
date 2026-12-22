@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- URLs firmadas que vencen */
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useEffect, useRef, useState } from "react";
 import { moderarMedio } from "@/acciones/social";
 import { quienesVieron, reaccionar, responderHistoria, verHistoria, type Espectador } from "@/acciones/historias";

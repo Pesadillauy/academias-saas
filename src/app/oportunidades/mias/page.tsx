@@ -1,16 +1,16 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { TarjetaOportunidad } from "@/componentes/oportunidades/Tarjeta";
 import { sigueAbierta } from "@/dominio/oportunidades";
 import { misPublicadas, type OportunidadPublicada } from "@/lib/oportunidades";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Mis publicaciones y postulaciones", robots: { index: false } };
 const RESPUESTA: Record<string, string> = { pendiente: "Esperando respuesta", aceptada: "Te aceptaron", rechazada: "No quedó esta vez" };
 
 export default async function MisOportunidades() {
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/oportunidades/mias");
   const [publicadas, { data: anotadas }] = await Promise.all([
     misPublicadas(db, user.id),

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { conBase } from "@/lib/rutas";
 import { IconoCheck, IconoFlecha, IconoRubro, IconoSello, IconoVideo } from "./Iconos";
 import { InsigniaLima, PuntoVivo } from "./Insignias";

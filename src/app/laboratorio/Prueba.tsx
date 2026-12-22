@@ -1,7 +1,7 @@
 ﻿"use client";
 import {useState} from "react";
 import pistas from "./temas.json";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import {conBase} from "@/lib/rutas";
 import {personas,cursos,posts} from "./datos.json";
 import "./lab.css";

@@ -1,17 +1,17 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { guardarPreferenciasAvisos } from "@/acciones/avisos";
 import { ActivarAvisos } from "@/componentes/avisos/ActivarAvisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { GRUPOS_AVISOS } from "@/dominio/avisos";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Avisos" };
 
 export default async function EditarAvisos({ searchParams }: PageProps<"/perfil/editar/avisos">) {
   const sp = await searchParams;
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/perfil/editar/avisos");
   const { data } = await db.from("avisos_preferencias").select("mensajes,comentarios,gusta,seguidores,turnos").maybeSingle<Record<(typeof GRUPOS_AVISOS)[number][0], boolean>>();
   return (

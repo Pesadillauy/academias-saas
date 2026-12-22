@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { BotonesSociales } from "@/componentes/comun/BotonesSociales";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { Campo, Input, MensajeError, Tarjeta } from "@/componentes/ui/basicos";

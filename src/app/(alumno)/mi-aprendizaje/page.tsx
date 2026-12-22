@@ -1,16 +1,16 @@
 import { ActualizarVivos } from "@/componentes/vivo/ActualizarVivos";
 import { EnCurso } from "@/componentes/vivo/EnCurso";
 import { conBase } from "@/lib/rutas";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { BotonLink, Encabezado, Tarjeta, Vacio } from "@/componentes/ui/basicos";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Mi aprendizaje" };
 
 export default async function MiAprendizaje() {
   const supabase = await crearClienteServidor();
-  const { data: auth } = await supabase.auth.getUser();
-  const uid = auth.user!.id;
+  const user = await usuarioActual();
+  const uid = user!.id;
   const [{ data: ins }, { data: hechos }, { data: certs }, { data: badges }, { data: perfil }, { data: opinadas }] = await Promise.all([
     supabase.from("inscripciones").select("curso_id, completado_en, cursos(titulo, slug, estado, portada_url, academias(nombre, slug), rubros(*), modulos(count))").eq("perfil_id", uid).eq("estado", "activa").order("creado_en", { ascending: false }),
     supabase.from("modulos_completados").select("curso_id").eq("perfil_id", uid),

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound } from "next/navigation";
 import { Hilo, type MensajeAyuda } from "@/componentes/cuidado/Hilo";
 import { Encabezado } from "@/componentes/ui/basicos";

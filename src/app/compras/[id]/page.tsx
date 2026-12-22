@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound, redirect } from "next/navigation";
 import { pedirDevolucion, recibiPedido } from "@/acciones/pedidos";
 import { Reintentar } from "@/componentes/comun/Reintentar";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { CompartirEnlace } from "@/componentes/invitar/CompartirEnlace";
 import { Avatar } from "@/componentes/ui/Avatar";
@@ -6,7 +6,7 @@ import { Icono } from "@/componentes/ui/Icono";
 import { PUNTOS_ACADEMIA, PUNTOS_PERSONA, resumenInvitaciones, type Insignia, type Invitacion } from "@/dominio/invitaciones";
 import { env } from "@/lib/env";
 import { urlSitio } from "@/lib/rutas";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Invitar amigos", robots: { index: false } };
 
@@ -20,7 +20,7 @@ function estado(f: Fila) {
 
 export default async function Invitar() {
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/invitar");
   const [{ data: codigo }, { data: filas }, { data: insignias }] = await Promise.all([
     db.rpc("mi_codigo_invitacion"),

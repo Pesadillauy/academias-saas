@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound, redirect } from "next/navigation";
 import { cancelarMentoria, corregirTrabajo, moverMentoria } from "@/acciones/mentoria";
 import { Avisos } from "@/componentes/creador/Avisos";
@@ -13,14 +13,14 @@ import { importe } from "@/dominio/local";
 import { aTiempo, puedeCancelar, docenteAusente, ETIQUETA, situacion } from "@/dominio/mentoria";
 import { conBase } from "@/lib/rutas";
 import { archivosReserva, huecos, reservaPorId } from "@/lib/mentorias";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Tu mentoría", robots: { index: false } };
 
 export default async function ReservaMentoria({ params, searchParams }: PageProps<"/mentorias/[reserva]">) {
   const { reserva: id } = await params, sp = await searchParams;
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect(`/ingresar?siguiente=/mentorias/${id}`);
   const r = await reservaPorId(db, id, user.id);
   if (!r) notFound();

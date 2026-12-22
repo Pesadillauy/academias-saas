@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { Denunciar } from "@/componentes/cuidado/Denunciar";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -27,7 +27,7 @@ import { TarjetaMentoria } from "@/componentes/mentoria/TarjetaMentoria";
 import "@/componentes/mentoria/mentoria.css";
 import { normalizarRedes } from "@/dominio/redes";
 import { ofertasMentoria } from "@/lib/mentorias";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import { NIVELES } from "@/lib/tipos";
 import { conBase } from "@/lib/rutas";
 
@@ -60,8 +60,8 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
   const c = await cargar(academia, slug);
   if (!c) notFound();
 
-  const [{ data: auth }, { data: modulos }, { data: requisitos }, { data: vivos }, { data: valoracion }] = await Promise.all([
-    supabase.auth.getUser(),
+  const [user, { data: modulos }, { data: requisitos }, { data: vivos }, { data: valoracion }] = await Promise.all([
+    usuarioActual(),
     supabase.from("modulos").select("id, orden, titulo, descripcion, es_vista_previa").eq("curso_id", c.id).eq("publicado", true).order("orden"),
     supabase.from("requisitos_modulo").select("modulo_id, tipo, modulos!inner(curso_id)").eq("modulos.curso_id", c.id),
     supabase.from("sesiones_vivo").select("id, titulo, inicia_en").eq("curso_id", c.id).eq("estado", "programada").gte("inicia_en", new Date().toISOString()).order("inicia_en").limit(3),
@@ -71,7 +71,6 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
   const descuento = seVende ? await descuentoDeEnlace(supabase, c.academia_id) : 0;
   const precio = seVende ? await precioCurso(c, descuento) : null;
   const sinDescuento = descuento ? await precioCurso(c) : null;
-  const user = auth.user;
   let inscripto = false, porPlan=false;
   let tieneSuscripcion = false;
   if (user) {

@@ -1,5 +1,5 @@
 import { Estudio } from "@/componentes/vivo/Estudio";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { adaptadorVideo } from "@/adaptadores/video";
 import { cancelarVivo, finalizarVivo, programarVivo } from "@/acciones/creador";
 import { capacidadVivo } from "@/dominio/planes/limites";

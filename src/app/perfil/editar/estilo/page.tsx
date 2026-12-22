@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { editarEstilo } from "@/acciones/red";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
@@ -6,10 +6,10 @@ import { EditorEstilo } from "@/componentes/tema/EditorEstilo";
 import { MensajeError, Tarjeta } from "@/componentes/ui/basicos";
 import { estiloDeRubro, normalizarEstilo, SECCIONES_PERFIL, seccionesVisibles } from "@/dominio/estilo";
 import { listarRubros } from "@/lib/catalogo";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export default async function EstiloPerfil({ searchParams }: PageProps<"/perfil/editar/estilo">) {
-  const db = await crearClienteServidor(), { data: { user } } = await db.auth.getUser();
+  const db = await crearClienteServidor(), user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/perfil/editar/estilo");
   const [{ data: p, error }, rubros, sp] = await Promise.all([
     db.from("perfiles").select("nombre,usuario,oficio,avatar_url,portada_perfil,estilo").eq("id", user.id).single(), listarRubros(), searchParams,

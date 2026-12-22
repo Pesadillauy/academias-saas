@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useParams } from "next/navigation";
 import type { FilaEstado } from "@/lib/aula";
 

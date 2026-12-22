@@ -1,5 +1,5 @@
 ﻿import {usuarioActual} from "@/lib/supabase/servidor";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 const herramientas=["historia","desafio","tomas","guardados","agenda","seguridad","menu"];
 export default async function Taller({searchParams}:PageProps<"/taller">){
  const {abrir}=await searchParams;
