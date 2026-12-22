@@ -1,0 +1,13 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PulsoLook · Carga</title>
+<style>
+/* Carga PulsoLook · loop de 1,2 s, sin blur. Reutilizable: <div class="pl-carga" role="progressbar" aria-label="Cargando"><i></i></div>
+   Variante cian: agregar la clase "vivo". */
+html,body{margin:0;height:100%;background:#0B0C0E}
+.pantalla{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:clamp(30px,8vw,48px)}
+.pantalla .logo{width:min(46vw,300px);height:auto;display:block}
+.pl-carga{position:relative;width:min(46vw,300px);height:3px;border-radius:2px;background:#242933;overflow:hidden}
+.pl-carga i{position:absolute;inset:0 auto 0 0;width:42%;background:#D4AF37;border-radius:2px;animation:pl-carga 1.2s cubic-bezier(.55,.1,.35,.95) infinite}
+.pl-carga.vivo i{background:#00D1FF}
+@keyframes pl-carga{from{transform:translateX(-101%)}to{transform:translateX(239%)}}
+@media (prefers-reduced-motion:reduce){.pl-carga i{animation-duration:3.6s}}
+</style></head><body><div class="pantalla">{{LOGO}}<div class="pl-carga" role="progressbar" aria-label="Cargando"><i></i></div></div></body></html>
