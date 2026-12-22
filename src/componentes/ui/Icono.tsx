@@ -27,6 +27,7 @@ const TRAZOS = {
   tiktok: "M13 3v12.5a4 4 0 1 1-4-4 M13 3c.3 3 2.5 5 6 5.2",
   whatsapp: "M4 20l1.3-4.2A8.5 8.5 0 1 1 8.5 19z M9 8.5c0 3.5 3 6.5 6.5 6.5l.5-2-2-1-1 1a5 5 0 0 1-2-2l1-1-1-2z",
   sitio: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18 M3 12h18 M12 3c5 5 5 13 0 18 M12 3c-5 5-5 13 0 18",
+  bolsa: "M5 8h14l1 13H4z M8.5 11V7a3.5 3.5 0 0 1 7 0v4",
   reloj: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18 M12 7v5l3.5 2",
 } as const;
 export type NombreIcono = keyof typeof TRAZOS;

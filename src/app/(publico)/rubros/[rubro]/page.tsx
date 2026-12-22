@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { GrillaCursos } from "@/componentes/catalogo/TarjetaCurso";
 import { Vista } from "@/componentes/comun/Vista";
+import { GrillaProductos } from "@/componentes/tienda/TarjetaProducto";
 import { TarjetasGuia } from "@/componentes/guias/TarjetasGuia";
 import { GUIAS } from "@/contenido/guias";
 import { buscarCursos, listarRubros } from "@/lib/catalogo";
 import { env } from "@/lib/env";
 import { conBase } from "@/lib/rutas";
+import { buscarProductos } from "@/lib/tienda";
 import { jsonLd, metadatosPublicos, migas } from "@/lib/seo";
 import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import "../../guias/guias.css";
@@ -26,10 +28,10 @@ export default async function PaginaRubro({ params }: PageProps<"/rubros/[rubro]
   const r = await cargar((await params).rubro);
   if (!r) notFound();
   const db = await crearClienteServidor();
-  const [cursos, { data: categorias }, rubros, user] = await Promise.all([
+  const [cursos, { data: categorias }, rubros, user, productos] = await Promise.all([
     buscarCursos({ rubro: r.slug, limite: 12 }),
     db.from("categorias").select("id, nombre").eq("rubro_id", r.id).order("nombre"),
-    listarRubros(), usuarioActual(),
+    listarRubros(), usuarioActual(), buscarProductos({ rubro: r.slug, limite: 4 }),
   ]);
   const nombre = r.nombre.toLowerCase();
   const guias = [...GUIAS.filter((g) => g.rubro === r.slug), ...GUIAS.filter((g) => g.rubro === null)];
@@ -45,6 +47,7 @@ export default async function PaginaRubro({ params }: PageProps<"/rubros/[rubro]
       </header>
       {cursos.length > 0 && <section><h2>Cursos disponibles</h2><div className="mt-4"><GrillaCursos cursos={cursos} /></div></section>}
       {!!categorias?.length && <section><h2>Temas</h2><nav className="temas" aria-label={`Temas de ${nombre}`}>{categorias.map((c) => <Link key={c.id} href={`${catalogo}&categoria=${c.id}`}>{c.nombre}</Link>)}</nav></section>}
+      {productos.length > 0 && <section><h2>Productos para {nombre}</h2><div className="mt-4"><GrillaProductos productos={productos} /></div><p className="mt-4"><Link className="boton-2" href={`/tienda?rubro=${r.slug}`}>Ver todos</Link></p></section>}
       <section><h2>Guías para leer gratis</h2><TarjetasGuia guias={guias} /></section>
       <section className="seguir">
         <h2>¿Enseñás {nombre}?</h2>

@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const RUTAS_PRIVADAS = ["/comunidad", "/descubrir", "/trabajo", "/actividad", "/aula", "/mi-aprendizaje", "/panel", "/admin", "/cuenta"];
+const RUTAS_PRIVADAS = ["/comunidad", "/descubrir", "/trabajo", "/actividad", "/aula", "/mi-aprendizaje", "/panel", "/vender/", "/admin", "/cuenta"];
 
 export async function proxy(request: NextRequest) {
   let respuesta = NextResponse.next({ request });

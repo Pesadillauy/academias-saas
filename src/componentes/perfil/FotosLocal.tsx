@@ -7,14 +7,14 @@ import { MAX_FOTOS_LOCAL } from "@/dominio/ficha-local";
 
 interface Nueva { archivo: File; vista: string }
 
-/** Fotos del local: las guardadas viajan por su dirección ("foto_actual") y las nuevas como archivos ("foto"). */
-export function FotosLocal({ guardadas }: { guardadas: string[] }) {
+/** Fotos del local o de un producto: las guardadas viajan por su dirección ("foto_actual") y las nuevas como archivos ("foto"). */
+export function FotosLocal({ guardadas, max = MAX_FOTOS_LOCAL, de = "del local" }: { guardadas: string[]; max?: number; de?: string }) {
   const [actuales, setActuales] = useState(guardadas);
   const [nuevas, setNuevas] = useState<Nueva[]>([]);
   const [aviso, setAviso] = useState("");
   const [cargando, setCargando] = useState(false);
   const envio = useRef<HTMLInputElement>(null), vistas = useRef<string[]>([]);
-  const lugar = MAX_FOTOS_LOCAL - actuales.length - nuevas.length;
+  const lugar = max - actuales.length - nuevas.length;
 
   useEffect(() => {
     const dt = new DataTransfer();
@@ -26,7 +26,7 @@ export function FotosLocal({ guardadas }: { guardadas: string[] }) {
   async function sumar(lista: FileList | null) {
     if (!lista?.length) return;
     setCargando(true);
-    setAviso(lista.length > lugar ? `Son hasta ${MAX_FOTOS_LOCAL} fotos.` : "");
+    setAviso(lista.length > lugar ? `Son hasta ${max} fotos.` : "");
     const listas: Nueva[] = [];
     for (const f of [...lista].slice(0, lugar)) {
       try {
@@ -46,10 +46,10 @@ export function FotosLocal({ guardadas }: { guardadas: string[] }) {
   return (
     <div className="fotos-local">
       {actuales.map((u) => (
-        <div key={u}><img src={u} alt="Foto guardada del local" /><input type="hidden" name="foto_actual" value={u} /><button type="button" aria-label="Quitar foto" onClick={() => setActuales((a) => a.filter((x) => x !== u))}><Icono n="cerrar" t={16} /></button></div>
+        <div key={u}><img src={u} alt={`Foto guardada ${de}`} /><input type="hidden" name="foto_actual" value={u} /><button type="button" aria-label="Quitar foto" onClick={() => setActuales((a) => a.filter((x) => x !== u))}><Icono n="cerrar" t={16} /></button></div>
       ))}
       {nuevas.map((n) => (
-        <div key={n.vista}><img src={n.vista} alt="Foto nueva del local" /><button type="button" aria-label="Quitar foto" onClick={() => setNuevas((l) => l.filter((x) => x !== n))}><Icono n="cerrar" t={16} /></button></div>
+        <div key={n.vista}><img src={n.vista} alt={`Foto nueva ${de}`} /><button type="button" aria-label="Quitar foto" onClick={() => setNuevas((l) => l.filter((x) => x !== n))}><Icono n="cerrar" t={16} /></button></div>
       ))}
       {lugar > 0 && (
         <label><Icono n="foto" />{cargando ? "Preparando…" : "Agregar fotos"}<input className="sr-only" type="file" multiple accept="image/*" disabled={cargando} onChange={(e) => { void sumar(e.target.files); e.target.value = ""; }} /></label>
