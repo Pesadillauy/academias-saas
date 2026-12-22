@@ -1,0 +1,27 @@
+/* PulsoLook instalada en el teléfono. */
+body{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+@media(display-mode:standalone){.solo-navegador{display:none!important}}
+
+.invitar{display:none}
+@media(max-width:830px){
+  .invitar{position:fixed;z-index:47;inset:auto 10px calc(var(--pie) + 10px);display:flex;align-items:center;gap:11px;padding:10px 4px 10px 10px;border:1px solid #343b48;border-radius:18px;background:var(--tarjeta);box-shadow:0 8px 24px #0008}
+  .invitar img{border-radius:10px;flex:none}
+  .invitar p{flex:1;min-width:0;font-size:12px;line-height:1.35;color:var(--suave)}
+  .invitar strong{display:block;font-size:14px;color:var(--texto)}
+  .invitar .boton{flex:none;padding:0 15px}
+  .invitar-cerrar{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-left:-8px;color:var(--suave)}
+}
+
+.instalar{max-width:620px}
+.instalar header{display:flex;align-items:flex-start;gap:18px;margin-bottom:28px}
+.instalar header img{flex:none;border-radius:18px;border:1px solid var(--borde)}
+.instalar header p{margin-top:8px;line-height:1.5;color:var(--suave)}
+.pasos{border:1px solid var(--borde);background:var(--tarjeta);border-radius:18px;padding:18px;margin-bottom:16px}
+.pasos h2{font-size:17px;margin-bottom:6px}
+.pasos ol{counter-reset:paso}
+.pasos li{counter-increment:paso;display:flex;gap:13px;padding:13px 0;font-size:15px;line-height:1.55;color:#c8cbd0}
+.pasos li+li{border-top:1px solid var(--borde)}
+.pasos li::before{content:counter(paso);flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#2a303b;color:var(--texto);font-size:13px;font-weight:700}
+.pasos b{color:var(--texto)}.pasos svg{display:inline-block;vertical-align:-4px;color:var(--oro)}
+.pasos-accion{display:grid;justify-items:start;gap:16px;margin-bottom:24px;line-height:1.5}
+.pasos-nota{margin-bottom:16px;color:var(--suave)}
