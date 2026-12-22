@@ -28,7 +28,7 @@ const alumna = await usuario("alumna@demo.com", "Sofía Rodríguez");
 async function academia(datos, rubros) {
   const previa = (await admin.from("academias").select("id").eq("slug", datos.slug).maybeSingle()).data;
   if (previa) return previa.id;
-  const a = ok(await admin.from("academias").insert(datos).select("id").single());
+  const a = ok(await admin.from("academias").insert({ ...datos, ejemplo: true }).select("id").single());
   for (const r of rubros) ok(await admin.from("academias_rubros").insert({ academia_id: a.id, rubro_id: await rubro(r) }));
   return a.id;
 }

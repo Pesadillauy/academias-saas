@@ -19,6 +19,9 @@
 ## Marca
 - PulsoLook aplicada en toda la app (logo, paleta, splash, carga, cierre de vivo, promo de portada). Ver `docs/05-marca.md`.
 
+## Material de publicidad
+- `marca/publicidad/` arma 19 videos verticales, publicaciones, carruseles, historias, anuncios de Google y piezas de perfil. Los archivos terminados están en la carpeta del proyecto `pulsolook-publicidad/`, con `catalogo.json` para la subida automática. Nada publicado todavía.
+
 ## Estilo propio
 - Academias y personas editan colores, letra, esquinas, portada y secciones, con un punto de partida por rubro y los colores de su logo. Ver `docs/05-marca.md`.
 - Requiere `0013_perfiles_estilo.sql`. Sin ella las academias pueden editar su estilo, pero los perfiles personales no, y cada rubro parte solo de su color.
@@ -82,10 +85,12 @@
 ## Que Google nos encuentre
 - `/rubros/<slug>` es la página de entrada de cada rubro (cursos, temas y guías). Su texto es `rubros.descripcion` (`0023`). `/explorar?rubro=` queda para filtrar y le indica a Google que la principal es `/rubros`.
 - `/guias`: notas de técnica y de trabajo, en `src/contenido/guias.ts`. Sumar una es agregar un objeto: entra sola en el listado, en su rubro y en `sitemap.xml`. Las 10 primeras las escribió Claude; conviene que las lea alguien de cada oficio.
-- Falta dar de alta el sitio en Search Console y enviar `SITIO/sitemap.xml`. Si pide verificar con etiqueta HTML, cargar el código en `GOOGLE_VERIFICACION` (Railway).
+- Las academias de ejemplo (`academias.ejemplo`, `0025`) se ven en la página pero quedan fuera del mapa del sitio y de Google. Requiere `0025_academias_ejemplo.sql`: sin ella no abren las vitrinas ni las fichas de curso.
+- Search Console: la propiedad `https://noxpory.com/academias/` está en la cuenta de Google de Agustín y se verifica con `public/google058f7351d30f9455.html` (no borrarlo). Al pasar a `pulsolook.com` hay que dar de alta el dominio nuevo; `GOOGLE_VERIFICACION` agrega la etiqueta HTML si hace falta.
+- `robots.txt` se lee solo en la raíz del dominio: las reglas de `/academias` están también en `public/robots.txt` del repo Noxpory.
 
 ## Contenido automático
-- `/admin/contenido` publica solo el material de PulsoLook en Historias, Tomas y Muro, y en Instagram y Facebook cuando se conecten. **Está apagado hasta que Agustín dé el OK.** Cómo funciona, cómo se carga y cómo se conectan las redes: `docs/08-contenido.md`.
+- `/admin/contenido` publica solo el material de PulsoLook en Historias, Tomas y Muro, y en Instagram y Facebook cuando se conecten. **Está apagado hasta que Agustín dé el OK**, con 53 piezas cargadas el 2026-12-22. Cómo funciona, cómo se carga y cómo se conectan las redes: `docs/08-contenido.md`.
 - Requiere `0024_contenido.sql`, prueba `supabase/tests/contenido.sql`.
 
 ## Instalar en el celular

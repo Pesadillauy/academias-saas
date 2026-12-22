@@ -19,14 +19,14 @@ import { conBase } from "@/lib/rutas";
 
 const cargar = cache(async (slug: string) => {
   const supabase = await crearClienteServidor();
-  return (await supabase.from("academias").select("id, nombre, descripcion, logo_url, portada_url, tema, redes, verificada, tipo, academias_rubros(rubros(*))").eq("slug", slug).maybeSingle()).data;
+  return (await supabase.from("academias").select("id, nombre, descripcion, logo_url, portada_url, tema, redes, verificada, tipo, ejemplo, academias_rubros(rubros(*))").eq("slug", slug).maybeSingle()).data;
 });
 
 export async function generateMetadata({ params }: PageProps<"/a/[academia]">): Promise<Metadata> {
   const { academia: slug } = await params;
   const a = await cargar(slug);
   if (!a) return {};
-  return metadatosPublicos({ titulo: a.nombre, descripcion: a.descripcion || `Cursos y clases en vivo de ${a.nombre} en PulsoLook.`, ruta: `/a/${slug}`, imagen: a.portada_url });
+  return { ...metadatosPublicos({ titulo: a.nombre, descripcion: a.descripcion || `Cursos y clases en vivo de ${a.nombre} en PulsoLook.`, ruta: `/a/${slug}`, imagen: a.portada_url }), ...(a.ejemplo && { robots: { index: false } }) };
 }
 
 interface Vivo { id: string; titulo: string; inicia_en: string; estado: string; cursos: { slug: string; titulo: string } }

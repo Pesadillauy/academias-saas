@@ -1,0 +1,72 @@
+*{box-sizing:border-box;margin:0}
+html,body{background:#0B0C0E;overflow:hidden}
+#st{position:relative;overflow:hidden;background:#0B0C0E;color:#F4F5F7;font-family:Inter;width:1080px;height:1920px;--mx:80px;--arriba:240px;--abajo:400px}
+#st.h{width:1920px;height:1080px;--mx:120px;--arriba:110px;--abajo:110px}
+#st.q{width:1080px;height:1080px;--mx:72px;--arriba:80px;--abajo:84px}
+#st.p{width:1080px;height:1350px;--mx:80px;--arriba:90px;--abajo:96px}
+#st.gh{width:1200px;height:628px;--mx:64px;--arriba:56px;--abajo:58px}
+#st.gq{width:1200px;height:1200px;--mx:84px;--arriba:84px;--abajo:90px}
+#st.gv{width:960px;height:1200px;--mx:72px;--arriba:84px;--abajo:90px}
+.ic{overflow:visible}
+.sc{position:absolute;inset:0;visibility:hidden;overflow:hidden;background:#0B0C0E}
+.d{font-family:"Plus Jakarta Sans";font-weight:800;letter-spacing:-.035em;line-height:1.05}
+.ln{display:block;overflow:hidden;padding:.06em .1em .2em;margin:-.06em -.1em -.16em;white-space:nowrap}.ln>span{display:inline-block}
+.fo{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;will-change:transform}
+/* foto a sangre */
+.vel{position:absolute;inset:0}
+.vel.bajo{background:linear-gradient(to top,rgba(11,12,14,.94) 0,rgba(11,12,14,.82) 32%,rgba(11,12,14,.12) 62%,rgba(11,12,14,.2) 100%)}
+.vel.alto{background:linear-gradient(to bottom,rgba(11,12,14,.94) 0,rgba(11,12,14,.8) 28%,rgba(11,12,14,.1) 58%,rgba(11,12,14,.3) 100%)}
+.h .vel,.gh .vel{background:linear-gradient(to right,rgba(11,12,14,.94) 0,rgba(11,12,14,.8) 38%,rgba(11,12,14,.05) 76%)}
+.tx{position:absolute;left:var(--mx);right:var(--mx)}
+.tx.bajo{bottom:var(--abajo)}.tx.alto{top:var(--arriba)}.tx.medio{top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+.sub{font-size:44px;line-height:1.36;color:#F4F5F7;margin-top:34px;font-weight:500;max-width:21em;text-wrap:balance}
+.h .sub{max-width:17em}.p .sub{font-size:40px;margin-top:28px}.q .sub{font-size:40px;margin-top:26px}.gh .sub{font-size:27px;margin-top:18px;max-width:17em}.gq .sub{font-size:42px}.gv .sub{font-size:36px}
+/* hoja de la marca */
+.re{position:relative;display:inline-block;color:#0B0C0E;padding:.02em .52em .1em .5em;margin:.05em 0 .05em -.12em;z-index:0}
+.re svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.ln.r{overflow:visible}
+#hoja{position:absolute;left:0;top:-10%;height:120%;visibility:hidden}
+/* pantallas de color */
+.oro{background:#D4AF37;color:#0B0C0E;--ibg:#D4AF37}.graf{background:#0B0C0E;--ibg:#0B0C0E}.lino{background:#F4F5F7;color:#0B0C0E;--ibg:#F4F5F7}.pizarra{background:#14171D;--ibg:#14171D}
+.oro .sub,.lino .sub{color:#0B0C0E}
+.oro .re,.lino .re{color:#F4F5F7}
+.ven{position:absolute;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%;overflow:hidden}
+.mo{position:absolute;color:#D4AF37}.graf .mo,.pizarra .mo{color:#D4AF37}.oro .mo,.lino .mo{color:#0B0C0E}
+/* paso */
+.pz{display:flex;align-items:baseline;gap:34px}.pz b{font-family:"Plus Jakarta Sans";font-weight:800;color:#D4AF37;letter-spacing:-.05em;line-height:.8}
+/* telefono */
+.ph{position:absolute;width:390px;height:812px;transform-origin:0 0}
+.cu{position:absolute;inset:0;border-radius:54px;background:#050608;border:2px solid #3A4150;padding:9px}
+.scr{position:relative;width:100%;height:100%;border-radius:44px;overflow:hidden;background:#0B0C0E}
+.isla{position:absolute;top:10px;left:50%;width:100px;height:27px;margin-left:-50px;border-radius:14px;background:#050608;z-index:6}
+.sb{position:absolute;inset:0 0 auto;height:48px;padding:15px 28px 0;display:flex;justify-content:space-between;font-weight:600;font-size:14px;z-index:5}
+.sb i{width:24px;height:12px;border:1.5px solid #F4F5F7;border-radius:4px;margin-top:3px;padding:1.5px}.sb i:after{content:"";display:block;height:100%;width:75%;background:#F4F5F7;border-radius:1px}
+.top{position:absolute;inset:0 0 auto;height:102px;padding:58px 18px 0;background:#0B0C0E;border-bottom:1px solid #242933;display:flex;justify-content:space-between;align-items:flex-start;z-index:4}.top .logo{height:28px;width:auto}
+.vivo{display:inline-flex;align-items:center;gap:6px;background:#00D1FF;color:#0B0C0E;font-weight:600;font-size:12px;border-radius:7px;padding:5px 9px}.vivo b{width:6px;height:6px;border-radius:50%;background:#0B0C0E}
+.nav{position:absolute;inset:auto 0 0;height:78px;background:#0B0C0E;border-top:1px solid #242933;display:flex;justify-content:space-around;padding-top:12px;font-size:11px;font-weight:600;color:#C5CAD3;z-index:4}
+.nav span{display:grid;justify-items:center;gap:4px;align-content:start}svg.li{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.nav .a{color:#D4AF37}
+.feed{position:absolute;top:102px;left:0;right:0;padding:14px}
+.post{background:#14171D;border:1px solid #242933;border-radius:16px;overflow:hidden;margin-bottom:14px}
+.post .im{height:330px;background-size:cover;background-position:center}
+.who{display:flex;align-items:center;gap:10px;padding:11px 12px;font-size:14px;font-weight:600}.who small,.cm small{display:block;font-weight:400;font-size:12px;color:#8B93A3;margin-top:1px}
+.av{width:36px;height:36px;border-radius:50%;background:#0B0C0E;border:1.5px solid #D4AF37;color:#D4AF37;--ibg:#0B0C0E;display:grid;place-items:center;flex:none;font:700 13px Inter}.av .ic{width:22px;stroke-width:10}
+.ft{padding:11px 12px 13px;font-size:14px;display:flex;gap:12px;align-items:center;font-weight:500}.ft svg.li{width:22px;color:#F4F5F7;flex:none}
+.cm{display:flex;gap:10px;align-items:flex-start;background:#14171D;border:1px solid #242933;border-radius:14px;padding:11px 12px;font-size:14.5px;line-height:1.35}
+.bo{display:block;text-align:center;background:#00D1FF;color:#0B0C0E;font-weight:700;border-radius:99px;font-size:15px;padding:12px}
+/* camino de modulos */
+.cam{position:absolute;left:var(--mx);right:var(--mx);display:grid;gap:22px}
+.md{height:196px;border-radius:34px;background:#14171D;border:2px solid #242933;display:flex;align-items:center;padding:0 38px 0 0;overflow:hidden;gap:36px}
+.md .im{width:196px;height:100%;background-size:cover;background-position:center;flex:none}
+.md .t{flex:1}.md .t .d{font-size:46px;line-height:1.12;letter-spacing:-.025em}.md .t small{display:block;font-size:31px;color:#A3AAB8;margin-top:8px;height:1.3em;position:relative}.md small span{position:absolute;left:0;top:0;white-space:nowrap}
+.md .es{width:76px;height:76px;flex:none;position:relative}.md .es svg{position:absolute;inset:0;width:100%;height:100%}
+.h .cam{left:960px;gap:18px}.h .md{height:176px}.h .md .im{width:176px}.q .md,.gq .md{height:164px;border-radius:28px}.q .cam,.gq .cam{gap:16px}.q .md .im,.gq .md .im{width:164px}
+/* tonos */
+.tn{position:absolute;left:0;right:0;display:flex}.tn div{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:26px;font:700 40px "Plus Jakarta Sans"}
+/* cierre */
+.fin{background:#0B0C0E}.fin .logo{position:absolute;overflow:visible}
+.fin .c{position:absolute;left:0;right:0;text-align:center}
+.pi{display:inline-block;background:#00D1FF;color:#0B0C0E;font-weight:700;border-radius:999px;white-space:nowrap}
+.fi{position:absolute;overflow:visible}
+#st.fb{width:1640px;height:624px}#st.yt{width:2560px;height:1440px}#st.uno,#st.lq{width:1080px;height:1080px}#st.lq{width:1200px;height:1200px}#st.lh{width:1200px;height:300px}
+.boton{margin-top:44px;font-size:42px;padding:26px 52px}.p .boton{font-size:38px;margin-top:36px}
+.oro .fi path,.lino .fi path{fill:#0B0C0E}
