@@ -2,9 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   experimental: {
-    // Segundos que el navegador reusa una página: `dynamic`, las visitadas; `static`, las pestañas que se traen de antemano.
-    // Las acciones que revalidan borran todo lo guardado.
-    staleTimes: { dynamic: 30, static: 180 },
+    // Segundos que el navegador reusa las pestañas que se traen de antemano. Todo lo demás se pide de nuevo al abrirlo.
+    // Una acción que cambia lo que muestra una pestaña, o adónde lleva, tiene que llamar a revalidatePath: borra todo lo guardado.
+    staleTimes: { dynamic: 0, static: 180 },
     serverActions: { allowedOrigins: ["noxpory.com", "pulsolook.com", "www.pulsolook.com"], bodySizeLimit: "6mb" },
   },
   // Bajo noxpory.com/academias: NEXT_PUBLIC_BASE_PATH=/academias (se fija en build).

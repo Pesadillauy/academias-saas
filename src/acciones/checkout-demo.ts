@@ -1,5 +1,6 @@
 "use server";
 import {urlSitio} from "@/lib/rutas";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { firmarDemo } from "@/adaptadores/pagos/demo";
 import { env } from "@/lib/env";
@@ -18,5 +19,6 @@ export async function pagarDemo(formData: FormData) {
   const cuerpo = JSON.stringify({ id: `demo_pago_${o.id}_${Date.now()}`, orden_id: o.id, aprobado, monto_centavos: o.monto_centavos, moneda: o.moneda });
   const r = await fetch(urlSitio("/api/webhooks/pagos/demo",env.NEXT_PUBLIC_SITIO_URL), { method: "POST", body: cuerpo, headers: { "x-demo-firma": firmarDemo(cuerpo) } });
   if (!r.ok) throw new Error(await r.text());
+  revalidatePath("/", "layout");
   redirect(`/checkout/retorno?orden=${o.id}${aprobado ? "" : "&fallo=1"}`);
 }

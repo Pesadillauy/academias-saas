@@ -12,7 +12,7 @@ SaaS multi-academia y multi-rubro (LATAM). Next.js App Router + TypeScript + Tai
 - Webhooks idempotentes con `eventos_webhook`.
 - Al agregar o cambiar un texto de interfaz: escribirlo en español, correr `npm run textos` y sumar el portugués (`docs/10-idiomas.md`).
 - Enlaces con `@/componentes/ui/Enlace`, no `next/link`. En páginas, quién mira sale de `usuarioActual()`; para guardar cambios o cobrar, `auth.getUser()`.
-- Dibujar una página no puede guardar nada: las pestañas se traen antes de que alguien las toque.
+- Dibujar una página no puede guardar nada: las pestañas se traen antes de que alguien las toque. Una acción que cambia lo que muestra una pestaña, o adónde lleva, llama a `revalidatePath` antes de redirigir.
 - Evitar sobreingeniería: MVP primero.
 
 ## Comandos
