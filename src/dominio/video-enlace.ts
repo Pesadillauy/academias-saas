@@ -1,5 +1,6 @@
 /**
  * Dirección para mostrar dentro de la página un video de YouTube o Vimeo a partir del enlace que pega el docente.
+ * Las dos direcciones son las que piden a esos sitios no seguir a quien mira.
  * null = no es de esos sitios; se trata como un archivo de video común.
  */
 export function videoInsertable(enlace: string | null | undefined): string | null {
@@ -16,7 +17,7 @@ export function videoInsertable(enlace: string | null | undefined): string | nul
     if (!/^\d+$/.test(id ?? "")) return null;
     // Los videos ocultos de Vimeo llevan una clave: vimeo.com/123/abc o ?h=abc.
     const h = clave ?? url.searchParams.get("h");
-    return `https://player.vimeo.com/video/${id}${h && /^\w+$/.test(h) ? `?h=${h}` : ""}`;
+    return `https://player.vimeo.com/video/${id}?dnt=1${h && /^\w+$/.test(h) ? `&h=${h}` : ""}`;
   }
   return null;
 }

@@ -1,4 +1,5 @@
 import Link from "@/componentes/ui/Enlace";
+import { CambiarCookies } from "@/componentes/cuidado/AvisoCookies";
 import { SelectorIdioma } from "@/componentes/comun/SelectorIdioma";
 import { Logo } from "@/componentes/marca/Logo";
 import { env } from "@/lib/env";
@@ -24,6 +25,7 @@ export function Pie() {
         <Link href="/guias">Guías del oficio</Link>
         <Link className="solo-navegador" href="/instalar">Instalar en el celular</Link>
         {ENLACES.map(([t, h]) => <Link key={h} href={h}>{t}</Link>)}
+        <CambiarCookies />
       </nav>
     </footer>
   );

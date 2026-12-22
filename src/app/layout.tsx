@@ -2,6 +2,7 @@
 import type { Metadata, Viewport } from "next";
 import { GuardarInstalacion } from "@/componentes/app/GuardarInstalacion";
 import { InvitarInstalar } from "@/componentes/app/InvitarInstalar";
+import { AvisoCookies } from "@/componentes/cuidado/AvisoCookies";
 import { Splash } from "@/componentes/marca/Splash";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { Cabecera } from "@/componentes/comun/Cabecera";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <main className="flex-1">{children}</main>
             <Pie />
             <InvitarInstalar />
+            <AvisoCookies />
           </>
         ) : (
           <main className="mx-auto max-w-xl flex-1 p-10">
