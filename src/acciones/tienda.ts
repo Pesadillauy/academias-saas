@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { MAX_CARRITO, MAX_FOTOS_PRODUCTO, leerProducto, leerVendedor, type TipoConteo } from "@/dominio/tienda";
 import { slugificar } from "@/dominio/slug";
+import { empresaCargada } from "@/lib/contacto";
 import { cobrosDePrueba } from "@/lib/env";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { buscarProductos, contextoConTienda, contextoVendedor, tiendasConPago, type ProductoTarjeta } from "@/lib/tienda";
@@ -153,6 +154,7 @@ export async function cambiarCompraDirecta(fd: FormData) {
   const modo = z.enum(["apagada", "prueba", "abierta"]).safeParse(fd.get("modo")).data;
   if (!modo) volver(ADMIN, "error", "Elegí una opción");
   if (modo === "abierta" && cobrosDePrueba) volver(ADMIN, "error", "Mercado Pago está en modo de prueba. Primero hay que cargar las credenciales reales.");
+  if (modo === "abierta" && !(await empresaCargada())) volver(ADMIN, "error", "Primero cargá los datos de la empresa, en Empresa.");
   const { data, error } = await (await crearClienteServidor()).from("tienda_config").update({ compra_directa: modo }).eq("id", true).select("id").maybeSingle();
   if (error || !data) volver(ADMIN, "error", NO_GUARDO());
   revalidatePath("/", "layout");

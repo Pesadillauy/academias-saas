@@ -736,7 +736,6 @@
   "Ya tengo cuenta": "Já tenho conta",
   "En este navegador ya se usó una cuenta, así que la invitación no va a sumar. Para que cuente, abrí el enlace en tu propio celular.": "Neste navegador já foi usada uma conta, então o convite não vai somar. Para contar, abra o link no seu próprio celular.",
   "Si te registrás, {0} va a ver tu nombre entre sus invitaciones.": "Se você se cadastrar, {0} vai ver seu nome entre os convites.",
-  "con domicilio en {0}": "com domicílio em {0}",
   "el titular de PulsoLook": "o titular do PulsoLook",
   "la página de Ayuda ({0})": "a página de Ajuda ({0})",
   "Versión del": "Versão de",
@@ -3139,5 +3138,18 @@
   "Tu cámara y tu micrófono quedan apagados.": "Sua câmera e seu microfone ficam desligados.",
   "Vas a recibir el video directamente del dispositivo docente, que podría ver tu dirección IP.": "Você vai receber o vídeo diretamente do dispositivo do professor, que poderia ver seu endereço IP.",
   "La conexión directa puede mostrar tu dirección IP a los asistentes.": "A conexão direta pode mostrar seu endereço IP aos participantes.",
-  "Usá una red estable y pedí permiso antes de mostrar a otra persona.": "Use uma rede estável e peça permissão antes de mostrar outra pessoa."
+  "Usá una red estable y pedí permiso antes de mostrar a otra persona.": "Use uma rede estável e peça permissão antes de mostrar outra pessoa.",
+  "No pudimos guardar los datos": "Não conseguimos salvar os dados",
+  "Datos guardados. Ya salen en los textos legales.": "Dados salvos. Já aparecem nos textos legais.",
+  "Primero cargá los datos de la empresa, en Empresa.": "Primeiro cadastre os dados da empresa, em Empresa.",
+  "{0}, RUT {1}, con domicilio en {2}": "{0}, RUT {1}, com domicílio em {2}",
+  "Comisión por venta de cursos": "Comissão por venda de cursos",
+  "Comisión por mentorías": "Comissão por mentorias",
+  "Comisión por ventas en la tienda": "Comissão por vendas na loja",
+  "Plan mensual": "Plano mensal",
+  "Escribí el nombre o razón social de la empresa": "Escreva o nome ou a razão social da empresa",
+  "Escribí el domicilio de la empresa": "Escreva o endereço da empresa",
+  "Revisá el correo de la empresa": "Confira o e-mail da empresa",
+  "Revisá la fecha desde la que facturás": "Confira a data a partir da qual você fatura",
+  "Todavía no se puede pagar en PulsoLook. Volvé a intentarlo más adelante.": "Ainda não dá para pagar no PulsoLook. Tente de novo mais tarde."
 }

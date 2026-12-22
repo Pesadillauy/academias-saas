@@ -15,7 +15,7 @@ Ejemplo, venta de UYU 2.000 más UYU 250 de envío: PulsoLook recibe UYU 200 (10
 | Quién | A quién | Por cuánto |
 |---|---|---|
 | El vendedor | A quien compró | El total del pedido |
-| PulsoLook | Al vendedor, una vez por mes | La comisión. Sale en `/admin/tienda`, "Comisiones por mes", con RUT y domicilio |
+| PulsoLook | Al vendedor, una vez por mes | La comisión. Sale en `/admin/empresa`, "Qué hay que facturar", con RUT y domicilio |
 
 - La comisión se tomó **con IVA incluido**: el 10 % es todo lo que paga el vendedor.
 - Lo que se devuelve resta en el mes de la devolución (nota de crédito).
@@ -35,7 +35,7 @@ Costos de una unipersonal en 2026:
 - IVA mínimo (literal E): $ 5.910 por mes, $ 1.478 el primer año y $ 2.955 el segundo ([DGI](https://www.gub.uy/direccion-general-impositiva/comunicacion/publicaciones/cuota-iva-minimo-valores-vigentes)). Tope de ventas de 305.000 UI por año.
 - BPS: de $ 8.833 a $ 10.394 por mes con cobertura de salud; $ 5.143 si ya aporta como empleado ([BPS](https://www.bps.gub.uy/6665/industria-y-comercio.html)).
 
-**Una sola duda queda sin confirmar:** si cobrar comisiones por intermediar entra en el IVA mínimo. Se pregunta al inscribirse. Si no entra, va el régimen general: 22 % de IVA sobre la comisión y anticipos de IRAE.
+**Una sola duda queda sin confirmar:** si cobrar comisiones por intermediar entra en el IVA mínimo. Qué dijo DGI en casos parecidos y qué preguntar: `docs/14-empresa-y-facturacion.md`. Si no entra, va el régimen general: 22 % de IVA sobre la comisión y anticipos de IRAE.
 
 ## Lo que pide la ley al vender
 - Mostrar quién vende antes de comprar: nombre, razón social, RUT, domicilio y correo ([decreto 51/026](https://www.impo.com.uy/bases/decretos/51-2026)). Se ve en `/tienda/comprar/…`.
@@ -43,7 +43,7 @@ Costos de una unipersonal en 2026:
 - 10 días corridos para arrepentirse desde el 1/1/2027, informados por escrito ([ley 20.531, art. 108](https://impo.com.uy/bases/leyes/20531-2026/108)). Va en la pantalla de compra, en el correo de confirmación y en `/compras/…`, donde se pide.
 
 ## Cómo abrirla
-Tiene tres posiciones en `/admin/tienda`: **apagada**, **en prueba** (solo administración compra) y **abierta**. Arranca en prueba. No deja abrir mientras Mercado Pago esté en modo de prueba.
+Tiene tres posiciones en `/admin/tienda`: **apagada**, **en prueba** (solo administración compra) y **abierta**. Arranca en prueba. No deja abrir mientras Mercado Pago esté en modo de prueba o falten los datos de la empresa.
 
 1. En la aplicación PulsoLook de Mercado Pago ([Tus integraciones](https://www.mercadopago.com.uy/developers/panel/app)), editar los datos: activar PKCE y cargar esta dirección de redireccionamiento, idéntica: `https://noxpory.com/academias/api/cobros/retorno`
 2. En Railway, cargar `MERCADOPAGO_CLIENT_ID` y `MERCADOPAGO_CLIENT_SECRET` de esa aplicación.

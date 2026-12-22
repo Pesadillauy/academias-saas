@@ -13,7 +13,7 @@ export default async function LayoutAdmin({ children }: LayoutProps<"/admin">) {
   const cuantos = (href: string) => pendientes.filter((x) => x.href.split("#")[0] === href).reduce((n, x) => n + x.cantidad, 0);
   return (
     <div className="mx-auto grid w-full min-w-0 max-w-7xl gap-6 px-4 py-6 md:grid-cols-[200px_minmax(0,1fr)] md:gap-8 md:py-8">
-      <NavSeccion titulo="Administración" enlaces={[["/admin", "Resumen"], ["/admin/cuidado", "Cuidado"], ["/admin/ayuda", "Ayuda"], ["/admin/cursos", "Cursos"], ["/admin/academias", "Academias"], ["/admin/desafios", "Desafíos"], ["/admin/publicidad", "Publicidad"], ["/admin/tienda", "Tienda"], ["/admin/contenido", "Contenido"], ["/admin/invitaciones", "Invitaciones"], ["/admin/liquidaciones", "Retiros"], ["/admin/mentorias", "Mentorías"]].map(([href, texto]) => ({ href, texto, cantidad: cuantos(href) }))} />
+      <NavSeccion titulo="Administración" enlaces={[["/admin", "Resumen"], ["/admin/cuidado", "Cuidado"], ["/admin/ayuda", "Ayuda"], ["/admin/cursos", "Cursos"], ["/admin/academias", "Academias"], ["/admin/desafios", "Desafíos"], ["/admin/publicidad", "Publicidad"], ["/admin/tienda", "Tienda"], ["/admin/contenido", "Contenido"], ["/admin/invitaciones", "Invitaciones"], ["/admin/liquidaciones", "Retiros"], ["/admin/mentorias", "Mentorías"], ["/admin/empresa", "Empresa"]].map(([href, texto]) => ({ href, texto, cantidad: cuantos(href) }))} />
       <div className="min-w-0">{children}</div>
     </div>
   );
