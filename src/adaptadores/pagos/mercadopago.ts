@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { env } from "@/lib/env";
-import type { AdaptadorPagos, EventoPago } from "./tipos";
+import { CUOTAS_MAXIMAS, type AdaptadorPagos, type EventoPago } from "./tipos";
 
 const API = "https://api.mercadopago.com";
 
@@ -49,6 +49,7 @@ export const pagosMercadoPago: AdaptadorPagos = {
         external_reference: item.ordenId,
         payer: item.compradorEmail ? { email: item.compradorEmail } : undefined,
         back_urls: { success: item.urlExito, failure: item.urlFallo, pending: item.urlExito },
+        payment_methods: { installments: CUOTAS_MAXIMAS },
         auto_return: "approved",
         notification_url: item.urlWebhook,
       }),
@@ -70,9 +71,10 @@ export const pagosMercadoPago: AdaptadorPagos = {
     if (body.type === "payment") {
       const pago = await mp<{
         id: number; status: string; external_reference: string; transaction_amount: number; currency_id: string;
-        fee_details?: { amount: number }[];
+        fee_details?: { amount: number; fee_payer?: string }[];
       }>(`/v1/payments/${dataId}`);
-      const comision = (pago.fee_details ?? []).reduce((s, f) => s + f.amount, 0);
+      // El interés de las cuotas lo paga el comprador: no se descuenta de la venta.
+      const comision = (pago.fee_details ?? []).filter((f) => f.fee_payer !== "payer").reduce((s, f) => s + f.amount, 0);
       const tipo: EventoPago["tipo"] =
         pago.status === "approved" ? "pago_aprobado" : pago.status === "refunded" ? "reembolso" : pago.status === "charged_back" ? "contracargo" : pago.status === "rejected" ? "pago_rechazado" : "ignorado";
       return {

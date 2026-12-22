@@ -1,5 +1,8 @@
 export type ProveedorPago = "demo" | "mercadopago" | "stripe";
 
+/** Tope de cuotas para compras únicas con Mercado Pago. Cuáles aparecen depende de la tarjeta; si tienen interés, lo paga quien compra. */
+export const CUOTAS_MAXIMAS = 12;
+
 export interface ItemCheckout {
   ordenId: string;
   titulo: string;
