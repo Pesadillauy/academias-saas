@@ -5,4 +5,6 @@ export async function register() {
   iniciarReloj();
   const { iniciarRelojDesafios } = await import("@/servicios/desafios");
   iniciarRelojDesafios();
+  const { recordarTurnos } = await import("@/servicios/avisos");
+  setInterval(() => void recordarTurnos().catch((e) => console.error("[turnos]", e instanceof Error ? e.message : e)), 5 * 60000).unref();
 }

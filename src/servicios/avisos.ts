@@ -50,6 +50,13 @@ export async function vaciarCola() {
   }
 }
 
+/** Recordatorio del día anterior. Corre solo, sin que nadie abra la página. */
+export async function recordarTurnos() {
+  const { data, error } = await crearClienteAdmin().rpc("turnos_recordar");
+  if (error) throw new Error(error.message);
+  if (data) await vaciarCola();
+}
+
 /** Manda lo que la base dejó en la cola, después de responder: nadie espera a que salga el aviso. */
 export function despacharAvisos() {
   if (env.SUPABASE_SERVICE_ROLE_KEY) after(vaciarCola);

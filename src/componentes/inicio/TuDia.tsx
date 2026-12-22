@@ -10,7 +10,7 @@ import { pendientesAdmin } from "@/servicios/pendientes";
 
 type Db = Awaited<ReturnType<typeof crearClienteServidor>>;
 const HORA = 3600000;
-const cuando = (f: string) => new Date(f).toLocaleString("es-UY", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "America/Montevideo" });
+const cuando = (f: string, timeZone = "America/Montevideo") => new Date(f).toLocaleString("es-UY", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone });
 
 /** Resumen personal del inicio: administración, enseñanza y aprendizaje, según lo que haga cada quien. */
 export async function TuDia({ uid }: { uid: string }) {
@@ -27,10 +27,28 @@ export async function TuDia({ uid }: { uid: string }) {
       <h1>Hola{perfil?.nombre ? ", " + perfil.nombre.trim().split(/\s+/)[0] : ""}</h1>
       {preguntar && <Link className="fila gustos" href="/intereses?siguiente=/"><span>Elegí qué te interesa y vas a verlo primero</span><strong>Elegir</strong><Icono n="flecha" t={16} /></Link>}
       {admin && <Administrar db={db} />}
+      <Turnos db={db} uid={uid} />
       {academias.length > 0 && <Ensenar db={db} academia={academias[0]} />}
       <Aprender db={db} uid={uid} sugerir={!admin && !academias.length} />
       <DesafioInicio db={db} uid={uid} />
     </section>
+  );
+}
+
+/** El próximo turno que reservó y el próximo que tiene que atender. */
+async function Turnos({ db, uid }: { db: Db; uid: string }) {
+  const { data } = await db.from("turnos").select("inicia,estado,cliente,servicio,turnos_agendas(zona)").gt("termina", new Date().toISOString()).neq("estado", "cancelado").order("inicia").limit(200)
+    .returns<{ inicia: string; estado: string; cliente: string | null; servicio: string; turnos_agendas: { zona: string } | null }[]>();
+  const mio = data?.find((t) => t.cliente === uid), atiendo = (data ?? []).filter((t) => t.cliente !== uid), piden = atiendo.filter((t) => t.estado === "pendiente").length;
+  if (!mio && !atiendo.length) return null;
+  const hora = (t: NonNullable<typeof mio>) => cuando(t.inicia, t.turnos_agendas?.zona);
+  return (
+    <div className="bloque">
+      <h2><Link href={atiendo.length ? "/agenda" : "/turnos"}>Turnos</Link></h2>
+      {mio && <Fila href="/turnos" titulo={`Tu turno: ${mio.servicio}`} valor={hora(mio)} />}
+      {atiendo[0] && <Fila href="/agenda" titulo="Próximo turno para atender" valor={hora(atiendo[0])} />}
+      {piden > 0 && <Fila href="/agenda" titulo="Turnos por confirmar" valor={String(piden)} />}
+    </div>
   );
 }
 
