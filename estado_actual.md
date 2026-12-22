@@ -80,6 +80,10 @@
 - `/guias`: notas de técnica y de trabajo, en `src/contenido/guias.ts`. Sumar una es agregar un objeto: entra sola en el listado, en su rubro y en `sitemap.xml`. Las 10 primeras las escribió Claude; conviene que las lea alguien de cada oficio.
 - Falta dar de alta el sitio en Search Console y enviar `SITIO/sitemap.xml`. Si pide verificar con etiqueta HTML, cargar el código en `GOOGLE_VERIFICACION` (Railway).
 
+## Contenido automático
+- `/admin/contenido` publica solo el material de PulsoLook en Historias, Tomas y Muro, y en Instagram y Facebook cuando se conecten. **Está apagado hasta que Agustín dé el OK.** Cómo funciona, cómo se carga y cómo se conectan las redes: `docs/08-contenido.md`.
+- Requiere `0024_contenido.sql`, prueba `supabase/tests/contenido.sql`.
+
 ## Instalar en el celular
 - La página se instala como app desde el navegador, sin tienda. `src/app/manifest.ts` define nombre, íconos (`public/app/`) y alcance: solo `/academias`, porque el dominio lo comparten otros proyectos. No cambiar su `id` ni mudar de dominio sin avisar: quien ya la instaló tendría que instalarla de nuevo.
 - La franja del inicio (`componentes/app/InvitarInstalar.tsx`) sale solo en el celular; si la cierran, vuelve a los 30 días. Android instala con un toque; iPhone no lo permite y lleva a `/instalar`, con los pasos. También hay enlaces en el pie y en Mi perfil.
