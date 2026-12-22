@@ -2,7 +2,7 @@
 
 ## Hecho (Fase 1: vertical slice)
 - Esquema SQL + RLS + motor de méritos (`0001`) y RPCs de pagos (`0002`). Pruebas SQL en `supabase/tests/` pasan en Postgres 16.
-- Next.js 16 + Tailwind 4 + Supabase SSR. `npm run build`, `npm test` (14 tests) y ESLint pasan.
+- Next.js 16 + Tailwind 4 + Supabase SSR. `npm run build`, `npm test` y ESLint pasan.
 - Público: landing, catálogo multi-rubro con búsqueda/filtros, vitrina de academia con tema propio, ficha de curso, planes, verificación de certificados.
 - Alumno: registro/ingreso, mi aprendizaje, aula con módulos bloqueados/desbloqueados, video, quiz corregido en la DB, subida de evidencias, feedback "rehacer", comentarios, notas, sala en vivo embebida.
 - Creador: academia, marca/colores, cursos, módulos, requisitos, editor de quiz, publicar/revisión, cola de entregas, vivos, ingresos y liquidaciones, tier del plan.
@@ -31,12 +31,35 @@
 - Correos de compra, corrección y Founder Pass; recuperar contraseña; SEO (sitemap, robots, Open Graph, JSON-LD).
 - Prueba SQL: `supabase/tests/lanzamiento.sql`.
 
+## Publicación
+- Página: https://noxpory.com/academias. **Fusionar en `main` no publica**: el servicio `academias` de Railway se despliega con su CLI, `railway up` desde un clon actualizado de `main`, vinculado a ese servicio y a producción.
+- Al 2026-12-22 está publicado `1234d81` (PR 9). Falta publicar lo posterior: PR 10 (lanzamiento), PR 11 (estilo propio) y lo que se sume a `main`. Comprobación: `/academias/fundadores` tiene que abrir.
+- Railway no logra conectarse a la base: `DATABASE_URL` tiene mal la contraseña. El despliegue sigue igual, pero las migraciones se pegan a mano en Supabase (`supabase/pegar/`).
+
+| Migración | En producción al 2026-12-22 |
+|---|---|
+| `0001` a `0006` | No se revisó una por una; la página usa sus tablas |
+| `0007`, `0008` | Aplicadas a mano, según el registro del trabajo anterior |
+| `0009` | Sin confirmar: abrir `/historias` con una cuenta. "No se pudo abrir la bandeja" indica que falta |
+| `0010` | Aplicada; sin confirmar que figure en `schema_migrations` |
+| `0011` | No existe: el número quedó sin usar |
+| `0012`, `0013` | Aplicadas |
+| `0014`, `0015` | Reservadas para el inicio nuevo y la publicidad |
+
+Antes de corregir `DATABASE_URL`, comprobar que todas las aplicadas figuren en `supabase_migrations.schema_migrations`. Si falta una, `scripts/migrar.mjs` la repite, puede fallar y frena la publicación. Los archivos de `supabase/pegar/` las anotan sin volver a aplicarlas.
+
 ## Pendiente
-- Aplicar `0009_publicaciones.sql` en el Supabase de producción (no está confirmado).
-- Crear proyecto Supabase y aplicar `supabase/migrations/*` + `seed.sql`.
-- Aplicar `0012_lanzamiento.sql` y completar la configuración de `docs/06-lanzamiento.md`.
-- Revisión de los textos legales por un abogado y datos del titular (`LEGAL_*`).
-- Probar en sandbox Mercado Pago / Stripe / Mux / Daily / Resend (adaptadores escritos, sin validar contra las APIs reales).
-- (hecho) Panel de admin: métricas, moderación de cursos, verificación/suspensión de academias y liquidaciones.
+**Ahora**
+- Publicar `main` en Railway y revisar la página.
+- Confirmar `0009` y el registro de las migraciones.
+- Probar con cuentas reales historias, mensajes, verificación, billetera, retiros y vivos.
+
+**Más adelante**
+- Dominio `pulsolook.com`, correo (Resend y DNS), WhatsApp y datos legales. Los textos legales son borradores y los tiene que revisar un abogado. Ver `docs/06-lanzamiento.md`.
+- Mux, necesario para subir videos y para el replay. Daily es opcional.
+- Probar Mercado Pago, Stripe, Mux, Daily y Resend: los adaptadores están escritos, sin validar contra las APIs reales.
+- Antes de cobrar de verdad, compensar en el libro el saldo de las ventas simuladas.
 - Badges automáticos por criterio.
-- Deploy en noxory.com/academias.
+
+## Dónde está cada cosa
+- `docs/07-definiciones.md`: negocio, planes y retiros. `docs/05-marca.md`: marca. `marca/`: logos, animaciones y sus fuentes.

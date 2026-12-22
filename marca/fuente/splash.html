@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>PulsoLook · Splash</title>
+<style>
+{{FONTS}}
+/* Splash PulsoLook · 1,8 s. Solo transform y opacity. Al terminar dispara el evento "splash:end" en document. */
+html,body{margin:0;height:100%;background:#0B0C0E}
+.splash{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;background:#0B0C0E}
+.splash .logo{width:min(74vw,560px);height:auto;display:block;overflow:visible}
+.splash p{margin:clamp(18px,5vw,34px) 0 0;font:500 clamp(14px,4.1vw,24px)/1.3 Inter,system-ui,sans-serif;letter-spacing:-.005em;color:#F4F5F7}
+.bar{animation:bar .85s cubic-bezier(.22,.75,.18,1) .05s both}
+.lt{animation:lt .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.24s + var(--i)*.045s)}
+.splash p{animation:es .42s cubic-bezier(.2,.8,.2,1) 1.02s both}
+@keyframes bar{from{transform:translateX(-{{TRAVEL}}px)}}
+@keyframes lt{from{transform:translateY(118px)}}
+@keyframes es{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){.bar,.lt{animation:none}}
+</style></head><body><div class="splash">{{LOGO}}<p>El ritmo detrás de cada look.</p></div>
+<script>setTimeout(()=>document.dispatchEvent(new CustomEvent('splash:end')),1800)</script></body></html>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../../marca";
 
 /*
  * Tokens de marca PulsoLook (docs/05-marca.md).

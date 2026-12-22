@@ -1,0 +1,155 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>PulsoLook · Promo</title>
+<style>
+{{FONTS}}
+/* Promo PulsoLook · 14 s a 120 BPM (cada corte cae en un pulso de 0,5 s). ?f=h = 16:9, sin parámetro = 9:16 */
+*{box-sizing:border-box;margin:0}
+html,body{background:#0B0C0E;overflow:hidden}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden;background:#0B0C0E;color:#F4F5F7;font-family:Inter}
+.h #st{width:1920px;height:1080px}
+.ic{overflow:visible}
+.sc{position:absolute;inset:0;visibility:hidden;overflow:hidden}
+.d{font-family:"Plus Jakarta Sans";font-weight:800;letter-spacing:-.03em;line-height:1.04}
+/* cortes de herramientas */
+.tool{background:var(--bg);color:var(--fg);--ibg:var(--bg)}
+.tool .ic{position:absolute;width:860px;left:110px;top:380px}
+.tool .d{position:absolute;left:0;right:0;text-align:center;top:1330px;font-size:164px;color:var(--tx,var(--fg))}
+.h .tool .ic{width:800px;left:120px;top:140px}
+.h .tool .d{left:960px;right:60px;top:445px;text-align:left;font-size:148px}
+/* frase */
+#frase .d{position:absolute;left:90px;top:700px;font-size:118px}
+.ln{display:block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.1em}.ln>span{display:block}
+.fila{position:absolute;left:90px;right:90px;top:1040px;display:flex;justify-content:space-between;color:#D4AF37;--ibg:#0B0C0E}
+.fila .ic{width:150px;stroke-width:7}
+.h #frase .d{left:160px;top:290px;font-size:176px}.h .fila{left:160px;right:auto;top:730px;gap:80px}
+/* titulares */
+.tit{position:absolute;left:90px;right:60px;top:170px;font-size:124px}
+.h .tit{left:160px;right:auto;width:900px;top:390px;font-size:132px}
+/* telefono */
+.ph{position:absolute;left:calc(205px/1.72);top:calc(490px/1.72);width:390px;height:800px;transform-origin:0 0;zoom:1.72}
+.h .ph{left:calc(1180px/1.2);top:calc(60px/1.2);zoom:1.2}
+.pos{position:absolute;inset:0}
+.cu{position:absolute;inset:0;border-radius:52px;background:#050608;border:2px solid #8B93A3;padding:8px}
+.scr{position:relative;width:100%;height:100%;border-radius:42px;overflow:hidden;background:#0B0C0E}
+.isla{position:absolute;top:10px;left:50%;width:104px;height:28px;margin-left:-52px;border-radius:14px;background:#050608;z-index:5}
+.sb{position:absolute;inset:0 0 auto;height:50px;padding:15px 28px 0;display:flex;justify-content:space-between;font-weight:600;font-size:14px;z-index:4}
+.sb i{width:24px;height:12px;border:1.5px solid #F4F5F7;border-radius:4px;margin-top:3px;padding:1.5px}.sb i:after{content:"";display:block;height:100%;width:75%;background:#F4F5F7;border-radius:1px}
+.top{position:absolute;inset:0 0 auto;height:104px;padding:58px 18px 0;background:#0B0C0E;border-bottom:1px solid #242933;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}
+.top .logo{height:29px;width:auto}
+.live{display:inline-flex;align-items:center;gap:6px;background:#00D1FF;color:#0B0C0E;font-weight:600;font-size:12px;border-radius:7px;padding:5px 9px}.live b{width:6px;height:6px;border-radius:50%;background:#0B0C0E}
+.nav{position:absolute;inset:auto 0 0;height:78px;background:#0B0C0E;border-top:1px solid #242933;display:flex;justify-content:space-around;padding-top:12px;font-size:11px;font-weight:500;color:#8B93A3;z-index:3}
+.nav span{display:grid;justify-items:center;gap:4px;align-content:start}.nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.nav .a{color:#D4AF37}
+.feed{position:absolute;top:104px;left:0;right:0;padding:14px}
+.post{background:#14171D;border:1px solid #242933;border-radius:16px;overflow:hidden;margin-bottom:14px}
+.post .art{display:block;width:100%;height:292px}
+.who{display:flex;align-items:center;gap:10px;padding:11px 12px;font-size:14px;font-weight:600}.who small{display:block;font-weight:400;font-size:12px;color:#8B93A3;margin-top:1px}
+.av{width:36px;height:36px;border-radius:50%;background:#0B0C0E;border:1px solid #242933;color:#D4AF37;--ibg:#0B0C0E;display:grid;place-items:center;flex:none}.av .ic{width:24px;stroke-width:10}
+.ft{padding:11px 12px 13px;font-size:14px;display:flex;gap:9px;align-items:center;font-weight:500}.ft svg{width:22px;fill:none;stroke:#F4F5F7;stroke-width:1.8;stroke-linejoin:round}
+.ft .cz{fill:var(--cz,none)}
+/* academias */
+.ac{position:absolute;left:90px;width:900px;height:290px;border-radius:36px;background:#14171D;border:2px solid #242933;display:flex;overflow:hidden}
+.ac .art{width:290px;height:100%;flex:none}
+.ac>div{padding:0 0 0 44px;align-self:center}.ac .d{font-size:56px;line-height:1.1}.ac small{display:block;font-size:35px;color:#8B93A3;margin-top:10px}
+.ac:nth-of-type(1){top:500px}.ac:nth-of-type(2){top:820px}.ac:nth-of-type(3){top:1140px}.ac:nth-of-type(4){top:1460px}
+.h .ac{left:1000px;width:760px;height:206px;border-radius:28px}.h .ac .art{width:206px}.h .ac .d{font-size:44px}.h .ac small{font-size:28px;margin-top:6px}.h .ac>div{padding-left:34px}
+.h .ac:nth-of-type(1){top:92px}.h .ac:nth-of-type(2){top:322px}.h .ac:nth-of-type(3){top:552px}.h .ac:nth-of-type(4){top:782px}
+.tj .cBody path,.tj .cBody rect{fill:#14171D}
+/* vivo */
+.cam{position:absolute;inset:0 0 auto;height:400px;overflow:hidden}.cam .art{width:100%;height:100%;display:block}
+.cam .tj{position:absolute;color:#F4F5F7;width:170px;right:16px;top:150px;--ibg:#8B93A3}
+.lb{position:absolute;top:60px;left:16px;right:16px;display:flex;justify-content:space-between;z-index:3}.lb em{font:600 12px Inter;background:#14171D;border-radius:7px;padding:6px 10px}
+.pr{position:absolute;left:0;top:397px;height:3px;width:100%;background:#00D1FF;transform-origin:0 0}
+.inf{position:absolute;top:418px;left:18px;right:18px}.inf .d{font-size:23px;line-height:1.15}.inf p{color:#8B93A3;font-size:14px;margin-top:6px}
+.ch{position:absolute;left:18px;right:18px;top:508px;display:grid;gap:10px}
+.ch div{display:flex;gap:10px;align-items:center;font-size:14px;background:#14171D;border:1px solid #242933;border-radius:12px;padding:9px 11px}.ch b{font-weight:600;display:block;font-size:13px;color:#8B93A3}
+/* hoja / cierre */
+#hoja{position:absolute;left:0;top:-10%;height:120%;width:auto;visibility:hidden}
+#fin{background:#0B0C0E}
+#fin .logo{position:absolute;left:130px;width:820px;top:790px;overflow:visible}
+#fin .es{position:absolute;left:0;right:0;text-align:center;top:1030px;font-size:50px;font-weight:500}
+#fin .url{position:absolute;left:0;right:0;text-align:center;top:1128px;font-size:36px;font-weight:500;color:#8B93A3}
+.h #fin .logo{left:510px;width:900px;top:370px}.h #fin .es{top:632px}.h #fin .url{top:722px}
+</style></head><body>
+<script>if(/f=h/.test(location.search))document.documentElement.classList.add('h')</script>
+<div id="st">
+<section class="sc tool" id="t0" style="--bg:#0B0C0E;--fg:#D4AF37;--tx:#F4F5F7">{{ICON:clipper}}<div class="d">Barbería</div></section>
+<section class="sc tool" id="t1" style="--bg:#D4AF37;--fg:#0B0C0E">{{ICON:tijera}}<div class="d">Peluquería</div></section>
+<section class="sc tool" id="t2" style="--bg:#14171D;--fg:#F4F5F7">{{ICON:bowl}}<div class="d">Colorimetría</div></section>
+<section class="sc tool" id="t3" style="--bg:#F4F5F7;--fg:#0B0C0E">{{ICON:una}}<div class="d">Uñas</div></section>
+<section class="sc tool" id="t4" style="--bg:#0B0C0E;--fg:#D4AF37;--tx:#F4F5F7">{{ICON:navaja}}<div class="d">Estética</div></section>
+<section class="sc" id="frase"><div class="d"><span class="ln"><span>Todo el oficio</span></span><span class="ln"><span>en un solo lugar.</span></span></div><div class="fila">{{ICON:clipper}}{{ICON:tijera}}{{ICON:peine}}{{ICON:bowl}}{{ICON:navaja}}</div></section>
+<section class="sc" id="feed"><div class="d tit"><span class="ln"><span>Mostrá</span></span><span class="ln"><span>tu trabajo.</span></span></div>
+<div class="ph"><div class="pos"><div class="cu"><div class="scr"><div class="isla"></div><div class="sb"><span>9:41</span><i></i></div><div class="top">{{LOGOMINI}}<span class="live"><b></b>EN VIVO</span></div>
+<div class="feed">
+<div class="post"><div class="who"><span class="av">{{ICON:clipper}}</span><span>Academia Antúnez<small>Barbería</small></span></div>{{ART:fade}}<div class="ft"><svg class="cz c1" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4.3 4.3 0 0 1 8-2 4.3 4.3 0 0 1 8 2c0 6-8 11-8 11Z"/></svg>Degradé bajo, terminado a navaja</div></div>
+<div class="post"><div class="who"><span class="av">{{ICON:una}}</span><span>Estudio Lino<small>Uñas</small></span></div>{{ART:unas}}<div class="ft"><svg class="cz" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4.3 4.3 0 0 1 8-2 4.3 4.3 0 0 1 8 2c0 6-8 11-8 11Z"/></svg>Esculpidas almendra</div></div>
+<div class="post"><div class="who"><span class="av">{{ICON:bowl}}</span><span>Casa Tinte<small>Colorimetría</small></span></div>{{ART:balayage}}<div class="ft"><svg class="cz c3" viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4.3 4.3 0 0 1 8-2 4.3 4.3 0 0 1 8 2c0 6-8 11-8 11Z"/></svg>Balayage miel en base 4</div></div>
+</div>
+<div class="nav"><span class="a"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-5H9v5H4Z"/></svg>Feed</span><span><svg viewBox="0 0 24 24"><path d="M2 9 12 4l10 5-10 5ZM6 11v5q6 4 12 0v-5"/></svg>Academias</span><span><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9v6l5-3Z"/></svg>En vivo</span><span><svg viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4 4v-4H4Z"/></svg>Mensajes</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21q0-7 8-7t8 7"/></svg>Perfil</span></div>
+</div></div></div></div></section>
+<section class="sc" id="acad"><article class="ac">{{ART:fade}}<div><div class="d">Academia Antúnez</div><small>Barbería</small></div></article><article class="ac">{{ART:color}}<div><div class="d">Casa Tinte</div><small>Colorimetría</small></div></article><article class="ac">{{ART:unas}}<div><div class="d">Estudio Lino</div><small>Uñas</small></div></article><article class="ac">{{ART:mirada}}<div><div class="d">Taller Mirada</div><small>Estética</small></div></article>
+<div class="d tit"><span class="ln"><span>Aprendé en</span></span><span class="ln"><span>academias.</span></span></div></section>
+<section class="sc" id="vivo"><div class="d tit"><span class="ln"><span>Mirá el vivo.</span></span><span class="ln"><span style="color:#00D1FF">O el replay.</span></span></div>
+<div class="ph"><div class="pos"><div class="cu"><div class="scr"><div class="isla"></div><div class="sb"><span>9:41</span><i></i></div>
+<div class="cam">{{ART:fade}}<div class="tj">{{ICON:clipper}}</div><div class="pr"></div></div><div class="lb"><span class="live"><b></b>EN VIVO</span><em>412 mirando</em></div>
+<div class="inf"><div class="d">Degradé y colorimetría avanzada</div><p>Academia Antúnez</p></div>
+<div class="ch"><div><span class="av">{{ICON:peine}}</span><span><b>Barber Club</b>¿Qué número de peine usás?</span></div><div><span class="av">{{ICON:una}}</span><span><b>Estudio Lino</b>Se ve clarísimo desde acá.</span></div><div><span class="av">{{ICON:bowl}}</span><span><b>Casa Tinte</b>¿Queda el replay?</span></div></div>
+<div class="nav" style="padding:12px 18px;font-size:14px;font-weight:400"><div style="flex:1;height:42px;border:1px solid #242933;background:#14171D;border-radius:21px;padding:12px 18px">Escribí un comentario</div></div></div></div></div></div></section>
+<section class="sc" id="fin">{{LOGOGOLD}}<div class="es">El ritmo detrás de cada look.</div><div class="url">pulsolook.com</div></section>
+<svg id="hoja" viewBox="0 0 2600 1000" preserveAspectRatio="none"><path fill="#D4AF37" d="M0 1000C140 420 260 0 520 0H2600C2480 600 2340 1000 2080 1000Z"/></svg>
+</div>
+<script>{{GSAP}}</script>
+<script>
+const H=document.documentElement.classList.contains('h'),FW=H?1920:1080,FH=H?1080:1920,WM={{WM}};
+const T=gsap.timeline({paused:true}),$=s=>document.querySelector(s);
+const show=(s,a,b)=>{T.set(s,{visibility:'visible'},a);if(b)T.set(s,{visibility:'hidden'},b)};
+const E='power3.out';
+// 0–2,5 herramientas
+[0,1,2,3,4].forEach(i=>{const a=i*.5;show('#t'+i,a,a+.5);
+ T.fromTo(`#t${i}>.ic`,{scale:1.16,transformOrigin:'50% 50%'},{scale:1,duration:.5,ease:E},a);
+ T.fromTo(`#t${i} .d`,{y:50},{y:0,duration:.3,ease:E},a)});
+T.fromTo('#t0 .cBody',{y:26},{y:-6,duration:.5,ease:'power2.out'},0);
+T.fromTo('#t0 .cTeeth',{x:-3},{x:3,duration:.05,repeat:9,yoyo:true,ease:'none'},0);
+document.querySelectorAll('#t1 .sA,#t1 .sB').forEach(e=>T.fromTo(e,{attr:{transform:'rotate(27 100 112)'}},{attr:{transform:'rotate(5 100 112)'},duration:.24,ease:'power2.in'},.56));
+T.fromTo('#t2 .bBr',{attr:{transform:'translate(122 66) rotate(20)'}},{attr:{transform:'translate(112 98) rotate(34)'},duration:.42,ease:'power2.inOut'},1.02);
+T.fromTo('#t3 .uFill',{attr:{y:122}},{attr:{y:14},duration:.4,ease:'power2.inOut'},1.54);
+T.fromTo('#t4 .nHoja',{attr:{transform:'rotate(10)'}},{attr:{transform:'rotate(-52)'},duration:.36,ease:E},2.02);
+// titulares: cada línea sube desde su máscara
+const lines=(s,a)=>T.fromTo(s+' .ln>span',{yPercent:115},{yPercent:0,duration:.45,ease:E,stagger:.09},a);
+show('#frase',2.5,4);lines('#frase',2.5);
+T.fromTo('.fila .ic',{y:60,opacity:0},{y:0,opacity:1,duration:.4,ease:E,stagger:.07},2.85);
+// hoja dorada: cubre el cuadro en "a" y descubre la escena siguiente
+const bw=FW*2.1;$('#hoja').style.width=bw+'px';
+const wipe=a=>{T.set('#hoja',{visibility:'visible'},a-.26);T.fromTo('#hoja',{x:-bw},{x:FW,duration:.56,ease:'sine.inOut',immediateRender:false},a-.28);T.set('#hoja',{visibility:'hidden'},a+.3)};
+wipe(4);
+show('#feed',4,6.5);lines('#feed',4.12);
+T.fromTo('#feed .pos',{y:120},{y:0,duration:.6,ease:E},4.05);
+T.to('#feed .c1',{'--cz':'#D4AF37',stroke:'#D4AF37',duration:.01},4.75).fromTo('#feed .c1',{scale:1,transformOrigin:'50% 50%'},{scale:1.35,duration:.1,yoyo:true,repeat:1},4.75);
+T.to('.feed',{y:-411,duration:.5,ease:'power3.inOut'},5).to('.feed',{y:-640,duration:.5,ease:'power3.inOut'},5.6);
+T.to('#feed .c3',{'--cz':'#D4AF37',stroke:'#D4AF37',duration:.01},6.2);
+// academias: una tarjeta por pulso
+show('#acad',6.5,9);lines('#acad',6.5);
+document.querySelectorAll('.ac').forEach((e,i)=>T.fromTo(e,{x:FW},{x:0,duration:.45,ease:E},6.62+i*.25));
+document.querySelectorAll('.ac .art').forEach((e,i)=>T.fromTo(e,{scale:1.25},{scale:1,duration:1.8,ease:'power2.out'},6.62+i*.25));
+// vivo
+wipe(9);
+show('#vivo',9,11);lines('#vivo',9.12);
+T.fromTo('#vivo .pos',{y:120},{y:0,duration:.6,ease:E},9.05);
+T.fromTo('.pr',{scaleX:.15},{scaleX:.8,duration:2,ease:'none'},9);
+T.fromTo('.tj',{y:60},{y:-40,duration:1.7,ease:'sine.inOut'},9.1);
+T.fromTo('.ch>div',{opacity:0,y:20},{opacity:1,y:0,duration:.3,ease:E,stagger:.4},9.45);
+// cierre: la hoja gigante se achica hasta ser la barra del logo
+T.set('#hoja',{visibility:'visible'},10.72);T.fromTo('#hoja',{x:-bw},{x:-(bw-FW)/2,duration:.28,ease:'sine.in',immediateRender:false},10.72);T.set('#hoja',{visibility:'hidden'},11);
+show('#fin',11);
+{const L=$('#fin .logo'),k=parseFloat(getComputedStyle(L).width)/WM.W,lx=L.offsetLeft||parseFloat(getComputedStyle(L).left),ly=parseFloat(getComputedStyle(L).top);
+ L.querySelector('.barclip').removeAttribute('clip-path');
+ const bx=(WM.barL+WM.barR)/2,by=WM.barH/2,cx=(FW/2-lx)/k-bx,cy=(FH/2-ly)/k-by,s0=1.35*Math.max(FH/(WM.barH*k),FW/((WM.barR-WM.barL-2.8*WM.barH)*k)),o={p:0};
+ const bar=L.querySelector('.bar'),put=()=>{const s=Math.pow(s0,1-o.p),q=(s-1)/(s0-1);bar.setAttribute('transform',`translate(${bx+cx*q} ${by+cy*q}) scale(${s}) translate(${-bx} ${-by})`)};
+ T.fromTo(o,{p:0},{p:1,duration:.75,ease:'power2.inOut',onUpdate:put},11);window.putBar=put}
+T.fromTo('#fin .lt',{attr:{transform:'translate(0 120)'}},{attr:{transform:'translate(0 0)'},duration:.5,ease:E,stagger:.045},11.6);
+T.fromTo('#fin .es',{opacity:0,y:24},{opacity:1,y:0,duration:.45,ease:E},12.4);
+T.fromTo('#fin .url',{opacity:0},{opacity:1,duration:.4},12.75);
+T.set({}, {}, 14);
+T.time(14).time(0);
+window.seek=t=>{T.time(t);putBar()};
+if(!/still/.test(location.search)&&!navigator.webdriver){const fit=()=>{const s=Math.min(innerWidth/FW,innerHeight/FH);const e=$('#st');e.style.transformOrigin='0 0';e.style.transform=`translate(${(innerWidth-FW*s)/2}px,${(innerHeight-FH*s)/2}px) scale(${s})`};fit();addEventListener('resize',fit);T.eventCallback('onUpdate',putBar);T.repeat(-1).play()}
+</script></body></html>
