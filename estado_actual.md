@@ -68,16 +68,18 @@
 - Requiere `0026_armador.sql`, prueba `supabase/tests/armador.sql`. El ayudante con inteligencia artificial está apagado hasta cargar `ANTHROPIC_API_KEY`.
 
 ## Publicidad
-- `/panel/publicidad`: el docente promociona un curso o su academia eligiendo monto por día y duración. Quien paga más por día aparece antes; varias compras de lo mismo se suman. Es ingreso de la plataforma, no toca la billetera.
+- `/panel/publicidad`: el docente promociona un curso o su academia eligiendo monto por día y duración. Pagar da más apariciones, no un puesto; varias compras de lo mismo se suman. Es ingreso de la plataforma, no toca la billetera.
 - Las primeras academias con Founder Pass entran gratis al publicar su primer curso. Reglas y precios en `/admin/publicidad` (tabla `publicidad_config`).
 - `<Destacados />` (`componentes/publicidad`) muestra la franja. Requiere `0015_publicidad.sql`; sin ella no dibuja nada.
 - Prueba SQL: `supabase/tests/publicidad.sql`.
+- Reparto (`promociones_para_mi`, `0027_publicidad_algoritmo.sql`): cada visita muestra hasta 6 anuncios por sorteo con peso. Peso = raíz de la inversión diaria × 4 si es de un rubro que le interesa × respuesta de la gente (0,5 a 2, contra el promedio). Sin la migración se muestra por monto, como antes.
+- Vistas y toques: solo personas con cuenta, una vez por día, sin el equipo del anuncio; se borran a los 30 días. El docente ve los totales en su panel. Prueba SQL: `supabase/tests/publicidad_algoritmo.sql`.
 
 ## Cada persona ve lo suyo
 - `/intereses` pregunta los rubros al registrarse o ingresar la primera vez (se puede saltear) y se edita desde Mi perfil. Quien ya tenía cuenta lo ve en el inicio.
 - La base suma puntos por rubro sola (`gustos`, triggers y pesos en `peso_gusto`): mirar 1, me gusta 3, comentar 4, guardar o seguir 5, publicar 8, inscribirse 12, comprar 30. Elegir vale 20 y no vence; el resto pierde la mitad cada 30 días. No se guarda qué miró, solo el puntaje.
 - Inicio, Explorar, historias, tomas y cursos: 4 de sus rubros o de quienes sigue y 1 de otro (`dominio/gustos.ts` y `trabajos_para_mi`). Con un filtro, una búsqueda u orden elegido no se personaliza.
-- Publicidad: primero sus rubros y, dentro de cada grupo, quien paga más va antes.
+- Publicidad: los anuncios de sus rubros tienen más chances de salir. Ver "Publicidad".
 - Sin cuenta: mezcla que se ajusta con una cookie propia de 90 días.
 - Las historias no tienen rubro propio: se usa el rubro principal de quien publica (`rubro_de_personas`).
 - Requiere `0017_gustos.sql`; sin ella todo se ve por fecha, como antes. Prueba SQL: `supabase/tests/gustos.sql`.

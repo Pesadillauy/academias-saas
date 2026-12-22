@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leerGustos, mezclar, primeroMios, rubrosDe, sumarVista } from "./gustos";
+import { leerGustos, mezclar, rubrosDe, sumarVista } from "./gustos";
 
 const mio = (x: string) => x.startsWith("m");
 
@@ -12,9 +12,6 @@ describe("mezclar", () => {
     expect([...mezclar(l, mio)].sort()).toEqual([...l].sort());
   });
 });
-
-it("en publicidad, dentro de cada grupo se respeta quién paga más", () =>
-  expect(primeroMios(["b1", "m1", "b2", "m2"], mio)).toEqual(["m1", "m2", "b1", "b2"]));
 
 describe("gustos sin cuenta", () => {
   it("cuenta visitas y pide más de una", () => {

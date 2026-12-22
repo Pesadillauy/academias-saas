@@ -39,6 +39,12 @@ export async function elegirPlusFundador(fd: FormData) {
   volver(ruta, "ok", "Listo, ya se muestra lo que elegiste");
 }
 
+/** Anota que una persona con cuenta vio o tocó un anuncio. La base cuenta una vez por persona y día. */
+export async function registrarAnuncio(academiaId: string, cursoId: string | null, tocado: boolean) {
+  if (!uuid.safeParse(academiaId).success || (cursoId && !uuid.safeParse(cursoId).success)) return;
+  await (await crearClienteServidor()).rpc("registrar_promocion", { p_academia: academiaId, p_curso: cursoId, p_tocada: tocado === true });
+}
+
 const entero = (min: number, max: number) => z.coerce.number().int().min(min).max(max);
 const monto = z.string().transform((v, ctx) => aCentavos(v) ?? (ctx.addIssue({ code: "custom", message: "Monto inválido" }), z.NEVER));
 const esquemaReglas = z.object({

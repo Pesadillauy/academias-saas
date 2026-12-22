@@ -19,9 +19,6 @@ export function mezclar<T>(lista: T[], esMio: (x: T) => boolean): T[] {
   return salida;
 }
 
-/** Primero todos los propios y después el resto, cada grupo en su orden. En publicidad ese orden es quién paga más. */
-export const primeroMios = <T>(lista: T[], esMio: (x: T) => boolean): T[] => [...lista.filter(esMio), ...lista.filter((x) => !esMio(x))];
-
 /** "unas:3.unas-gel:1" → puntos por rubro. Descarta lo que no tenga ese formato. */
 export function leerGustos(valor: string | undefined): Map<string, number> {
   const puntos = new Map<string, number>();
