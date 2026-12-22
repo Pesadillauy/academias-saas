@@ -71,7 +71,7 @@ const fade = await curso({ academia_id: fadeLab, rubro_id: await rubro("barberia
   { titulo: "Perfilado final", desc: "Navaja, contornos y acabado.", req: [{ tipo: "revision_docente", titulo: "Revisión presencial del docente", puntos: 40 }] },
 ]);
 await curso({ academia_id: fadeLab, rubro_id: await rubro("barberia"), instructor_id: docente, slug: "barba-perfecta", titulo: "Barba perfecta", subtitulo: "Perfilado, toalla caliente y navaja.",
-  portada_url: "/demo/barba.jpg", nivel: "intermedio", modelo_acceso: "pago_unico", precio_centavos: 4900, moneda: "USD" }, [
+  portada_url: "/demo/barba.jpg", nivel: "intermedio", modelo_acceso: "pago_unico", precio_centavos: 200000, moneda: "UYU" }, [
   { titulo: "Diagnóstico de barba", desc: "Tipos de vello y formas de rostro." }, { titulo: "Perfilado con navaja", desc: "Seguridad y técnica." }]);
 await curso({ academia_id: nail, rubro_id: await rubro("unas"), instructor_id: docente2, slug: "unas-esculpidas", titulo: "Uñas esculpidas en acrílico", subtitulo: "Estructura, ápice y limado profesional.",
   portada_url: "/demo/unas.jpg", nivel: "inicial", modelo_acceso: "pago_unico_o_suscripcion", precio_centavos: 129000, moneda: "UYU", destacado: true }, [
