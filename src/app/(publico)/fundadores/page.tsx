@@ -10,8 +10,7 @@ import { metadatosPublicos } from "@/lib/seo";
 import { usuarioActual } from "@/lib/supabase/servidor";
 import "./fundadores.css";
 
-const descripcion = "Abrí tu academia de barbería, peluquería, color, uñas o estética. 3 meses sin costo fijo: pagás comisión solo cuando vendés.";
-export const metadata = metadatosPublicos({ titulo: "Founder Pass: 3 meses sin costo fijo", descripcion, ruta: "/fundadores" });
+export const metadata = metadatosPublicos({ titulo: "Founder Pass: 3 meses sin costo fijo", descripcion: "Abrí tu academia de barbería, peluquería, color, uñas o estética. 3 meses sin costo fijo: pagás comisión solo cuando vendés.", ruta: "/fundadores" });
 
 export default async function Fundadores() {
   if (env.FOUNDER_PASS !== "1") redirect("/planes");

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SelectorIdioma } from "@/componentes/comun/SelectorIdioma";
 import { Logo } from "@/componentes/marca/Logo";
 import { env } from "@/lib/env";
 
@@ -10,7 +11,7 @@ const ENLACES = [
 export function Pie() {
   return (
     <footer className="pie">
-      <div><Logo /><p>El ritmo detrás de cada look.</p></div>
+      <div><Logo /><p>El ritmo detrás de cada look.</p><SelectorIdioma /></div>
       <nav aria-label="Información">
         {env.FOUNDER_PASS === "1" && <Link href="/fundadores">Enseñar en PulsoLook</Link>}
         <Link href="/oportunidades">Modelos y trabajo</Link>

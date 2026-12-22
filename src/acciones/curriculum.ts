@@ -6,7 +6,7 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 const EDITOR = "/perfil/editar/curriculum";
 const volver = (clave: "error" | "ok", mensaje: string): never => redirect(`${EDITOR}?${clave}=${encodeURIComponent(mensaje)}`);
-const FALLO = "No pudimos guardar los cambios. Volvé a intentarlo.";
+const FALLO = () => "No pudimos guardar los cambios. Volvé a intentarlo.";
 
 async function cuenta() {
   const db = await crearClienteServidor(), { data: { user } } = await db.auth.getUser();
@@ -21,7 +21,7 @@ export async function guardarCurriculum(_: { error?: string }, fd: FormData): Pr
   const compartir = fd.get("op") === "compartir";
   const cambios = { datos: r.datos, ...(compartir && { compartido: true }) };
   const { data, error } = await db.from("curriculos").update(cambios).eq("perfil_id", yo).select("codigo");
-  if (error || (!data.length && (await db.from("curriculos").insert(cambios)).error)) return { error: FALLO };
+  if (error || (!data.length && (await db.from("curriculos").insert(cambios)).error)) return { error: FALLO() };
   revalidatePath("/cv/[codigo]", "page");
   return volver("ok", compartir ? "Listo. Tu currículum ya se puede compartir." : "Guardamos tu currículum.");
 }
@@ -29,7 +29,7 @@ export async function guardarCurriculum(_: { error?: string }, fd: FormData): Pr
 export async function cambiarCompartir(fd: FormData) {
   const { db, yo } = await cuenta(), op = fd.get("op");
   const { error } = op === "enlace" ? await db.rpc("cambiar_enlace_curriculum") : await db.from("curriculos").update({ compartido: op === "compartir" }).eq("perfil_id", yo);
-  if (error) volver("error", FALLO);
+  if (error) volver("error", FALLO());
   revalidatePath("/cv/[codigo]", "page");
   volver("ok", op === "enlace" ? "Tu currículum tiene un enlace nuevo. El anterior ya no abre." : op === "compartir" ? "Listo. Tu currículum ya se puede compartir." : "Dejaste de compartir tu currículum. El enlace ya no abre.");
 }
@@ -38,7 +38,7 @@ export async function decidirRecomendacion(fd: FormData) {
   const { db, yo } = await cuenta(), id = String(fd.get("id")), op = fd.get("op");
   const tabla = db.from("recomendaciones");
   const { error } = op === "borrar" ? await tabla.delete().match({ id, para: yo }) : await tabla.update({ visible: op === "mostrar" }).match({ id, para: yo });
-  if (error) volver("error", FALLO);
+  if (error) volver("error", FALLO());
   volver("ok", op === "borrar" ? "Borramos la recomendación." : op === "mostrar" ? "La recomendación ya se ve en tu currículum." : "La recomendación quedó oculta.");
 }
 
@@ -49,5 +49,5 @@ export async function recomendar(fd: FormData) {
   const db = await crearClienteServidor(), { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/ingresar?siguiente=/cv/" + codigo);
   const { error } = await db.rpc("recomendar", { p_codigo: codigo, p_texto: String(fd.get("texto") ?? "") });
-  redirect(`/cv/${codigo}?recomendacion=${error ? encodeURIComponent(error.code === "P0001" ? error.message : FALLO) : "enviada"}#recomendar`);
+  redirect(`/cv/${codigo}?recomendacion=${error ? encodeURIComponent(error.code === "P0001" ? error.message : FALLO()) : "enviada"}#recomendar`);
 }

@@ -14,18 +14,18 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 export type Respuesta = { error?: string };
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const SIN_SESION = "Tu sesión venció. Ingresá de nuevo.";
-const REINTENTAR = "No pudimos guardarlo. Probá de nuevo.";
+const SIN_SESION = () => "Tu sesión venció. Ingresá de nuevo.";
+const REINTENTAR = () => "No pudimos guardarlo. Probá de nuevo.";
 
 async function sesion(...ids: unknown[]) {
   const db = await crearClienteServidor();
   const { data: { user } } = await db.auth.getUser();
-  if (!user) return { error: SIN_SESION } as const;
-  if (!ids.every((id) => typeof id === "string" && UUID.test(id))) return { error: REINTENTAR } as const;
+  if (!user) return { error: SIN_SESION() } as const;
+  if (!ids.every((id) => typeof id === "string" && UUID.test(id))) return { error: REINTENTAR() } as const;
   return { db, yo: user.id, error: undefined } as const;
 }
 /** 23505: ya estaba guardado, que es lo que se quería. */
-const resultado = (error: { code?: string } | null): Respuesta => (error && error.code !== "23505" ? { error: REINTENTAR } : {});
+const resultado = (error: { code?: string } | null): Respuesta => (error && error.code !== "23505" ? { error: REINTENTAR() } : {});
 
 export async function gustar(trabajo: string, si: boolean): Promise<Respuesta> {
   const s = await sesion(trabajo);
@@ -60,15 +60,15 @@ export async function comentar(trabajo: string, texto: string, padre: string | n
   const { data, error } = await s.db.from("respuestas").insert({ trabajo, autor: s.yo, texto: limpio, padre })
     .select("id,autor,texto,creado,padre,perfiles!respuestas_autor_fkey(nombre,avatar_url,usuario)").single().returns<Comentario>();
   if (!error) despacharAvisos();
-  if (error?.code === "42501" && await estaSuspendida(s.db)) return { error: SUSPENDIDA };
-  return error ? { error: REINTENTAR } : { comentario: data as Comentario };
+  if (error?.code === "42501" && await estaSuspendida(s.db)) return { error: SUSPENDIDA() };
+  return error ? { error: REINTENTAR() } : { comentario: data as Comentario };
 }
 
 export async function borrarComentario(id: string): Promise<Respuesta> {
   const s = await sesion(id);
   if (s.error !== undefined) return s;
   const { data, error } = await s.db.from("respuestas").delete().eq("id", id).select("id");
-  return error || !data.length ? { error: REINTENTAR } : {};
+  return error || !data.length ? { error: REINTENTAR() } : {};
 }
 
 export async function editarTrabajo(id: string, texto: string): Promise<Respuesta> {
@@ -77,7 +77,7 @@ export async function editarTrabajo(id: string, texto: string): Promise<Respuest
   const limpio = String(texto).trim();
   if (!limpio || limpio.length > 800) return { error: "Escribí hasta 800 letras." };
   const { data, error } = await s.db.from("trabajos").update({ texto: limpio }).match({ id, autor: s.yo }).select("id");
-  return error || !data.length ? { error: REINTENTAR } : {};
+  return error || !data.length ? { error: REINTENTAR() } : {};
 }
 
 /** `receta` es el JSON del editor; vacía, se quita. */
@@ -85,7 +85,7 @@ export async function guardarReceta(id: string, receta: string): Promise<Respues
   const s = await sesion(id);
   if (s.error !== undefined) return s;
   const { data, error } = await s.db.from("trabajos").update({ receta: leerReceta(receta) }).match({ id, autor: s.yo }).select("id");
-  return error || !data.length ? { error: REINTENTAR } : {};
+  return error || !data.length ? { error: REINTENTAR() } : {};
 }
 
 export async function fijarTrabajo(id: string, si: boolean): Promise<Respuesta> {
@@ -93,14 +93,14 @@ export async function fijarTrabajo(id: string, si: boolean): Promise<Respuesta> 
   if (s.error !== undefined) return s;
   const { data, error } = await s.db.from("trabajos").update({ fijado: si ? new Date().toISOString() : null }).match({ id, autor: s.yo }).select("id");
   if (error?.code === "P0003") return { error: "Ya fijaste 3 trabajos. Quitá uno para sumar este." };
-  return error || !data.length ? { error: REINTENTAR } : {};
+  return error || !data.length ? { error: REINTENTAR() } : {};
 }
 
 export async function borrarTrabajo(id: string): Promise<Respuesta> {
   const s = await sesion(id);
   if (s.error !== undefined) return s;
   const { data, error } = await s.db.from("trabajos").delete().match({ id, autor: s.yo }).select("fotos").maybeSingle();
-  if (error || !data) return { error: REINTENTAR };
+  if (error || !data) return { error: REINTENTAR() };
   await s.db.storage.from("trabajos").remove(rutasFotos(s.yo, id, data.fotos));
   revalidatePath("/", "layout");
   return {};

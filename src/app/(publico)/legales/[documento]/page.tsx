@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LEGALES, textoComisiones, textoRetiros, VERSION_LEGAL } from "@/contenido/legales";
+import { enPortugues } from "@/idiomas/idioma";
 import { env } from "@/lib/env";
 import { urlSitio } from "@/lib/rutas";
 import { metadatosPublicos } from "@/lib/seo";
@@ -32,7 +33,8 @@ export default async function Legal({ params }: PageProps<"/legales/[documento]"
     <article className="mx-auto max-w-[720px] px-5 pb-20 pt-9">
       <h1 className="font-display text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">{doc.titulo}</h1>
       <p className="mt-3 text-lg leading-relaxed text-suave">{doc.resumen}</p>
-      <p className="mt-4 text-sm text-suave">Versión del {VERSION_LEGAL}</p>
+      <p className="mt-4 text-sm text-suave">Versión del {VERSION_LEGAL()}</p>
+      {enPortugues() && <p className="mt-5 rounded-2xl border border-borde bg-tarjeta p-4 text-sm leading-relaxed">Esta traducción es solo para facilitar la lectura: vale la versión en español. El documento está pensado para Uruguay y todavía no fue adaptado ni revisado según las leyes de Brasil.</p>}
       {!completo && <p className="mt-5 rounded-2xl border border-borde bg-tarjeta p-4 text-sm leading-relaxed">Versión preliminar. Faltan los datos del titular y la revisión legal antes de la apertura de ventas.</p>}
       {secciones.map((s) => (
         <section key={s.titulo} className="mt-9">

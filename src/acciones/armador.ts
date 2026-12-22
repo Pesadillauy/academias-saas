@@ -13,8 +13,8 @@ import { subirImagen } from "@/servicios/imagenes";
 import { dibujarLamina, dibujarPlaca, type MarcaLamina } from "@/servicios/laminas";
 import { borrarFotos } from "@/servicios/perfil-publico";
 
-const SIN_PERMISO = "No encontramos esta clase o no sos parte del equipo del curso.";
-const REINTENTAR = "No pudimos guardar los cambios. Probá de nuevo en un momento.";
+const SIN_PERMISO = () => "No encontramos esta clase o no sos parte del equipo del curso.";
+const REINTENTAR = () => "No pudimos guardar los cambios. Probá de nuevo en un momento.";
 
 // ---------------------------------------------------------------------------
 // Armar el curso
@@ -106,7 +106,7 @@ async function rehacerLaminas(db: Db, m: ModuloMarca, clase: Clase) {
     nuevas.push({ titulo: l.titulo, url, tipo: "lamina" });
   }
   const { data, error } = await db.from("modulos").update({ recursos: conLaminas(m.recursos, nuevas) }).eq("id", m.id).select("id").maybeSingle();
-  if (error || !data) return { error: REINTENTAR };
+  if (error || !data) return { error: REINTENTAR() };
   const viejas = (Array.isArray(m.recursos) ? (m.recursos as Recurso[]) : []).filter((r) => r?.tipo === "lamina").map((r) => r.url);
   await borrarFotos(db, academia, viejas);
   revalidatePath(`/panel/cursos/${m.cursos.id}/material`);
@@ -115,35 +115,35 @@ async function rehacerLaminas(db: Db, m: ModuloMarca, clase: Clase) {
 
 export async function hacerLaminas(moduloId: string) {
   const c = await claseDelEquipo(moduloId);
-  if (!c?.clase) return { error: SIN_PERMISO };
+  if (!c?.clase) return { error: SIN_PERMISO() };
   return rehacerLaminas(c.db, c.modulo, c.clase);
 }
 
 export async function guardarMaterial(moduloId: string, entrada: unknown) {
   const c = await claseDelEquipo(moduloId);
-  if (!c) return { error: SIN_PERMISO };
+  if (!c) return { error: SIN_PERMISO() };
   const r = esquemaClase.safeParse(entrada);
   if (!r.success) return { error: r.error.issues[0].message };
   // Solo fotos subidas a la carpeta de esta academia.
   const carpeta = c.db.storage.from("publico").getPublicUrl(`${c.modulo.cursos.academias.id}/`).data.publicUrl;
   const clase = { ...r.data, titulo: c.modulo.titulo, pasos: r.data.pasos.map((p) => (p.foto?.startsWith(carpeta) && !p.foto.includes("..") ? p : { texto: p.texto })) };
   const { error } = await c.db.from("material_modulo").upsert({ modulo_id: moduloId, clase, actualizado_en: new Date().toISOString() });
-  if (error) return { error: REINTENTAR };
+  if (error) return { error: REINTENTAR() };
   // Si el docente ya cambió el texto de la clase desde el editor, no se lo pisamos.
   if (!c.modulo.contenido_md || (c.clase && c.modulo.contenido_md === textoClase(c.clase))) {
     const { error: e } = await c.db.from("modulos").update({ contenido_md: textoClase(clase), ...(clase.objetivo && { descripcion: clase.objetivo }) }).eq("id", moduloId);
-    if (e) return { error: REINTENTAR };
+    if (e) return { error: REINTENTAR() };
   }
   return rehacerLaminas(c.db, c.modulo, clase);
 }
 
-const FOTO_MAL = "No pudimos guardar la foto. Usá JPG, PNG o WebP de hasta 5 MB.";
+const FOTO_MAL = () => "No pudimos guardar la foto. Usá JPG, PNG o WebP de hasta 5 MB.";
 
 export async function subirFotoPaso(fd: FormData) {
   const c = await claseDelEquipo(fd.get("modulo_id")), archivo = fd.get("foto");
-  if (!c) return { error: SIN_PERMISO };
+  if (!c) return { error: SIN_PERMISO() };
   const url = archivo instanceof File ? await subirImagen(c.db, c.modulo.cursos.academias.id, "paso", archivo, { ancho: 1200, alto: 1200, entera: true }) : null;
-  return url ? { url } : { error: FOTO_MAL };
+  return url ? { url } : { error: FOTO_MAL() };
 }
 
 // ---------------------------------------------------------------------------
@@ -159,18 +159,18 @@ async function cursoDelEquipo(id: unknown) {
 
 export async function guardarPortada(fd: FormData) {
   const c = await cursoDelEquipo(fd.get("curso_id")), archivo = fd.get("foto");
-  if (!c) return { error: SIN_PERMISO };
+  if (!c) return { error: SIN_PERMISO() };
   const url = archivo instanceof File ? await subirImagen(c.db, c.curso.academias.id, "curso", archivo, { ancho: 1600, alto: 1000 }) : null;
-  if (!url) return { error: FOTO_MAL };
+  if (!url) return { error: FOTO_MAL() };
   const { data, error } = await c.db.from("cursos").update({ portada_url: url }).eq("id", c.curso.id).select("id").maybeSingle();
-  if (error || !data) return { error: REINTENTAR };
+  if (error || !data) return { error: REINTENTAR() };
   revalidatePath(`/panel/cursos/${c.curso.id}`, "layout");
   return { url };
 }
 
 export async function crearPlaca(cursoId: string) {
   const c = await cursoDelEquipo(cursoId);
-  if (!c) return { error: SIN_PERMISO };
+  if (!c) return { error: SIN_PERMISO() };
   try {
     const png = await dibujarPlaca({ subtitulo: c.curso.subtitulo, logros: normalizarFicha(c.curso.ficha).logros, portada: c.curso.portada_url, respaldo: c.curso.rubros?.imagen_url ?? null }, marcaDe(c.curso));
     return { imagen: `data:image/jpeg;base64,${(await sharp(png).jpeg({ quality: 88 }).toBuffer()).toString("base64")}` };

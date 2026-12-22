@@ -144,6 +144,13 @@
 - Sala: video directo entre los dos dispositivos, sin grabar, abre 10 minutos antes y cierra 15 después. La señalización vive en memoria: funciona con una sola instancia del servidor. En redes muy cerradas puede no conectar; con `PROVEEDOR_VIVO=daily` usa Daily.
 - Requiere `0031_turnos.sql` y `0035_mentoria.sql`, prueba `supabase/tests/mentoria.sql`. Falta probarla con dos celulares reales y con un pago real de Mercado Pago.
 
+## Español y portugués
+- Toda la página en portugués de Brasil además del español, incluidos correos, avisos y currículum. Se elige sola según el celular, se cambia en el pie o en Mi perfil, y `/pt` abre directo en portugués (sirve para compartir). Cómo sumar textos: `docs/10-idiomas.md`.
+- Queda en español lo que escriben las personas, Administración. Los precios siguen en la moneda de cada curso; cobrar en reales pide una cuenta de Mercado Pago de Brasil.
+- Los legales en portugués son una ayuda de lectura: falta adaptarlos a Brasil con un abogado. Conviene que alguien de Brasil lea los textos.
+- Google ve el sitio en español. Páginas propias en portugués para el buscador quedan para más adelante.
+- Requiere `0060_idioma.sql` (idioma de cada persona, para escribirle). Sin ella correos y avisos salen en español. Prueba: `supabase/tests/idioma.sql`.
+
 ## Que Google nos encuentre
 - `/rubros/<slug>` es la página de entrada de cada rubro (cursos, temas y guías). Su texto es `rubros.descripcion` (`0023`). `/explorar?rubro=` queda para filtrar y le indica a Google que la principal es `/rubros`.
 - `/guias`: notas de técnica y de trabajo, en `src/contenido/guias.ts`. Sumar una es agregar un objeto: entra sola en el listado, en su rubro y en `sitemap.xml`. Las 10 primeras las escribió Claude; conviene que las lea alguien de cada oficio.

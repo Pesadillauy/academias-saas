@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // Suma el portugués a cada texto (docs/10-idiomas.md).
+      "*.{ts,tsx}": {
+        condition: { all: [{ not: "foreign" }, { path: /^src\/(?!idiomas\/)/ }] },
+        loaders: ["./scripts/idiomas/cargador.cjs"],
+      },
     },
   },
   // El service worker de los avisos tiene que actualizarse apenas cambia; Cloudflare guarda los .js por horas.

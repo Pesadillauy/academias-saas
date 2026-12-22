@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "textos": "node scripts/idiomas/revisar.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.24.0",
