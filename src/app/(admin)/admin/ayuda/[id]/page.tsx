@@ -67,7 +67,9 @@ async function Compra({ o, perfil, pedido }: { o: NonNullable<Pedido["ordenes"]>
       <h3>{o.cursos?.titulo ?? "Compra"} · {formatearMonto({ centavos: o.monto_centavos, moneda: o.moneda })}</h3>
       <p>{o.academias?.nombre && `${o.academias.nombre}. `}Compró el {fechaCorta(compra)}.{total ? ` Cuando la pidió llevaba ${hechos ?? 0} de ${total} módulos.` : ""}</p>
       {deCurso && <p className={falta ? undefined : "font-semibold text-texto!"}>{falta ? SIN_GARANTIA[falta] : `Entra en la garantía de 7 días: corresponde devolver el total. Vale hasta el ${fechaCorta(finGarantia(compra).toISOString())} y hasta ${modulosEnGarantia(total ?? 0)} de ${total ?? 0} módulos.`}</p>}
-      <p>{Date.parse(pedido) <= limite.getTime() ? "Lo pidió dentro del plazo legal para arrepentirse" : "Lo pidió después del plazo legal para arrepentirse"}, que va hasta el {fechaCorta(limite.toISOString())} sin contar feriados.</p>
+      <p>{Date.parse(pedido) <= limite.getTime()
+        ? `Lo pidió dentro de los 10 días para arrepentirse, que van hasta el ${fechaCorta(limite.toISOString())}: corresponde devolver sin pedirle un motivo.${falta && deCurso && hechos && total ? ` La ley permite descontar lo que ya usó: completó ${hechos} de ${total} módulos. Si devolvés solo una parte, el acceso y la billetera no se ajustan solos.` : ""}`
+        : `Lo pidió después de los 10 días para arrepentirse, que iban hasta el ${fechaCorta(limite.toISOString())}. Si el curso empezaba en otra fecha, contalos desde ese día.`}</p>
       <p>{o.estado === "reembolsada" ? "Ya está devuelto."
         : o.proveedor === "demo" ? "Fue una compra simulada: no se cobró nada."
         : `Para devolver la plata, hacelo desde tu cuenta de ${o.proveedor === "mercadopago" ? "Mercado Pago" : "Stripe"}. PulsoLook se entera solo: cierra el acceso al curso y lo descuenta de la academia.`}</p>

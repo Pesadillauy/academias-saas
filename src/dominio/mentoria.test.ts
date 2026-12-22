@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aTiempo, docenteAusente, porDia, situacion, type Reserva } from "./mentoria";
+import { aTiempo, docenteAusente, porDia, puedeCancelar, situacion, type Reserva } from "./mentoria";
 
 const r: Reserva = { estado: "confirmada", inicia_en: "2027-01-10T15:00:00Z", termina_en: "2027-01-10T15:30:00Z", vence_en: "2027-01-05T10:30:00Z", docente_entro_en: null, alumno_entro_en: null };
 const a = (f: string) => Date.parse(f);
@@ -21,6 +21,11 @@ describe("plazos", () => {
   it("se cambia hasta 24 horas antes", () => {
     expect(aTiempo(r, a("2027-01-09T14:59:00Z"))).toBe(true);
     expect(aTiempo(r, a("2027-01-09T15:01:00Z"))).toBe(false);
+  });
+  it("se cancela con devolución hasta que empieza", () => {
+    expect(puedeCancelar(r, a("2027-01-10T14:59:00Z"))).toBe(true);
+    expect(puedeCancelar(r, a("2027-01-10T15:00:00Z"))).toBe(false);
+    expect(puedeCancelar({ ...r, estado: "por_devolver" }, a("2027-01-09T00:00:00Z"))).toBe(false);
   });
   it("si el docente no entra se puede pedir el dinero, por una semana", () => {
     expect(docenteAusente(r, a("2027-01-10T15:10:00Z"))).toBe(false);

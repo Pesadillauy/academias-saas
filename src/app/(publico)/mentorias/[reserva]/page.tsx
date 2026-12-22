@@ -10,7 +10,7 @@ import "@/componentes/mentoria/mentoria.css";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { AreaTexto, BotonLink, Campo, Etiqueta, Input, Tarjeta } from "@/componentes/ui/basicos";
 import { importe } from "@/dominio/local";
-import { aTiempo, docenteAusente, ETIQUETA, situacion } from "@/dominio/mentoria";
+import { aTiempo, puedeCancelar, docenteAusente, ETIQUETA, situacion } from "@/dominio/mentoria";
 import { conBase } from "@/lib/rutas";
 import { archivosReserva, huecos, reservaPorId } from "@/lib/mentorias";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
@@ -29,6 +29,7 @@ export default async function ReservaMentoria({ params, searchParams }: PageProp
   const paga = ["proxima", "abierta", "terminada", "sin_horario"].includes(s);
   const empezo = r.estado === "confirmada" && ahora >= Date.parse(r.inicia_en);
   const mover = !docente && (s === "sin_horario" || aTiempo(r, ahora));
+  const cancelar = !docente && puedeCancelar(r, ahora);
   const [archivos, libres] = await Promise.all([paga || r.devolucion ? archivosReserva(db, id) : [], mover ? huecos(db, { reserva: id }) : []]);
   const editar = !docente && (s === "proxima" || s === "abierta" || s === "sin_horario") && (s === "sin_horario" || Date.parse(r.termina_en) > ahora);
   const quien = otro?.nombre || (docente ? "Tu alumno" : "Tu docente");
@@ -96,17 +97,17 @@ export default async function ReservaMentoria({ params, searchParams }: PageProp
           <form action={cancelarMentoria} className="mt-4">{oculto}<BotonEnvio variante="secundario" textoCargando="Pidiendo…">Pedir mi dinero</BotonEnvio></form>
         </Tarjeta>
       )}
-      {!docente && aTiempo(r, ahora) && (
+      {cancelar && (
         <details className="rounded-xl border border-borde bg-tarjeta p-5">
-          <summary className="cursor-pointer font-medium">Cambiar el horario o cancelar</summary>
-          <form action={moverMentoria} className="mt-5 space-y-4">{oculto}<ElegirHorario inicios={libres} />{libres.length > 0 && <BotonEnvio>Cambiar horario</BotonEnvio>}</form>
-          <form action={cancelarMentoria} className="mt-6 border-t border-borde pt-5">{oculto}<p className="mb-3 text-sm text-suave">Si cancelás ahora te devolvemos el total. Después de las 24 horas previas ya no se puede.</p><BotonEnvio variante="peligro" textoCargando="Cancelando…">Cancelar y recuperar mi dinero</BotonEnvio></form>
+          <summary className="cursor-pointer font-medium">{mover ? "Cambiar el horario o cancelar" : "Cancelar la mentoría"}</summary>
+          {mover && <form action={moverMentoria} className="mt-5 space-y-4">{oculto}<ElegirHorario inicios={libres} />{libres.length > 0 && <BotonEnvio>Cambiar horario</BotonEnvio>}</form>}
+          <form action={cancelarMentoria} className="mt-6 border-t border-borde pt-5">{oculto}<p className="mb-3 text-sm text-suave">Si cancelás antes de que empiece te devolvemos el total.</p><BotonEnvio variante="peligro" textoCargando="Cancelando…">Cancelar y recuperar mi dinero</BotonEnvio></form>
         </details>
       )}
       {!docente && (s === "sin_horario" || s === "por_pagar") && (
         <form action={cancelarMentoria}>{oculto}<BotonEnvio variante="secundario" textoCargando="Cancelando…">{s === "sin_horario" ? "Prefiero que me devuelvan el dinero" : "Cancelar la reserva"}</BotonEnvio></form>
       )}
-      {!docente && s === "proxima" && !aTiempo(r, ahora) && <p className="text-sm text-suave">Faltan menos de 24 horas, así que ya no se puede cambiar ni cancelar.</p>}
+      {!docente && s === "proxima" && !mover && <p className="text-sm text-suave">Faltan menos de 24 horas, así que ya no se puede cambiar el horario.</p>}
       {docente && r.estado === "confirmada" && Date.parse(r.termina_en) > ahora && !(r.docente_entro_en && r.alumno_entro_en) && (
         <details className="rounded-xl border border-borde bg-tarjeta p-5">
           <summary className="cursor-pointer font-medium">No puedo en este horario</summary>

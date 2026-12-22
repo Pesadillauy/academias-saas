@@ -57,3 +57,10 @@ p.solo-vos a{text-decoration:underline;text-underline-offset:3px}
 .denuncia form>div{display:flex;flex-wrap:wrap;gap:8px}
 @media(max-width:560px){.ayuda-accesos{grid-template-columns:1fr}.denuncia-datos :is(img,video){width:84px;height:108px}.denuncia form>div>*{flex:1 1 100%}}
 .centro-ayuda p.solo-vos{margin-top:16px}
+.permiso-legal{display:flex;align-items:flex-start;gap:12px;font-size:15px;line-height:1.5}
+.ayuda-form .permiso-legal input{flex:none;width:22px;height:22px;margin:1px 0 0;padding:0}
+.pie .boton-arrepentimiento{align-self:center;padding:0 16px;margin-right:4px;border:1px solid #4a5364;border-radius:22px;color:var(--texto);font-weight:600}
+.aviso-gustos{position:fixed;z-index:46;left:50%;bottom:calc(var(--pie) + 10px);transform:translateX(-50%);width:min(560px,calc(100vw - 20px));display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:14px 16px;border:1px solid #343b48;border-radius:18px;background:#14171d;color:#f4f5f7;box-shadow:0 8px 24px #0008;font-size:14px;line-height:1.45}
+.aviso-gustos p{flex:1 1 260px}.aviso-gustos a{text-decoration:underline;text-underline-offset:3px}
+.aviso-gustos div{display:flex;gap:8px;margin-left:auto}
+.aviso-gustos button{min-height:44px;min-width:64px;padding:0 18px;border:1px solid #4a5364;border-radius:22px;font-weight:600}
