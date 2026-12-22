@@ -19,6 +19,9 @@
 ## Marca
 - PulsoLook aplicada en toda la app (logo, paleta, splash, carga, cierre de vivo, promo de portada). Ver `docs/05-marca.md`.
 
+## Material de publicidad
+- `marca/publicidad/` arma 19 videos verticales, publicaciones, carruseles, historias, anuncios de Google y piezas de perfil. Los archivos terminados están en la carpeta del proyecto `pulsolook-publicidad/`, con `catalogo.json` para la subida automática. Nada publicado todavía.
+
 ## Estilo propio
 - Academias y personas editan colores, letra, esquinas, portada y secciones, con un punto de partida por rubro y los colores de su logo. Ver `docs/05-marca.md`.
 - Requiere `0013_perfiles_estilo.sql`. Sin ella las academias pueden editar su estilo, pero los perfiles personales no, y cada rubro parte solo de su color.
