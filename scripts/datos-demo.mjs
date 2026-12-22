@@ -81,7 +81,12 @@ await curso({ academia_id: nail, rubro_id: await rubro("unas"), instructor_id: d
 
 // Vivo del módulo 3
 const m3 = ok(await admin.from("modulos").select("id").eq("curso_id", fade).eq("orden", 3).single());
-if (!(await admin.from("sesiones_vivo").select("id").eq("curso_id", fade).maybeSingle()).data) {
+const abiertas = ok(await admin.from("sesiones_vivo").select("id, inicia_en").eq("curso_id", fade).eq("modulo_id", m3.id).eq("anfitrion_id", docente).eq("estado", "programada").order("inicia_en", { ascending: false }));
+// Queda una sola: antes cada publicación sumaba otra igual.
+const vigente = abiertas.find((s) => Date.parse(s.inicia_en) > Date.now());
+const sobran = abiertas.filter((s) => s !== vigente).map((s) => s.id);
+if (sobran.length) ok(await admin.from("sesiones_vivo").update({ estado: "cancelada" }).in("id", sobran));
+if (!vigente) {
   const inicio = new Date(Date.now() + 2 * 86400000);
   ok(await admin.from("sesiones_vivo").insert({ academia_id: fadeLab, curso_id: fade, modulo_id: m3.id, anfitrion_id: docente, titulo: "Skin fade en vivo con Martín", inicia_en: inicio.toISOString(), duracion_min: 60, capacidad: 5, proveedor: "directo" }));
 }
