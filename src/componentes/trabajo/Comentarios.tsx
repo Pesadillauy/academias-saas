@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState, type RefObject } from "react";
 import { borrarComentario, comentar } from "@/acciones/interactuar";
+import { Denunciar } from "@/componentes/cuidado/Denunciar";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { recordado, recordar } from "./memoria";
 import { SugerirPersonas } from "./SugerirPersonas";
@@ -58,7 +59,7 @@ export function Comentarios({ trabajo, moderar, iniciales, yo, campo, abierto = 
       <Avatar nombre={c.nombre} foto={c.avatar} t={c.padre ? 24 : 30} />
       <div>
         <p><Link href={"/perfil/" + c.autor}><strong>{c.nombre}</strong></Link> <TextoRico texto={c.texto} /></p>
-        <p className="comentario-pie"><time>{c.hace}</time><button type="button" onClick={() => responder(c)}>Responder</button>{(c.autor === yo.id || moderar) && <button type="button" onClick={() => borrar(c.id)}>Eliminar</button>}</p>
+        <p className="comentario-pie"><time>{c.hace}</time><button type="button" onClick={() => responder(c)}>Responder</button>{(c.autor === yo.id || moderar) && <button type="button" onClick={() => borrar(c.id)}>Eliminar</button>}{c.autor !== yo.id && <Denunciar tipo="comentario" id={c.id} persona={{ id: c.autor, nombre: c.nombre }} />}</p>
       </div>
     </div>
   );

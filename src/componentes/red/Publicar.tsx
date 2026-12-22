@@ -8,6 +8,7 @@ import { Camara } from "@/componentes/red/Camara";
 import { SelectorMusica } from "@/componentes/red/Musica";
 import { SugerirPersonas } from "@/componentes/trabajo/SugerirPersonas";
 import { Avatar } from "@/componentes/ui/Avatar";
+import { PERSONAS } from "@/dominio/cuidado";
 import { Icono } from "@/componentes/ui/Icono";
 import { buscarPista } from "@/lib/pistas";
 import { conBase } from "@/lib/rutas";
@@ -18,7 +19,7 @@ const FORMATOS: { id: Formato; nombre: string; ayuda: string; boton: string }[] 
   { id: "historia", nombre: "Historia", ayuda: "Una foto o un video que se ve durante 24 horas.", boton: "Publicar historia" },
   { id: "toma", nombre: "Toma", ayuda: "Un video corto de tu técnica.", boton: "Publicar toma" },
 ];
-const VACIO = { texto: "", rubro: "", musica: "", lugar: "", enlace: "", etiqueta: "", publico: "comunidad" };
+const VACIO = { texto: "", rubro: "", musica: "", lugar: "", enlace: "", etiqueta: "", publico: "comunidad", personas: "" };
 const MAX_FOTOS = 10;
 interface Medio { archivo: File; vista: string }
 const mb = (n: number) => Math.floor(n / 1048576);
@@ -160,6 +161,7 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
     e.preventDefault();
     if (!archivo) return setError(formato === "toma" ? "Falta elegir el video." : "Falta elegir la foto.");
     if (formato === "trabajo" && rubros.length && !d.rubro) return setError("Elegí el rubro, así lo encuentra quien trabaja en lo mismo.");
+    if (!d.personas) return setError(video ? "Elegí quién aparece en el video." : "Elegí quién aparece en la foto.");
     setError("");
     setEstado("enviando");
     const id = crypto.randomUUID();
@@ -294,7 +296,14 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
                   <fieldset><legend>Quién la ve</legend><div className="fichas">
                     {[["comunidad", "Toda la comunidad"], ["seguidores", "Solo mis seguidores"]].map(([k, t]) => <button key={k} type="button" aria-pressed={d.publico === k} onClick={() => cambiar("publico")(k)}>{t}</button>)}
                   </div></fieldset>
-                  <label className="permiso"><input type="checkbox" required checked={permiso} onChange={(e) => setPermiso(e.target.checked)} />Tengo permiso de quien aparece para publicar este material.</label>
+                </>}
+                <fieldset><legend>¿Quién aparece?</legend><div className="fichas">
+                  {PERSONAS.map(([k, t]) => <button key={k} type="button" aria-pressed={d.personas === k} onClick={() => { cambiar("personas")(k); setPermiso(false); }}>{t}</button>)}
+                </div></fieldset>
+                {d.personas === "adulto" && <label className="permiso"><input type="checkbox" required checked={permiso} onChange={(e) => setPermiso(e.target.checked)} />Le pregunté y me dio permiso para publicarlo acá.</label>}
+                {d.personas === "menor" && <>
+                  <label className="permiso"><input type="checkbox" required checked={permiso} onChange={(e) => setPermiso(e.target.checked)} />Tengo la autorización escrita de su madre, padre o tutor, y no puse su nombre ni su escuela.</label>
+                  <p className="menor-aviso">Lo revisamos antes de mostrarlo y no se muestra el lugar. Si podés, elegí una foto donde no se le vea la cara.</p>
                 </>}
               </div>
               <footer>

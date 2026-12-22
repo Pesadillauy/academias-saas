@@ -56,7 +56,7 @@ export async function paginaMuro(db: SupabaseClient, yo: string, f: FiltroMuro, 
       const suRubro = rubros.find((r) => r.id === t.rubro_id);
       const otros = t.aplausos.filter((a) => a.autor !== yo);
       return {
-        id: t.id, autor: t.autor, nombre: t.perfiles.nombre || "Miembro", avatar: t.perfiles.avatar_url, texto: t.texto,
+        id: t.id, autor: t.autor, nombre: t.perfiles.nombre || "Miembro", avatar: t.perfiles.avatar_url, texto: t.texto, estado: t.estado,
         hace: haceCuanto(t.creado, ahora), editado: !!t.editado, fijado: !!t.fijado, fotos: fotos[t.id], musica: t.musica, lugar: t.lugar,
         rubro: suRubro ? { slug: suRubro.slug, nombre: suRubro.nombre, corto: suRubro.nombre_corto || suRubro.nombre, cursos: conCursos.has(suRubro.id) } : null,
         gustos: otros.length, meGusta: otros.length < t.aplausos.length, conocido: (otros.find((a) => sigo.has(a.autor)) ?? otros[0])?.perfiles?.nombre || null,

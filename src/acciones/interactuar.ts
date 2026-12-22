@@ -1,7 +1,9 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { rutasFotos, type Comentario, type Persona } from "@/lib/trabajos";
+import { estaSuspendida, SUSPENDIDA } from "@/lib/cuidado";
 import { despacharAvisos } from "@/servicios/avisos";
+import { sinBloqueados } from "@/lib/bloqueos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 /**
@@ -57,6 +59,7 @@ export async function comentar(trabajo: string, texto: string, padre: string | n
   const { data, error } = await s.db.from("respuestas").insert({ trabajo, autor: s.yo, texto: limpio, padre })
     .select("id,autor,texto,creado,padre,perfiles!respuestas_autor_fkey(nombre,avatar_url,usuario)").single().returns<Comentario>();
   if (!error) despacharAvisos();
+  if (error?.code === "42501" && await estaSuspendida(s.db)) return { error: SUSPENDIDA };
   return error ? { error: REINTENTAR } : { comentario: data as Comentario };
 }
 
@@ -108,5 +111,5 @@ export async function buscarPersonas(q: string): Promise<PersonaHallada[]> {
   if (s.error !== undefined || !limpio) return [];
   const patron = `"%${limpio.replace(/_/g, "\\\\_")}%"`;
   const { data } = await s.db.from("perfiles").select("id,nombre,usuario,avatar_url,oficio").neq("id", s.yo).not("usuario", "is", null).or(`nombre.ilike.${patron},usuario.ilike.${patron}`).limit(6);
-  return (data ?? []) as PersonaHallada[];
+  return sinBloqueados(s.db, (data ?? []) as PersonaHallada[]);
 }

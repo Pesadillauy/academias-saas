@@ -2,12 +2,10 @@
 import { revalidatePath } from "next/cache";
 import {redirect} from "next/navigation";
 import {leerEstilo} from "@/dominio/estilo";
-import {rutasFotos} from "@/lib/trabajos";
 import {despacharAvisos} from "@/servicios/avisos";
 import {subirImagen} from "@/servicios/imagenes";
 import {borrarFotos,leerFormularioRedes} from "@/servicios/perfil-publico";
 import {crearClienteServidor} from "@/lib/supabase/servidor";
-import {crearClienteAdmin} from "@/lib/supabase/admin";
 
 async function cuenta(){
  const db=await crearClienteServidor();
@@ -67,25 +65,9 @@ export async function relacion(f:FormData){
  op==="bloquear"?await db.from("red_bloqueos").insert(par):
  op==="desbloquear"?await db.from("red_bloqueos").delete().match(par):
  op==="guardar"?await db.from("red_guardados").insert({actor,trabajo}):
- op==="quitar"?await db.from("red_guardados").delete().match({actor,trabajo}):
- op==="denunciar"?await db.from("red_avisos").insert({destino,trabajo:trabajo||null,motivo:String(f.get("motivo")||"Revisión de contenido").slice(0,400)}):null;
+ op==="quitar"?await db.from("red_guardados").delete().match({actor,trabajo}):null;
  if(!r||(r.error&&r.error.code!=="23505"))return fallo();
  if(op==="seguir")despacharAvisos();
  revalidatePath("/","layout");
- if(op==="bloquear")redirect("/perfil");
- if(op==="denunciar")redirect("/perfil?aviso=recibido")
-}
-export async function resolverAviso(f:FormData){
- const {db}=await cuenta();
- if(!(await db.rpc("es_admin")).data)redirect("/");
- const id=String(f.get("id"));
- const {data}=await db.from("red_avisos").select("trabajo,destino").eq("id",id).single();
- if(!data)return;
- if(f.get("retirar")&&data.trabajo){
-  const admin=crearClienteAdmin();
-  const {data:t,error}=await admin.from("trabajos").delete().match({id:data.trabajo,autor:data.destino}).select("fotos").single();
-  if(error)throw Error("No se pudo retirar la publicación");
-  await admin.storage.from("trabajos").remove(rutasFotos(data.destino,data.trabajo,t.fotos))
- }else await db.from("red_avisos").update({resuelto:true}).eq("id",id);
- revalidatePath("/","layout")
+ if(op==="bloquear")redirect("/perfil")
 }

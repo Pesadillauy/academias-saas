@@ -1,7 +1,7 @@
 import type { TipoAviso } from "./actividad";
 
-export type TipoAvisoCelular = TipoAviso | "mensaje" | "solicitud" | "aceptada";
-export interface AvisoPendiente { tipo: TipoAvisoCelular; actor: string; nombre: string; trabajo: string | null; texto: string | null }
+export type TipoAvisoCelular = TipoAviso | "mensaje" | "solicitud" | "aceptada" | "ayuda" | "gestion";
+export interface AvisoPendiente { tipo: TipoAvisoCelular; actor: string | null; nombre: string; trabajo: string | null; texto: string | null }
 /** `tema`: un aviso nuevo del mismo tema reemplaza al anterior en vez de amontonarse. */
 export interface AvisoCelular { titulo: string; cuerpo: string; ruta: string; tema: string }
 
@@ -27,6 +27,9 @@ export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendien
     case "mencion": return { ...conTexto("te mencionó"), ...deTrabajo };
     case "gusta": return { titulo: "PulsoLook", cuerpo: `A ${quien} le gusta tu trabajo`, ...deTrabajo };
     case "reaccion": return { titulo: "PulsoLook", cuerpo: `${quien} reaccionó ${texto ?? ""} a tu historia`.replace("  ", " "), ruta: "/actividad", tema: "reaccion-" + actor };
+    // Los manda PulsoLook, no otra persona.
+    case "ayuda": return { titulo: "PulsoLook", cuerpo: texto ?? "Tenés un mensaje", ruta: "/ayuda/pedidos", tema: "ayuda" };
+    case "gestion": return { titulo: "Administración", cuerpo: texto ?? "Hay algo para revisar", ruta: "/admin/cuidado", tema: "gestion" };
     case "seguidor": return { titulo: "PulsoLook", cuerpo: `${quien} empezó a seguirte`, ruta: "/perfil/" + actor, tema: "seguidor-" + actor };
   }
 }

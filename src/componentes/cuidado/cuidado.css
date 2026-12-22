@@ -1,0 +1,58 @@
+.denunciar fieldset{padding:6px 0}
+.denunciar fieldset label{display:flex;align-items:center;gap:14px;min-height:46px;padding:4px 20px;font-size:15px;cursor:pointer}
+.denunciar fieldset label:has(:checked){background:#1c2028}
+.denunciar input{width:20px;height:20px;flex:none;accent-color:var(--electrico)}
+.denunciar .detalle{display:block;padding:8px 20px 16px;font-size:14px;color:var(--suave)}
+.denunciar textarea{display:block;width:100%;margin-top:8px;padding:12px;border:1px solid #343b48;border-radius:14px;background:#0f1216;color:var(--texto);font-size:16px}
+.denunciar a{color:var(--electrico)}
+.denunciar [role=alert],.ayuda-form [role=alert],.pedido-error{color:#ff9d9d}
+.denunciar .boton:disabled{opacity:.55}
+.enlace-denunciar{min-height:44px;font-size:14px;color:var(--suave);text-decoration:underline;text-underline-offset:3px}
+
+.solo-vos{margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#2a2414;color:#f0d68a;font-size:14px;line-height:1.45}
+.solo-vos a{text-decoration:underline;text-underline-offset:3px}
+.menor-aviso{font-size:14px;line-height:1.45;color:var(--suave)}
+
+.ayuda h1{font-size:30px}
+.ayuda h2{margin-top:34px;font-size:20px}
+.ayuda details{border-bottom:1px solid var(--borde)}
+.ayuda summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:10px 0;cursor:pointer;font-size:16px;font-weight:600;line-height:1.35;list-style:none}
+.ayuda summary::-webkit-details-marker{display:none}
+.ayuda summary svg{flex:none;color:var(--suave);transform:rotate(90deg);transition:transform .15s}
+.ayuda details[open] summary svg{transform:rotate(-90deg)}
+.ayuda details p{padding:0 0 16px;max-width:62ch;font-size:15px;line-height:1.6;color:#c8cbd0}
+.ayuda details a{color:var(--electrico);text-decoration:underline;text-underline-offset:3px}
+.ayuda-accesos{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:22px 0 0}
+.ayuda-accesos a{display:block;border:1px solid var(--borde);background:var(--tarjeta);border-radius:16px;padding:16px;font-size:14px;line-height:1.45;color:var(--suave)}
+.ayuda-accesos strong{display:block;margin-bottom:2px;font-size:16px;color:var(--texto)}
+.ayuda-form{display:grid;gap:20px;margin-top:20px}
+.ayuda-form>label{display:block;font-size:14px;font-weight:600}
+.ayuda-form :is(select,textarea,input:not([type=hidden])){display:block;width:100%;margin-top:8px;padding:13px;border:1px solid #343b48;border-radius:14px;background:#0f1216;color:var(--texto);font-size:16px;font-weight:400}
+.ayuda-form small{display:block;margin-top:6px;font-weight:400;line-height:1.45;color:var(--suave)}
+.ayuda-form .trampa{position:absolute;left:-9999px}
+.ayuda-form .boton{justify-self:start}
+.pedidos{margin-top:16px}
+.pedidos :is(a,li>div){display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 0;border-bottom:1px solid var(--borde)}
+.pedidos :is(a,div)>span{flex:1;min-width:0}
+.pedidos strong,.pedidos small{display:block}
+.pedidos small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;color:var(--suave)}
+.pedidos em{flex:none;font-size:13px;font-style:normal;color:var(--suave)}
+.pedidos [data-nuevo] em{color:var(--electrico);font-weight:700}
+.pedido-hilo{display:grid;gap:10px;margin:20px 0}
+.pedido-hilo li{max-width:min(85%,560px);padding:12px 16px;border-radius:18px;background:var(--tarjeta);border:1px solid var(--borde);font-size:15px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.pedido-hilo li[data-mio]{justify-self:end;background:#1c2028}
+.pedido-hilo small{display:block;margin-bottom:3px;font-size:13px;color:var(--suave)}
+
+.denuncia{border:1px solid var(--borde);background:var(--tarjeta);border-radius:18px;padding:18px;margin-bottom:14px}
+.denuncia h3{font:700 17px/1.3 var(--font-jakarta),system-ui}
+.denuncia-datos{display:flex;gap:16px;align-items:flex-start}
+.denuncia-datos>div{flex:1;min-width:0}
+.denuncia-datos :is(img,video){width:112px;height:140px;object-fit:cover;border-radius:12px;flex:none;background:#0f1216}
+.denuncia p{margin-top:4px;font-size:14px;line-height:1.5;color:var(--suave);overflow-wrap:anywhere}
+.denuncia p a{color:var(--electrico)}
+.denuncia blockquote{margin-top:10px;padding:10px 14px;border-radius:12px;background:#0f1216;font-size:14px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.denuncia form{display:grid;gap:12px;margin-top:16px}
+.denuncia form>label{font-size:14px;font-weight:600}
+.denuncia :is(select,textarea){display:block;width:100%;margin-top:6px;padding:11px;border:1px solid #343b48;border-radius:12px;background:#0f1216;color:var(--texto);font-size:16px;font-weight:400}
+.denuncia form>div{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:560px){.ayuda-accesos{grid-template-columns:1fr}.denuncia-datos :is(img,video){width:84px;height:108px}.denuncia form>div>*{flex:1 1 100%}}
