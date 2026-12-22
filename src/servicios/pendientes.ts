@@ -7,18 +7,22 @@ export interface Pendiente { titulo: string; cantidad: number; href: string }
 /** Lo que espera una decisión de administración. Una tabla que falte cuenta como cero. */
 export async function pendientesAdmin(db: Db): Promise<Pendiente[]> {
   const contar = { count: "exact", head: true } as const;
-  const [cursos, medios, avisos, verificaciones, retiros, vendedores, desafios] = await Promise.all([
+  const [cursos, medios, avisos, verificaciones, retiros, vendedores, ayuda, trabajos, desafios] = await Promise.all([
     db.from("cursos").select("id", contar).eq("estado", "en_revision"),
     db.from("red_medios").select("id", contar).eq("estado", "pendiente"),
     db.from("red_avisos").select("id", contar).eq("resuelto", false),
     db.from("red_verificacion").select("perfil", contar).eq("estado", "pendiente"),
     db.from("liquidaciones").select("id", contar).in("estado", ["solicitada", "procesando"]),
     db.from("vendedores").select("id", contar).eq("estado", "pendiente"),
+    db.from("ayuda_pedidos").select("id", contar).eq("estado", "abierto"),
+    db.rpc("trabajos_por_revisar"),
     // Los que terminan sin dudas se cierran solos en unos minutos: acá quedan los que necesitan una decisión.
     db.from("desafios").select("id", contar).eq("estado", "programado").lt("termina_en", new Date(Date.now() - 10 * 60000).toISOString()),
   ]);
   return [
-    { titulo: "Denuncias", cantidad: avisos.count ?? 0, href: "/admin#denuncias" },
+    { titulo: "Denuncias", cantidad: avisos.count ?? 0, href: "/admin/cuidado" },
+    { titulo: "Trabajos con menores", cantidad: Number(trabajos.data ?? 0), href: "/admin/cuidado" },
+    { titulo: "Pedidos de ayuda", cantidad: ayuda.count ?? 0, href: "/admin/ayuda" },
     { titulo: "Historias y tomas", cantidad: medios.count ?? 0, href: "/admin#historias" },
     { titulo: "Cursos en revisión", cantidad: cursos.count ?? 0, href: "/admin/cursos" },
     { titulo: "Verificaciones", cantidad: verificaciones.count ?? 0, href: "/admin#verificaciones" },

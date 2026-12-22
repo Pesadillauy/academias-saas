@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { moderarMedio } from "@/acciones/social";
 import { quienesVieron, reaccionar, responderHistoria, verHistoria, type Espectador } from "@/acciones/historias";
-import { relacion } from "@/acciones/red";
+import { Denunciar } from "@/componentes/cuidado/Denunciar";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { Icono } from "@/componentes/ui/Icono";
 import { REACCIONES } from "@/dominio/historias";
@@ -113,7 +113,7 @@ function Vista({ h, total, i, mover, cerrar }: { h: Historia; total: number; i: 
           {h.tipo === "historia" && !h.revision && <Link href="/perfil/editar/destacadas">Dejar en mi perfil</Link>}
           <form action={moderarMedio} onSubmit={cerrar}><input type="hidden" name="id" value={h.id} /><button name="op" value="borrar">Eliminar</button></form>
         </div>
-        : <form action={relacion} className="visor-menu"><input type="hidden" name="destino" value={h.autor} /><input type="hidden" name="motivo" value={`Revisar ${h.tipo} ${h.id}`} /><button name="accion" value="denunciar">Denunciar</button></form>)}
+        : <div className="visor-menu"><Denunciar tipo="medio" id={h.id} persona={{ id: h.autor, nombre: h.nombre }} /></div>)}
       {h.video ? <video ref={video} src={h.url} autoPlay playsInline muted={!!h.musica} onLoadedMetadata={(e) => { const d = e.currentTarget.duration; if (Number.isFinite(d)) setDuracion(d); }} onEnded={() => mover(1)} />
         : <img src={h.url} alt={h.titulo} />}
       <Lado className="antes" nombre="Anterior" sostener={setSostenido} tocar={() => tocar(-1)} />

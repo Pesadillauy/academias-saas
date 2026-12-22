@@ -70,6 +70,20 @@
 - El PDF (`servicios/curriculum-pdf.tsx`, `@react-pdf/renderer`) saca los emojis y los alfabetos no latinos: la letra no los trae.
 - Requiere `0040_curriculum.sql`, prueba `supabase/tests/curriculum.sql`. Otras partes piden el código con `miCodigoCurriculum()` (`lib/curriculum.ts`).
 
+## Cuidado de la comunidad
+- **Denunciar** (`componentes/cuidado/Denunciar.tsx`): trabajos, historias, tomas, comentarios, perfiles, mensajes, opiniones, academias y cursos. Sumar algo denunciable es agregar una fila en `denuncia_tipos` y el botón. Un trabajo, historia o toma se esconde solo con una denuncia de "aparece un menor" o con 3 personas distintas, hasta que administración lo mira. Lo ya revisado sin falta no se vuelve a esconder.
+- `/admin/cuidado`: no hacer nada, retirar, y suspender 7 días, 30 días o sin fecha. A la persona le llega el motivo a `/ayuda/pedidos` y puede responder ahí. Suspendida no publica, comenta ni escribe; conserva cursos y compras.
+- **Bloquear** vale para los dos lados. Lo que se construya nuevo entre personas tiene que usar `hay_bloqueo(a, b)` (con sesión responde solo si una de las dos es quien pregunta) y `puede_participar()`.
+- **Permiso de imagen**: al publicar se elige quién aparece. Con otra persona adulta se confirma su permiso. Con un menor se confirma la autorización de su madre, padre o tutor, no se guarda el lugar y no se ve hasta que administración lo aprueba.
+- Todo lo que lea `trabajos` con la clave de servicio tiene que filtrar `estado = 'visible'`: ahí no actúan las reglas de la base.
+- Un trabajo retirado sale del desafío de la semana (`0045_desafios_cuidado.sql`).
+- Requiere `0028_cuidado.sql`, prueba `supabase/tests/cuidado.sql`.
+
+## Ayuda y reclamos
+- `/ayuda` (preguntas en `src/contenido/ayuda.ts`), `/ayuda/pedir` (con o sin cuenta) y `/ayuda/pedidos`. Se responde desde `/admin/ayuda`; sin cuenta, la respuesta va por correo y necesita Resend.
+- La devolución se pide sobre una compra y administración ve si entró en el plazo legal y cuánto avanzó. La plata se devuelve a mano desde Mercado Pago; el webhook cierra el acceso y lo descuenta.
+- Sin decidir por Agustín: política propia de devoluciones, más allá del plazo legal. Falta probar en producción un reclamo completo y el correo.
+
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
 - Cursos: requisitos por módulo, orden, subida de video y revisión docente. Los módulos sin requisitos obligatorios se completan a mano.

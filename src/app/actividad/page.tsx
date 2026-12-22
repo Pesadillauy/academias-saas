@@ -49,9 +49,10 @@ export default async function Actividad() {
   const grupos = agruparAvisos(filas.map((f) => ({ ...f, nombre: f.perfiles?.nombre || "Miembro", foto: f.perfiles?.avatar_url ?? null, texto: f.turnos ? detalleTurno(f.turnos) : (f.respuestas?.texto ?? f.reaccion) })));
   const autores = new Map(filas.flatMap((f) => (f.trabajo && f.trabajos ? [[f.trabajo, f.trabajos.autor] as const] : [])));
   const trabajos = [...autores];
-  const [{ data: urls }, { data: sigo }] = await Promise.all([
+  const [{ data: urls }, { data: sigo }, { count: ayuda }] = await Promise.all([
     trabajos.length ? db.storage.from("trabajos").createSignedUrls(trabajos.map(([id, autor]) => `${autor}/${id}.webp`), 3600) : Promise.resolve({ data: [] }),
     db.from("red_seguidores").select("destino").eq("actor", user.id),
+    db.from("ayuda_pedidos").select("id", { count: "exact", head: true }).eq("perfil", user.id).eq("leido", false),
   ]);
   const fotos = new Map(trabajos.map(([id], i) => [id, urls?.[i]?.signedUrl]));
   const seguidos = new Set((sigo ?? []).map((s) => s.destino));
@@ -60,6 +61,7 @@ export default async function Actividad() {
     <section className="vista actividad">
       <Leida hay={filas.some((f) => !f.leido)} />
       <h1>Actividad</h1>
+      {!!ayuda && <Link className="panel-link" href="/ayuda/pedidos">{ayuda === 1 ? "Tenés un mensaje de PulsoLook" : `Tenés ${ayuda} mensajes de PulsoLook`}</Link>}
       <ActivarAvisos invitacion />
       {error ? <p role="alert">No pudimos cargar tu actividad. Volvé a intentarlo en unos minutos.</p>
         : !grupos.length && <div className="feed-aviso"><h2>Todavía no hay actividad</h2><p>Cuando alguien te siga, comente o le guste un trabajo tuyo, lo vas a ver acá.</p><Link className="primary-link" href="/?publicar=trabajo">Publicar un trabajo</Link></div>}

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LEGALES, textoComisiones, textoRetiros, VERSION_LEGAL } from "@/contenido/legales";
+import { env } from "@/lib/env";
+import { urlSitio } from "@/lib/rutas";
 import { metadatosPublicos } from "@/lib/seo";
 import { titularLegal } from "@/lib/contacto";
 import { diasRetencion, planesCreador } from "@/lib/planes";
@@ -23,7 +25,7 @@ export default async function Legal({ params }: PageProps<"/legales/[documento]"
   const completo = Boolean(t.nombre && t.identificacion && t.domicilio && t.correo);
   const secciones = doc.secciones({
     titular: t.nombre ? [t.nombre, t.identificacion, t.domicilio && `con domicilio en ${t.domicilio}`].filter(Boolean).join(", ") : "el titular de PulsoLook",
-    contacto: t.correo ?? "el correo de contacto que publicaremos en esta página",
+    contacto: t.correo ?? `la página de Ayuda (${urlSitio("/ayuda", env.NEXT_PUBLIC_SITIO_URL)})`,
     comisiones: textoComisiones(planes), retencion: diasRetencion(planes), retiros: textoRetiros(planes),
   });
   return (

@@ -30,7 +30,7 @@ export async function armarCurriculum(codigo: string, quien: string | null): Pro
   if (!p) return null;
 
   const pedirTrabajos = () => {
-    const base = db.from("trabajos").select("id,autor,texto,fotos").eq("autor", id);
+    const base = db.from("trabajos").select("id,autor,texto,fotos").eq("autor", id).eq("estado", "visible");
     return d.trabajos.length ? base.in("id", d.trabajos) : base.order("fijado", { ascending: false, nullsFirst: false }).order("creado", { ascending: false }).limit(MAX_TRABAJOS_CV);
   };
   const [verificacion, certificados, cursos, trabajos, recomendaciones, resenas] = await Promise.all([

@@ -10,6 +10,7 @@ import { Novedades } from "@/componentes/tienda/Novedades";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { Icono } from "@/componentes/ui/Icono";
 import { listarRubros } from "@/lib/catalogo";
+import { sinBloqueados } from "@/lib/bloqueos";
 import { misGustos } from "@/lib/gustos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
@@ -32,10 +33,11 @@ export default async function Descubrir({ searchParams }: PageProps<"/descubrir"
   consulta = paraVos ? consulta.in("id", paraVos.map((t) => t.id)) : consulta.order("creado", { ascending: false }).range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
   if (rubro) consulta = consulta.eq("rubro_id", rubro.id);
   if (q) consulta = consulta.ilike("texto", `%${texto}%`);
-  const [{ data: filas, error }, { data: personas }] = await Promise.all([
+  const [{ data: filas, error }, { data: halladas }] = await Promise.all([
     consulta,
     q ? db.from("perfiles").select("id,nombre,usuario,avatar_url,oficio").or(`nombre.ilike.${patron},usuario.ilike.${patron}`).limit(12) : Promise.resolve({ data: null }),
   ]);
+  const personas = await sinBloqueados(db, halladas ?? []);
   const data = paraVos ? paraVos.flatMap((p) => filas?.find((t) => t.id === p.id) ?? []) : filas;
   const lista = (data ?? []).slice(0, POR_PAGINA) as unknown as { id: string; autor: string; texto: string; fotos: number; perfiles: { nombre: string } | null }[];
   const { data: fotos } = lista.length ? await db.storage.from("trabajos").createSignedUrls(lista.map((t) => `${t.autor}/${t.id}.webp`), 3600) : { data: [] };
