@@ -1,0 +1,52 @@
+/* Currículum público (/cv) y su editor. */
+.cv{max-width:1040px;margin:0 auto;padding:28px 18px 64px}
+.cv-barra{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:26px}
+.cv-boton{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 17px;border:1px solid var(--borde);border-radius:14px;background:var(--tarjeta);font-size:15px;font-weight:600}
+.cv-boton:hover{border-color:#3b4352}
+.cv-boton[data-principal]{background:var(--electrico);border-color:var(--electrico);color:var(--tinta)}
+.cv-aviso{font-size:14px;color:var(--suave);overflow-wrap:anywhere}
+.cv-dueno{margin-bottom:22px;padding:14px 18px;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);font-size:15px;line-height:1.5}
+.cv-dueno a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+.cv-cabeza{display:flex;align-items:center;gap:26px;padding-bottom:28px;border-bottom:2px solid var(--oro)}
+.cv-cabeza>div{min-width:0}
+.cv h1{font:800 clamp(30px,6vw,50px)/1.06 var(--font-jakarta),system-ui;letter-spacing:-.035em;overflow-wrap:anywhere}
+.cv-titular{margin-top:8px;font-size:clamp(17px,2.4vw,21px);line-height:1.35}
+.cv-linea{margin-top:8px;font-size:15px;line-height:1.5;color:var(--suave)}
+.cv-contacto{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:8px;font-size:15px;font-weight:600}
+.cv-contacto a{display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:var(--oro);text-underline-offset:4px}
+
+.cv-cuerpo{display:grid;gap:36px;margin-top:32px}
+.cv-cuerpo>div{display:grid;gap:36px;align-content:start;min-width:0}
+.cv h2{margin-bottom:14px;font:700 20px/1.25 var(--font-jakarta),system-ui;letter-spacing:-.02em}
+.cv-texto{font-size:17px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
+.cv-lista{display:grid;gap:18px}
+.cv-lista strong{display:block;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
+.cv-lista small{display:block;margin-top:3px;font-size:14px;line-height:1.45;color:var(--suave)}
+.cv-lista p{margin-top:6px;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.cv-lista a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.cv-trabajos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.cv-trabajos img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:14px;background:var(--tarjeta)}
+.cv-trabajos figcaption{margin-top:7px;font-size:14px;line-height:1.4;color:var(--suave);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cv-opiniones{display:grid;gap:22px}
+.cv-opiniones blockquote{font-size:17px;line-height:1.6;overflow-wrap:anywhere}
+.cv-opiniones figcaption{margin-top:6px;font-size:14px;color:var(--suave)}
+.cv-recomendar{margin-top:44px;padding:22px;border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta)}
+.cv-recomendar p{margin-bottom:14px;font-size:15px;line-height:1.5;color:var(--suave)}
+.cv-recomendar form{display:grid;gap:12px;justify-items:start}
+.cv-firma{margin-top:44px;font-size:14px;color:var(--suave)}
+@media(min-width:620px){.cv-trabajos{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:900px){.cv{padding-top:44px}.cv-cuerpo[data-lateral]{grid-template-columns:minmax(0,1fr) 280px;gap:56px}}
+@media(max-width:560px){.cv-cabeza{align-items:flex-start;flex-direction:column;gap:16px}}
+
+/* Editor */
+.cv-experiencia{display:grid;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--borde)}
+.cv-quitar{justify-self:start;min-height:44px;font-size:14px;font-weight:600;color:var(--suave);text-decoration:underline;text-underline-offset:3px}
+.cv-opcion{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px}
+.cv-opcion input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:var(--electrico)}
+.cv-elegir{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:12px}
+.cv-elegir button{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;border:2px solid transparent}
+.cv-elegir button[aria-pressed=true]{border-color:var(--electrico)}
+.cv-elegir button:disabled{opacity:.4}
+.cv-elegir img{width:100%;height:100%;object-fit:cover}
+.cv-elegir b{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--electrico);color:var(--tinta);font-size:14px}
