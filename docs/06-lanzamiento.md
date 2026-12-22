@@ -42,6 +42,7 @@ La app envía: compra confirmada, práctica aprobada o a rehacer, y Founder Pass
 2. Webhook en Mercado Pago (Tus integraciones, Webhooks): `SITIO/api/webhooks/pagos/mercadopago`, eventos de pagos y suscripciones.
 3. Probar primero con las credenciales y tarjetas de prueba. Antes de cobrar de verdad, compensar en el libro las ventas simuladas.
 4. Mientras la clave sea de prueba, `PAGOS_DE_PRUEBA=1`: mantiene los avisos de "no se cobra dinero real". Al cargar la clave real hay que quitarla en el mismo deploy.
+5. Los cursos que se cobren con esta cuenta van en pesos uruguayos: en dólares, Mercado Pago muestra el total convertido a pesos.
 
 Las compras únicas admiten hasta 12 cuotas (`CUOTAS_MAXIMAS`). Mercado Pago muestra las que permite cada tarjeta. El interés, si hay, lo paga quien compra y no toca lo que cobra el docente. Ofrecer cuotas sin interés se activa en la cuenta de Mercado Pago y ese costo sí se descuenta de la venta. Los planes se cobran todos los meses, sin cuotas.
 
