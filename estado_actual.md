@@ -75,6 +75,11 @@
 - Las historias no tienen rubro propio: se usa el rubro principal de quien publica (`rubro_de_personas`).
 - Requiere `0017_gustos.sql`; sin ella todo se ve por fecha, como antes. Prueba SQL: `supabase/tests/gustos.sql`.
 
+## Que Google nos encuentre
+- `/rubros/<slug>` es la página de entrada de cada rubro (cursos, temas y guías). Su texto es `rubros.descripcion` (`0023`). `/explorar?rubro=` queda para filtrar y le indica a Google que la principal es `/rubros`.
+- `/guias`: notas de técnica y de trabajo, en `src/contenido/guias.ts`. Sumar una es agregar un objeto: entra sola en el listado, en su rubro y en `sitemap.xml`. Las 10 primeras las escribió Claude; conviene que las lea alguien de cada oficio.
+- Falta dar de alta el sitio en Search Console y enviar `SITIO/sitemap.xml`. Si pide verificar con etiqueta HTML, cargar el código en `GOOGLE_VERIFICACION` (Railway).
+
 ## Instalar en el celular
 - La página se instala como app desde el navegador, sin tienda. `src/app/manifest.ts` define nombre, íconos (`public/app/`) y alcance: solo `/academias`, porque el dominio lo comparten otros proyectos. No cambiar su `id` ni mudar de dominio sin avisar: quien ya la instaló tendría que instalarla de nuevo.
 - La franja del inicio (`componentes/app/InvitarInstalar.tsx`) sale solo en el celular; si la cierran, vuelve a los 30 días. Android instala con un toque; iPhone no lo permite y lleva a `/instalar`, con los pasos. También hay enlaces en el pie y en Mi perfil.

@@ -1,7 +1,7 @@
 import { ingresar } from "@/acciones/auth";
 import { FormAuth } from "@/componentes/comun/FormAuth";
 
-export const metadata = { title: "Ingresar" };
+export const metadata = { title: "Ingresar", robots: { index: false } };
 
 export default async function Pagina({ searchParams }: PageProps<"/ingresar">) {
   const sp = await searchParams;
