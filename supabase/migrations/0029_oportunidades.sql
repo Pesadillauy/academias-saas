@@ -168,6 +168,10 @@ begin
   end if;
   select estado into previa from postulaciones where oportunidad_id = o.id and persona_id = auth.uid();
   if previa is not null and previa <> 'retirada' then raise exception 'Ya te anotaste.'; end if;
+  -- La tabla curriculos llega en la 0040: se busca recién al ejecutar.
+  if p_curriculum is not null and not exists (select 1 from curriculos where codigo = p_curriculum and perfil_id = auth.uid() and compartido) then
+    raise exception 'Ese currículum no es tuyo o no lo estás compartiendo.';
+  end if;
   insert into postulaciones (oportunidad_id, persona_id, mensaje, curriculum_codigo) values (o.id, auth.uid(), left(trim(coalesce(p_mensaje, '')), 400), p_curriculum)
   on conflict (oportunidad_id, persona_id) do update set estado = 'pendiente', mensaje = excluded.mensaje, curriculum_codigo = excluded.curriculum_codigo, creado_en = now();
   insert into red_actividad (destino, actor, tipo, oportunidad) values (o.autor_id, auth.uid(), 'postulacion', o.id) on conflict do nothing;

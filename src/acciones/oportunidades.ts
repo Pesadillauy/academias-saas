@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { esTipo, leerFormulario, tieneContacto } from "@/dominio/oportunidades";
+import { miCodigoCurriculum } from "@/lib/curriculum";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { despacharAvisos } from "@/servicios/avisos";
 
@@ -54,7 +55,7 @@ export async function anotarse(_: Estado, f: FormData): Promise<Estado> {
   const mensaje = String(f.get("mensaje") ?? "").trim();
   if (mensaje.length > 400) return { error: "Usá hasta 400 letras." };
   if (tieneContacto(mensaje)) return { error: "Sacá teléfonos, correos y enlaces. Si te aceptan, van a poder escribirse por mensaje." };
-  const { error } = await db.rpc("postularme", { p_oportunidad: String(f.get("id")), p_mensaje: mensaje, p_curriculum: String(f.get("curriculum") ?? "") || null });
+  const { error } = await db.rpc("postularme", { p_oportunidad: String(f.get("id")), p_mensaje: mensaje, p_curriculum: f.get("curriculum") === "on" ? await miCodigoCurriculum() : null });
   if (error) return { error: explicar(error) };
   despacharAvisos();
   revalidatePath("/oportunidades", "layout");

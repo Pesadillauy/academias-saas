@@ -10,6 +10,7 @@ import { Edad } from "@/componentes/oportunidades/Edad";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { MensajeError } from "@/componentes/ui/basicos";
 import { condiciones, cuandoEs, dondeEs, JORNADAS, LUGARES, listaPaises, sigueAbierta, TIPOS } from "@/dominio/oportunidades";
+import { miCodigoCurriculum } from "@/lib/curriculum";
 import { leerOportunidad } from "@/lib/oportunidades";
 import { hoy } from "@/lib/oportunidades-form";
 import { metadatosPublicos } from "@/lib/seo";
@@ -84,5 +85,5 @@ async function Participar({ db, uid, o, abierta, modelo }: { db: Db; uid?: strin
   if (estado === "pendiente") return <div className="op-caja"><h2>Ya te anotaste</h2><p>Te avisamos cuando te respondan. Si te aceptan, van a poder escribirse.</p><div className="op-botones">{retirar}</div></div>;
   if (!abierta) return null;
   if (mayor !== true) return <Edad mayor={mayor} hoy={hoy()} />;
-  return <div className="op-caja"><h2>{modelo ? "Anotate como modelo" : "Postulate"}</h2><p>{modelo ? "Quien publicó va a ver tu perfil y tu mensaje. Si te acepta, van a poder escribirse." : "Quien publicó va a ver tu perfil, tus certificados, tus trabajos y tu mensaje. Si te acepta, van a poder escribirse."}</p><Anotarse id={o.id} modelo={modelo} /></div>;
+  return <div className="op-caja"><h2>{modelo ? "Anotate como modelo" : "Postulate"}</h2><p>{modelo ? "Quien publicó va a ver tu perfil y tu mensaje. Si te acepta, van a poder escribirse." : "Quien publicó va a ver tu perfil, tus certificados, tus trabajos y tu mensaje. Si te acepta, van a poder escribirse."}</p><Anotarse id={o.id} modelo={modelo} curriculum={!modelo && !!(await miCodigoCurriculum())} /></div>;
 }
