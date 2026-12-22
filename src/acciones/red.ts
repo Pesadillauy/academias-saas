@@ -5,6 +5,7 @@ import {leerEstilo} from "@/dominio/estilo";
 import {rutasFotos} from "@/lib/trabajos";
 import {despacharAvisos} from "@/servicios/avisos";
 import {subirImagen} from "@/servicios/imagenes";
+import {borrarFotos,leerFormularioRedes} from "@/servicios/perfil-publico";
 import {crearClienteServidor} from "@/lib/supabase/servidor";
 import {crearClienteAdmin} from "@/lib/supabase/admin";
 
@@ -18,10 +19,8 @@ export async function editarPerfil(f:FormData){
  const {db,actor}=await cuenta();
  const campo=(k:string,max:number)=>String(f.get(k)??"").trim().slice(0,max);
  const usuario=campo("usuario",31).toLowerCase(),nombre=campo("nombre",80);
- const sitio_perfil=campo("sitio",500);
  if(!nombre||!/^[a-z0-9_][a-z0-9_.]{2,29}$/.test(usuario)||usuario==="editar"||/^[a-f0-9]{8}-/.test(usuario))redirect("/perfil/editar?error=usuario");
- if(sitio_perfil&&!/^https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:[/?#][^\s\\]*)?$/i.test(sitio_perfil))redirect("/perfil/editar?error=enlace");
- const cambios:Record<string,string|number|null>={usuario,nombre,ciudad:campo("ciudad",70),oficio:campo("oficio",90),bio:campo("bio",600),especialidades:campo("especialidades",150),experiencia:campo("experiencia",2)?Number(campo("experiencia",2)):null,sitio_perfil,texto_sitio:campo("etiqueta",48)};
+ const cambios:Record<string,string|number|null>={usuario,nombre,ciudad:campo("ciudad",70),oficio:campo("oficio",90),bio:campo("bio",600),especialidades:campo("especialidades",150),experiencia:campo("experiencia",2)?Number(campo("experiencia",2)):null};
  for(const k of ["avatar_url","portada_perfil"]){
   const archivo=f.get(k);
   if(!(archivo instanceof File)||!archivo.size)continue;
@@ -39,6 +38,21 @@ export async function editarEstilo(f:FormData){
  const estilo=f.get("op")==="quitar"?null:leerEstilo(f);
  const {data,error}=await db.from("perfiles").update({estilo}).eq("id",actor).select("usuario").single();
  if(error)redirect("/perfil/editar/estilo?error=1");
+ revalidatePath("/","layout");
+ redirect("/perfil/"+(data.usuario||actor))
+}
+export async function guardarRedesPerfil(f:FormData){
+ const {db,actor}=await cuenta();
+ const volver=(m:string)=>redirect("/perfil/editar/redes?error="+encodeURIComponent(m));
+ const {data:antes,error:sinColumna}=await db.from("perfiles").select("local_fisico").eq("id",actor).single();
+ if(sinColumna)return volver("Todavía no se puede guardar. Volvé a intentarlo en unos minutos.");
+ const r=await leerFormularioRedes(db,actor,f,antes.local_fisico);
+ if("error" in r)return volver(r.error);
+ // La página propia ya tenía su columna: se sigue guardando ahí.
+ const {sitio,...redes}=r.redes;
+ const {data,error}=await db.from("perfiles").update({redes,local_fisico:r.local,sitio_perfil:sitio??"",texto_sitio:String(f.get("etiqueta")??"").trim().slice(0,48)}).eq("id",actor).select("usuario").single();
+ if(error)return volver("No pudimos guardar los cambios. Volvé a intentarlo.");
+ await borrarFotos(db,actor,r.sobrantes);
  revalidatePath("/","layout");
  redirect("/perfil/"+(data.usuario||actor))
 }

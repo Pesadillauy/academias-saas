@@ -113,7 +113,7 @@ export default async function EditarCurso({
           <Tarjeta className="p-6">
             <p className="mb-5 text-sm text-suave">
               Contá para quién es, qué van a lograr y cuándo empieza. Lo que dejes vacío no se muestra.
-              {curso.academias && !normalizarRedes(curso.academias.redes).whatsapp && <> Para sumar el botón de consultas, <Link className="underline" href={`/panel/academia/${curso.academias.id}/marca`}>cargá el WhatsApp de tu academia</Link>.</>}
+              {curso.academias && !normalizarRedes(curso.academias.redes).whatsapp && <> Para sumar el botón de consultas, <Link className="underline" href={`/panel/academia/${curso.academias.id}/redes`}>cargá el WhatsApp de tu academia</Link>.</>}
             </p>
             <form action={guardarFicha} className="space-y-6">
               <input type="hidden" name="curso_id" value={curso.id} />

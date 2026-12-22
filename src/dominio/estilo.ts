@@ -8,7 +8,7 @@ export const LETRAS = { moderna: "Moderna", clasica: "Clásica", cartel: "Cartel
 export const BORDES = { redondo: "Redondeadas", suave: "Suaves", recto: "Rectas" } as const;
 export const PORTADAS = { foto: "Foto", color: "Color liso" } as const;
 
-export const SECCIONES_ACADEMIA = { cursos: "Cursos", vivos: "Próximos vivos", equipo: "Equipo", contacto: "Contacto" } as const;
+export const SECCIONES_ACADEMIA = { cursos: "Cursos", vivos: "Próximos vivos", equipo: "Equipo", contacto: "El local" } as const;
 export const SECCIONES_PERFIL = { trabajos: "Trabajos", tomas: "Tomas", cursos: "Cursos", vivos: "Vivos" } as const;
 
 export interface Estilo {

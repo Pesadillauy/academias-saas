@@ -4,11 +4,15 @@ import { notFound } from "next/navigation";
 import { cache, type ReactNode } from "react";
 import { metadatosPublicos } from "@/lib/seo";
 import { GrillaCursos } from "@/componentes/catalogo/TarjetaCurso";
+import { Instagram } from "@/componentes/perfil/Instagram";
+import { Local } from "@/componentes/perfil/Local";
+import { Redes } from "@/componentes/perfil/Redes";
 import { CabeceraPerfil } from "@/componentes/tema/CabeceraPerfil";
 import { ProveedorTema } from "@/componentes/tema/ProveedorTema";
 import { Vacio } from "@/componentes/ui/basicos";
 import { normalizarEstilo, SECCIONES_ACADEMIA, seccionesVisibles } from "@/dominio/estilo";
-import { enlacesRedes } from "@/dominio/redes";
+import { comoLlegar, normalizarLocal } from "@/dominio/ficha-local";
+import { enlacesRedes, vitrinaInstagram } from "@/dominio/redes";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { SELECT_TARJETA, type CursoTarjeta } from "@/lib/tipos";
 import { conBase } from "@/lib/rutas";
@@ -34,14 +38,17 @@ export default async function Academia({ params }: PageProps<"/a/[academia]">) {
   const a = await cargar(slug);
   if (!a) notFound();
   const estilo = normalizarEstilo(a.tema), secciones = seccionesVisibles(estilo, SECCIONES_ACADEMIA);
-  const [{ data: cursos }, { data: vivos }, { data: equipo }] = await Promise.all([
+  const [{ data: cursos }, { data: vivos }, { data: equipo }, { data: fisico }] = await Promise.all([
     supabase.from("cursos").select(SELECT_TARJETA).eq("academia_id", a.id).eq("estado", "publicado").order("publicado_en", { ascending: false }),
     supabase.from("sesiones_vivo").select("id, titulo, inicia_en, estado, cursos!inner(slug, titulo, estado)").eq("academia_id", a.id).eq("cursos.estado", "publicado")
       .or(`estado.eq.en_curso,and(estado.eq.programada,inicia_en.gte.${new Date().toISOString()})`).order("inicia_en").limit(4).returns<Vivo[]>(),
     supabase.from("academia_miembros").select("rol, perfiles(id, nombre, usuario, avatar_url)").eq("academia_id", a.id).order("creado_en").limit(12).returns<Miembro[]>(),
+    // Consulta aparte: sin la migración 0021 la vitrina sigue abriendo.
+    supabase.from("academias").select("local_fisico").eq("id", a.id).maybeSingle(),
   ]);
   const rubros = ((a.academias_rubros ?? []) as unknown as { rubros: { nombre: string; imagen_url?: string | null } }[]).map((r) => r.rubros);
-  const personas = (equipo ?? []).filter((m) => m.perfiles), redes = enlacesRedes(a.redes);
+  const personas = (equipo ?? []).filter((m) => m.perfiles);
+  const local = normalizarLocal(fisico?.local_fisico), instagram = vitrinaInstagram(a.redes);
 
   const contenido: Record<keyof typeof SECCIONES_ACADEMIA, ReactNode> = {
     cursos: cursos?.length ? <GrillaCursos cursos={cursos as unknown as CursoTarjeta[]} /> : <Vacio titulo="Esta academia todavía no publicó cursos" />,
@@ -73,13 +80,7 @@ export default async function Academia({ params }: PageProps<"/a/[academia]">) {
         ))}
       </ul>
     ) : null,
-    contacto: redes.length ? (
-      <ul className="flex flex-wrap gap-3">
-        {redes.map((r) => (
-          <li key={r.nombre}><a href={r.href} target="_blank" rel="noopener noreferrer" className="block border border-borde bg-tarjeta px-5 py-3"><span className="block text-sm text-suave">{r.nombre}</span><span className="font-semibold text-secundario">{r.texto}</span></a></li>
-        ))}
-      </ul>
-    ) : null,
+    contacto: local && <Local local={local} />,
   };
 
   return (
@@ -93,12 +94,19 @@ export default async function Academia({ params }: PageProps<"/a/[academia]">) {
           portada={a.portada_url || rubros.find((r) => r.imagen_url)?.imagen_url}
         />
         {a.descripcion && <p className="mt-5 max-w-3xl whitespace-pre-line px-3 leading-relaxed sm:px-6">{a.descripcion}</p>}
+        <div className="px-3 sm:px-6"><Redes enlaces={enlacesRedes(a.redes)} mapa={secciones.includes("contacto") ? comoLlegar(local) : null} /></div>
         {secciones.map((s) => contenido[s] && (
           <section key={s} className="mt-10">
             <h2 className="mb-4 font-display text-xl font-semibold">{SECCIONES_ACADEMIA[s]}</h2>
             {contenido[s]}
           </section>
         ))}
+        {instagram && (
+          <section className="mt-10">
+            <h2 className="mb-4 font-display text-xl font-semibold">Trabajos en Instagram</h2>
+            <Instagram {...instagram} />
+          </section>
+        )}
       </div>
     </ProveedorTema>
   );

@@ -22,6 +22,12 @@ const TRAZOS = {
   fijar: "M9 3h6l-1 7 4 4H6l4-4z M12 14v7",
   campana: "M18 9a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9 M10 20.5h4",
   varias: "M8 8h12v12H8z M4 16V4h12",
+  instagram: "M8 3.5h8A4.5 4.5 0 0 1 20.5 8v8a4.5 4.5 0 0 1-4.5 4.5H8A4.5 4.5 0 0 1 3.5 16V8A4.5 4.5 0 0 1 8 3.5z M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M17 7h.01",
+  facebook: "M17 3.5h-2.5A4 4 0 0 0 10.5 7.5V21 M7 12h8.5",
+  tiktok: "M13 3v12.5a4 4 0 1 1-4-4 M13 3c.3 3 2.5 5 6 5.2",
+  whatsapp: "M4 20l1.3-4.2A8.5 8.5 0 1 1 8.5 19z M9 8.5c0 3.5 3 6.5 6.5 6.5l.5-2-2-1-1 1a5 5 0 0 1-2-2l1-1-1-2z",
+  sitio: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18 M3 12h18 M12 3c5 5 5 13 0 18 M12 3c-5 5-5 13 0 18",
+  reloj: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18 M12 7v5l3.5 2",
 } as const;
 export type NombreIcono = keyof typeof TRAZOS;
 
