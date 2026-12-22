@@ -35,6 +35,7 @@ export async function Medios({revision=false,video=false}:{revision?:boolean;vid
 }
 export async function Verificaciones(){
  const db=await crearClienteServidor();
+ const {data:{user}}=await db.auth.getUser();
  const {data}=await db.from("red_verificacion").select("perfil,tipo,respaldo,estado").in("estado",["pendiente","aprobada"]);
- return data?.map(v=><form key={v.perfil} action={verificar} className="redTabs"><input type="hidden" name="perfil" value={v.perfil}/><Link href={"/perfil/"+v.perfil}>{v.tipo} · {v.estado}</Link><p className="break-all">{v.respaldo}</p>{v.estado==="pendiente"&&<button name="estado" value="aprobada">Verificar</button>}<button name="estado" value="rechazada">{v.estado==="pendiente"?"Rechazar":"Revocar"}</button></form>)
+ return data?.map(v=><form key={v.perfil} action={verificar} className="redTabs"><input type="hidden" name="perfil" value={v.perfil}/><Link href={"/perfil/"+v.perfil}>{v.tipo} · {v.estado}</Link><p className="break-all">{v.respaldo}</p>{v.perfil===user?.id?<small>Es tu propia solicitud: la tiene que revisar otro administrador.</small>:<>{v.estado==="pendiente"&&<button name="estado" value="aprobada">Verificar</button>}<button name="estado" value="rechazada">{v.estado==="pendiente"?"Rechazar":"Revocar"}</button></>}</form>)
 }

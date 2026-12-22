@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {useEffect} from "react";
+import {Avisos} from "./Avisos";
 import {Avatar} from "@/componentes/ui/Avatar";
 import {Icono} from "@/componentes/ui/Icono";
 import {Logo} from "@/componentes/marca/Logo";
@@ -17,7 +18,7 @@ const trazos = {
 type Destino = [keyof typeof trazos, string, string, RegExp];
 const INICIO: Destino = ["inicio", "Inicio", "/", /^\/$/];
 const CURSOS: Destino = ["cursos", "Cursos", "/explorar", /^\/(explorar|a\/|rubros|planes)/];
-const PERFIL: Destino = ["perfil", "Mi perfil", "/perfil", /^\/(perfil|mensajes)/];
+const PERFIL: Destino = ["perfil", "Mi perfil", "/perfil", /^\/(perfil|mensajes|actividad)/];
 const VISITA: Destino[] = [INICIO, CURSOS, ["aprender", "Aprender", "/aprender", /^\/(aprender|certificados)/], ["comunidad", "Comunidad", "/muro", /^\/(muro|taller)/], PERFIL];
 const CUENTA: Destino[] = [INICIO, ["descubrir", "Explorar", "/descubrir", /^\/(descubrir|comunidad|historias|trabajo)/], CURSOS, ["aprender", "Aprender", "/mi-aprendizaje", /^\/(aula|mi-aprendizaje|certificados)/], PERFIL];
 
@@ -46,7 +47,7 @@ export function Navegacion({cuenta}:{cuenta?:{nombre:string;foto:string|null;adm
         </Link>)}
       </nav>
       <div className="app-account">{cuenta
-        ?<>{cuenta.admin&&<Link href="/admin">Administrar</Link>}{cuenta.docente&&<Link href="/panel">Mi academia</Link>}{!cuenta.admin&&!cuenta.docente&&<Link href="/planes">Planes</Link>}<Link href="/perfil" aria-label="Mi cuenta"><Avatar nombre={cuenta.nombre} foto={cuenta.foto} t={38}/></Link></>
+        ?<><Avisos/>{cuenta.admin&&<Link href="/admin">Administrar</Link>}{cuenta.docente&&<Link href="/panel">Mi academia</Link>}{!cuenta.admin&&!cuenta.docente&&<Link href="/planes">Planes</Link>}<Link href="/perfil" aria-label="Mi cuenta"><Avatar nombre={cuenta.nombre} foto={cuenta.foto} t={38}/></Link></>
         :<><Link href="/planes">Planes</Link><Link className="primary-link" href="/ingresar">Ingresar</Link></>}</div>
     </div>
   </header>

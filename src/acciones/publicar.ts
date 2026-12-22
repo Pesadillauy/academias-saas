@@ -1,6 +1,7 @@
 "use server";
 import sharp from "sharp";
 import { revalidatePath } from "next/cache";
+import { rutasFotos } from "@/lib/trabajos";
 import { buscarPista } from "@/lib/pistas";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
@@ -28,6 +29,28 @@ async function aWebp(archivo: FormDataEntryValue | null, ancho: number, alto: nu
 
 const campo = (f: FormData, k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+/** Fotos 2 a 10 de un trabajo que todavía no se publicó. */
+export async function subirFotoExtra(f: FormData): Promise<Resultado> {
+  const { db, uid } = await sesion();
+  if (!uid) return { error: SIN_SESION };
+  const id = campo(f, "id", 36), numero = Number(f.get("numero"));
+  if (!UUID.test(id) || !Number.isInteger(numero) || numero < 2 || numero > 10) return { error: REINTENTAR };
+  const foto = await aWebp(f.get("archivo"), 1440, 1800);
+  if (!foto) return { error: FOTO_MALA };
+  const { error } = await db.storage.from("trabajos").upload(`${uid}/${id}-${numero}.webp`, foto, { contentType: "image/webp" });
+  return error ? { error: REINTENTAR } : { ok: "" };
+}
+
+/** Borra las fotos extra de una publicación que no llegó a hacerse. */
+export async function descartarFotos(id: string, hasta: number): Promise<void> {
+  const { db, uid } = await sesion();
+  if (!uid || !UUID.test(id) || !(hasta >= 2 && hasta <= 10)) return;
+  if ((await db.from("trabajos").select("id").eq("id", id).maybeSingle()).data) return;
+  await db.storage.from("trabajos").remove(rutasFotos(uid, id, hasta));
+}
+
 export async function publicarTrabajo(f: FormData): Promise<Resultado> {
   const { db, uid } = await sesion();
   if (!uid) return { error: SIN_SESION };
@@ -36,7 +59,9 @@ export async function publicarTrabajo(f: FormData): Promise<Resultado> {
   const foto = await aWebp(f.get("archivo"), 1440, 1800);
   if (!foto) return { error: FOTO_MALA };
 
-  const id = crypto.randomUUID();
+  const propuesto = campo(f, "id", 36), cantidad = Number(f.get("fotos") ?? 1);
+  if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 10) return { error: REINTENTAR };
+  const id = UUID.test(propuesto) ? propuesto : crypto.randomUUID();
   const ruta = `${uid}/${id}.webp`;
   const fotos = db.storage.from("trabajos");
   if ((await fotos.upload(ruta, foto, { contentType: "image/webp" })).error) return { error: REINTENTAR };
@@ -47,7 +72,7 @@ export async function publicarTrabajo(f: FormData): Promise<Resultado> {
   const lugar = campo(f, "lugar", 100);
   // Las columnas opcionales solo viajan con valor: así funciona aunque falte una migración.
   const { error } = await db.from("trabajos").insert({
-    id, autor: uid, texto,
+    id, autor: uid, texto, fotos: cantidad,
     ...(rubro && { rubro_id: rubro.id }), ...(musica && { musica }), ...(lugar && { lugar }),
   });
   if (error) {

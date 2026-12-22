@@ -1,0 +1,60 @@
+/* Publicación: fotos que se pasan, acciones al instante, comentarios y avisos. */
+.quien{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px}
+.trabajo>header .quien{color:var(--texto);font-size:15px}
+.trabajo>header .quien a{color:inherit}
+.trabajo>header .quien button{position:relative;min-height:28px;color:var(--electrico);font-size:13px;font-weight:700}
+.trabajo>header .quien button::after{content:"";position:absolute;inset:-8px}
+.trabajo>header .quien button[aria-pressed=true]{color:var(--suave)}
+.menu-caja{position:absolute;z-index:5;right:6px;top:44px;width:max-content;max-width:250px;background:#1c2028;border:1px solid #343b48;border-radius:14px;padding:8px;display:grid;gap:4px;font-size:13px}
+.menu .peligro{color:#ff8b8b}
+.trabajo-foto .tira{display:flex;width:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;max-height:min(80vh,750px)}
+.trabajo-foto .tira::-webkit-scrollbar{display:none}
+.trabajo-foto .tira img{flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always;-webkit-user-select:none;user-select:none}
+.trabajo-foto[data-varias] .tira img{height:100%;max-height:none}
+.trabajo-foto .cuenta{position:absolute;top:12px;right:12px;padding:5px 11px;border-radius:14px;background:#0b0c0eb8;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;pointer-events:none}
+.trabajo-foto .paso{position:absolute;top:50%;left:10px;translate:0 -50%;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#0b0c0eb8}.trabajo-foto .paso.sig{left:auto;right:10px}
+@media(hover:none){.trabajo-foto .paso{display:none}}
+.latido{position:absolute;inset:0;display:grid;place-items:center;color:#fff;pointer-events:none;opacity:0;filter:drop-shadow(0 4px 14px #0008);animation:latido .8s ease-out}
+@keyframes latido{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.12)}40%,70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.05)}}
+.trabajo-acciones .guardado{margin-left:auto}
+.trabajo-acciones .gusto:active svg{transform:scale(.82)}.trabajo-acciones .gusto svg{transition:transform .12s}
+.gusta-a{padding:2px 16px 4px;font-size:14px}.gusta-a strong{font-weight:700}
+.trabajo-aviso{padding:4px 16px 8px;font-size:13px;color:var(--oro)}
+.trabajo-texto button{color:var(--suave);padding:4px}
+.editar-texto{display:grid;gap:10px;padding:6px 16px 14px}.editar-texto textarea{width:100%;border:1px solid #343b48;border-radius:12px;padding:11px;font-size:16px;line-height:1.45}.editar-texto div{display:flex;justify-content:flex-end;gap:8px}
+.comentarios .ver-todos{min-height:36px;padding:0 16px 6px;font-size:14px;color:var(--suave)}
+.comentario.respuesta{padding-left:56px}
+.comentario>div{flex:1;min-width:0}.comentario>div>p{padding-top:2px}.comentario a:not(:has(strong)){color:var(--electrico)}
+.comentario .comentario-pie{display:flex;gap:4px;align-items:center;font-size:12px;color:var(--suave)}.comentario-pie button{min-height:32px;padding:0 9px;font-weight:600}
+.respondiendo{display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 16px;background:#1c2028;font-size:13px;color:var(--suave)}.respondiendo button{min-height:40px;padding:0 10px;font-weight:600;color:var(--texto)}
+.comentar{align-items:center;min-height:56px}.comentar button{min-height:40px;padding:0 8px;font-size:14px}.comentar button:disabled{opacity:.6}
+.sugeridas{border-top:1px solid var(--borde);max-height:230px;overflow:auto;scroll-margin-bottom:calc(var(--pie) + 60px)}
+.sugeridas button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:4px 16px;text-align:left;font-size:14px}.sugeridas button:hover{background:#1c2028}
+.sugeridas strong,.sugeridas small{display:block;line-height:1.3}.sugeridas small{color:var(--suave);font-size:12px;font-weight:400}
+.rotulo .sugeridas{border:1px solid var(--borde);border-radius:12px;margin-top:6px}
+.muro-fin{padding:14px;text-align:center;font-size:14px;color:var(--suave)}.muro-fin:empty{display:none}
+.mas-trabajos h2{font-size:17px;margin:24px 0 12px}
+
+.marcas{position:absolute;top:7px;right:7px;display:flex;gap:5px;color:#fff}
+.marcas svg{box-sizing:content-box;padding:4px;border-radius:7px;background:#0b0c0e99}
+.perfil-grilla .marcas span,.cuadricula .marcas span{position:static;padding:0;background:none;color:inherit;opacity:1}
+.personas a{display:flex;align-items:center;gap:10px}
+
+/* Fotos elegidas en el editor */
+.tiritas{display:flex;gap:9px;overflow-x:auto;scrollbar-width:none;padding:12px 2px 4px}
+.tiritas li{position:relative;flex:none;width:64px;height:64px}
+.tiritas li>button:first-child{width:100%;height:100%;border-radius:11px;overflow:hidden;border:2px solid transparent}.tiritas [data-actual]>button:first-child{border-color:var(--electrico)}
+.tiritas img{width:100%;height:100%;object-fit:cover}
+.tiritas .otra{display:grid;place-items:center;border:1px dashed #4a5366!important;color:var(--suave)}
+.quitar-foto{position:absolute;top:-5px;right:-5px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:var(--texto);color:var(--tinta)}.quitar-foto::after{content:"";position:absolute;inset:-8px}
+
+/* Actividad */
+.campana{position:relative;display:grid;place-items:center;width:44px;height:44px;margin-inline:-6px}
+.campana[aria-current]{color:var(--oro)}
+.campana b{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff4d67;color:#fff;font-size:11px;line-height:18px;text-align:center}
+.actividad h2{font-size:16px;margin:26px 0 8px}
+.actividad li{display:flex;align-items:center;gap:12px;padding:9px 0}
+.actividad li[data-nueva]{position:relative}.actividad li[data-nueva]::before{content:"";position:absolute;left:-10px;width:6px;height:6px;border-radius:50%;background:var(--electrico)}
+.actividad .que{flex:1;min-width:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}.actividad .que p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.actividad time{color:var(--suave);white-space:nowrap}
+.actividad img{width:46px;height:46px;border-radius:9px;object-fit:cover}
+.boton-seguir{flex:none;min-height:36px;padding:0 16px;border-radius:18px;background:var(--electrico);color:var(--tinta);font-size:13px;font-weight:700}.boton-seguir[aria-pressed=true]{background:#2a303b;color:var(--texto)}
