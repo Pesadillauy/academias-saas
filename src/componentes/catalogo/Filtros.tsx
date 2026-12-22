@@ -26,6 +26,10 @@ export function Filtros({ rubros, sp }: { rubros: Rubro[]; sp: SP }) {
           <Chip key={t} href={conParam(sp, "nivel", v || undefined)} activo={(sp.nivel ?? "") === v} chico>{t}</Chip>
         ))}
         <span className="mx-1 text-borde">|</span>
+        {[["", "Toda modalidad"], ["online", "Online"], ["presencial", "Presencial"]].map(([v, t]) => (
+          <Chip key={t} href={conParam(sp, "modalidad", v || undefined)} activo={(sp.modalidad ?? "") === v} chico>{t}</Chip>
+        ))}
+        <span className="mx-1 text-borde">|</span>
         {[["", "Todos los precios"], ["gratis", "Gratis"], ["suscripcion", "Incluidos en Pro"]].map(([v, t]) => (
           <Chip key={t} href={conParam(sp, "precio", v || undefined)} activo={(sp.precio ?? "") === v} chico>{t}</Chip>
         ))}

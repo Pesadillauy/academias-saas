@@ -36,6 +36,13 @@
 - Correos de compra, corrección y Founder Pass; recuperar contraseña; SEO (sitemap, robots, Open Graph, JSON-LD).
 - Prueba SQL: `supabase/tests/lanzamiento.sql`.
 
+## Ficha de curso y opiniones
+- `/a/[academia]/[curso]` suma modalidad, fechas, logros, para quién es, materiales, preguntas, docente con sus trabajos y consulta por el WhatsApp de la academia. El docente lo carga en el editor del curso; se guarda en `cursos.ficha` y lo valida `src/dominio/ficha.ts`. Lo vacío no se muestra.
+- Opiniones (`resenas`): solo quien está inscripto y completó un módulo. El admin puede ocultarlas desde la ficha del curso; el docente no.
+- Catálogo con filtro online o presencial. Requiere `0016_ficha_curso.sql`: sin ella no abren las fichas ni el catálogo.
+- Prueba SQL: `supabase/tests/ficha_curso.sql`.
+- Ideas de la referencia marciamakeup.com que cambian el negocio, sin decidir: seña, cuotas y descuento por transferencia, garantía de 7 días, reserva de servicios, lista de materiales con tienda.
+
 ## Publicidad
 - `/panel/publicidad`: el docente promociona un curso o su academia eligiendo monto por día y duración. Quien paga más por día aparece antes; varias compras de lo mismo se suman. Es ingreso de la plataforma, no toca la billetera.
 - Las primeras academias con Founder Pass entran gratis al publicar su primer curso. Reglas y precios en `/admin/publicidad` (tabla `publicidad_config`).
@@ -44,7 +51,7 @@
 
 ## Publicación
 - Página: https://noxpory.com/academias. **Fusionar en `main` publica solo** desde el 2026-12-22: el servicio `academias` de Railway sigue la rama `main` de este repo. Antes tenía el repo sin rama y no se enteraba de los cambios. No usar `railway up`: publica por fuera de `main`.
-- Migraciones `0001` a `0015` aplicadas en producción y anotadas en `supabase_migrations.schema_migrations` (la `0011` no existe). Verificado el 2026-12-22.
+- Migraciones `0001` a `0016` aplicadas en producción y anotadas en `supabase_migrations.schema_migrations` (la `0011` no existe). Verificado el 2026-12-22.
 - Las migraciones nuevas de `supabase/migrations` se aplican solas en cada publicación (`scripts/predeploy.sh`). `DATABASE_URL` se corrigió el 2026-12-22 y usa el Session pooler de Supabase; el registro del deploy tiene que decir `[migrar] Base al día.` Si no logra conectar, publica igual y solo avisa ahí.
 
 ## Pendiente

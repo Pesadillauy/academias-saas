@@ -7,6 +7,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { adaptadorVivo } from "@/adaptadores/vivo";
 import { estiloDeRubro, leerEstilo } from "@/dominio/estilo";
+import { leerFicha } from "@/dominio/ficha";
 import { normalizarRedes } from "@/dominio/redes";
 import { TIPOS_CUENTA } from "@/dominio/retiros";
 import { capacidadSala } from "@/dominio/planes/limites";
@@ -218,6 +219,16 @@ export async function actualizarCurso(fd: FormData) {
   if (error) fallar(ruta, traducirError(error.message));
   revalidatePath(ruta);
   redirect(`${ruta}?ok=${encodeURIComponent("Curso guardado")}`);
+}
+
+export async function guardarFicha(fd: FormData) {
+  const id = String(fd.get("curso_id") ?? "");
+  const ruta = `/panel/cursos/${id}`;
+  const supabase = await crearClienteServidor();
+  const { data, error } = await supabase.from("cursos").update({ ficha: leerFicha(fd) }).eq("id", id).select("id").maybeSingle();
+  if (error || !data) fallar(ruta, traducirError(error?.message ?? "No pudimos guardar la ficha"));
+  revalidatePath(ruta);
+  redirect(`${ruta}?ok=${encodeURIComponent("Ficha guardada")}`);
 }
 
 export async function publicarCurso(fd: FormData) {

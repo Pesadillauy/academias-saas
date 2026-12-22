@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  actualizarCurso, crearModulo, crearPregunta, crearRequisito, despublicarCurso, eliminarModulo, eliminarRequisito, publicarCurso,
+  actualizarCurso, crearModulo, crearPregunta, crearRequisito, despublicarCurso, guardarFicha, eliminarModulo, eliminarRequisito, publicarCurso,
 actualizarModulo, moverModulo } from "@/acciones/creador";
 import { adaptadorVideo } from "@/adaptadores/video";
 import { SubirVideo } from "@/componentes/creador/SubirVideo";
@@ -9,6 +9,9 @@ import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { CamposCurso, SELECT_RUBROS, type RubroConCategorias, type ValoresCurso } from "@/componentes/creador/FormularioCurso";
 import { AreaTexto, Boton, Campo, Encabezado, Etiqueta, Input, Selector, Tarjeta, Vacio } from "@/componentes/ui/basicos";
+import { CamposFicha } from "@/componentes/creador/CamposFicha";
+import { normalizarFicha } from "@/dominio/ficha";
+import { normalizarRedes } from "@/dominio/redes";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 const TIPOS = {
@@ -29,7 +32,8 @@ interface Modulo {
 }
 interface Curso extends ValoresCurso {
   id: string; titulo: string; slug: string; estado: "borrador" | "en_revision" | "publicado" | "archivado";
-  academias: { id: string; slug: string; nombre: string; verificada: boolean } | null;
+  academias: { id: string; slug: string; nombre: string; verificada: boolean; redes: unknown } | null;
+  ficha: unknown;
   modulos: Modulo[];
 }
 
@@ -53,7 +57,7 @@ export default async function EditarCurso({
     supabase
       .from("cursos")
       .select(
-        "id, titulo, slug, subtitulo, descripcion, rubro_id, categoria_id, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, portada_url, estado, academias(id, slug, nombre, verificada), modulos(id, orden, titulo, descripcion, contenido_md, es_vista_previa, video_asset_id, video_assets(estado), requisitos_modulo(id, tipo, titulo, obligatorio, puntos, orden, config, quiz_preguntas(id, enunciado, opciones, orden)))",
+        "id, titulo, slug, subtitulo, descripcion, rubro_id, categoria_id, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, portada_url, estado, ficha, academias(id, slug, nombre, verificada, redes), modulos(id, orden, titulo, descripcion, contenido_md, es_vista_previa, video_asset_id, video_assets(estado), requisitos_modulo(id, tipo, titulo, obligatorio, puntos, orden, config, quiz_preguntas(id, enunciado, opciones, orden)))",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -100,6 +104,21 @@ export default async function EditarCurso({
               <input type="hidden" name="curso_id" value={curso.id} />
               <CamposCurso rubros={(rubros ?? []) as RubroConCategorias[]} v={curso} />
               <BotonEnvio>Guardar cambios</BotonEnvio>
+            </form>
+          </Tarjeta>
+        </details>
+
+        <details className="group">
+          <summary className="cursor-pointer select-none text-sm font-medium text-suave group-open:mb-3">Ficha para quien está por inscribirse</summary>
+          <Tarjeta className="p-6">
+            <p className="mb-5 text-sm text-suave">
+              Contá para quién es, qué van a lograr y cuándo empieza. Lo que dejes vacío no se muestra.
+              {curso.academias && !normalizarRedes(curso.academias.redes).whatsapp && <> Para sumar el botón de consultas, <Link className="underline" href={`/panel/academia/${curso.academias.id}/marca`}>cargá el WhatsApp de tu academia</Link>.</>}
+            </p>
+            <form action={guardarFicha} className="space-y-6">
+              <input type="hidden" name="curso_id" value={curso.id} />
+              <CamposFicha v={normalizarFicha(curso.ficha)} />
+              <BotonEnvio>Guardar ficha</BotonEnvio>
             </form>
           </Tarjeta>
         </details>

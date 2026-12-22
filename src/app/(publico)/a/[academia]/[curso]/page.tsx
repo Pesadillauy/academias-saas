@@ -9,19 +9,26 @@ import {firmaPrecio} from "@/dominio/local";
 import { precioTexto } from "@/componentes/catalogo/TarjetaCurso";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { ProveedorTema, type Tema } from "@/componentes/tema/ProveedorTema";
+import { AntesDeEmpezar, EnNumeros, ParaQuien, QuienEnsena, Seccion, type Docente } from "@/componentes/curso/Detalles";
+import { Promedio, type Valoracion } from "@/componentes/curso/Estrellas";
+import { Opiniones } from "@/componentes/curso/Opiniones";
 import { BotonLink, Etiqueta, MensajeError, Tarjeta } from "@/componentes/ui/basicos";
 import { accionDeAcceso, type ModeloAcceso } from "@/dominio/acceso/puede-acceder";
+import { enlaceConsulta, MODALIDADES, normalizarFicha, proximoInicio } from "@/dominio/ficha";
+import { normalizarRedes } from "@/dominio/redes";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { NIVELES } from "@/lib/tipos";
 import { conBase } from "@/lib/rutas";
 
 const ETIQUETA_REQ: Record<string, string> = { quiz: "Quiz", entrega_multimedia: "Entrega de práctica", asistencia_vivo: "Clase en vivo", revision_docente: "Revisión docente" };
 
+const uno = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
+
 const cargar = cache(async (academia: string, slug: string) => {
   const supabase = await crearClienteServidor();
   return (await supabase
     .from("cursos")
-    .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, emite_certificado, estado, academias!inner(slug, nombre, tema, verificada), rubros(*), perfiles:instructor_id(nombre, avatar_url, puntos_reputacion)")
+    .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, emite_certificado, estado, ficha, academias!inner(slug, nombre, tema, verificada, redes), rubros(*), perfiles:instructor_id(id, nombre, usuario, avatar_url, bio, oficio, experiencia, puntos_reputacion)")
     .eq("slug", slug)
     .eq("academias.slug", academia)
     .maybeSingle()).data;
@@ -42,11 +49,12 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
   const c = await cargar(academia, slug);
   if (!c) notFound();
 
-  const [{ data: auth }, { data: modulos }, { data: requisitos }, { data: vivos }] = await Promise.all([
+  const [{ data: auth }, { data: modulos }, { data: requisitos }, { data: vivos }, { data: valoracion }] = await Promise.all([
     supabase.auth.getUser(),
     supabase.from("modulos").select("id, orden, titulo, descripcion, es_vista_previa").eq("curso_id", c.id).eq("publicado", true).order("orden"),
     supabase.from("requisitos_modulo").select("modulo_id, tipo, modulos!inner(curso_id)").eq("modulos.curso_id", c.id),
     supabase.from("sesiones_vivo").select("id, titulo, inicia_en").eq("curso_id", c.id).eq("estado", "programada").gte("inicia_en", new Date().toISOString()).order("inicia_en").limit(3),
+    supabase.from("cursos_valoracion").select("promedio, cantidad").eq("curso_id", c.id).maybeSingle<Valoracion>(),
   ]);
   const precio = ["pago_unico","pago_unico_o_suscripcion"].includes(c.modelo_acceso)?await precioCurso(c):null;
   const user = auth.user;
@@ -61,18 +69,21 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
     inscripto = Boolean(ins)&&(!porPlan||Boolean(sus));
     tieneSuscripcion = Boolean(sus);
   }
-  const ac = c.academias as unknown as { slug: string; nombre: string; tema: Tema; verificada: boolean };
-  const instructor = c.perfiles as unknown as { nombre: string; puntos_reputacion: number } | null;
+  const ac = c.academias as unknown as { slug: string; nombre: string; tema: Tema; verificada: boolean; redes: unknown };
+  const instructor = c.perfiles as unknown as Docente | null;
+  const ficha = normalizarFicha(c.ficha), inicio = proximoInicio(ficha, new Date().toLocaleDateString("en-CA", { timeZone: "America/Montevideo" }));
+  const consulta = enlaceConsulta(normalizarRedes(ac.redes).whatsapp, c.titulo);
+  const fechas = ([["Empieza", inicio], ["Horario", ficha.horario], ["Duración", ficha.duracion], ["Lugar", ficha.lugar]] as const).filter(([, v]) => v);
   const accion = accionDeAcceso(c.modelo_acceso as ModeloAcceso, { inscripto, tieneSuscripcion, logueado: Boolean(user) });
   const ruta = `/a/${academia}/${slug}`;
   const portada = c.portada_url || (c.rubros as unknown as { imagen_url?: string | null } | null)?.imagen_url;
   const reqPorModulo = new Map<string, string[]>();
   (requisitos ?? []).forEach((r) => reqPorModulo.set(r.modulo_id, [...(reqPorModulo.get(r.modulo_id) ?? []), r.tipo]));
-  const error = typeof sp.error === "string" ? sp.error : undefined;
+  const error = uno(sp.error);
 
   return (
     <ProveedorTema tema={ac.tema}>
-      {c.estado === "publicado" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "Course", name: c.titulo, description: (c.subtitulo || c.descripcion || c.titulo).slice(0, 500), inLanguage: "es", provider: { "@type": "Organization", name: ac.nombre } }) }} />}
+      {c.estado === "publicado" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "Course", name: c.titulo, description: (c.subtitulo || c.descripcion || c.titulo).slice(0, 500), inLanguage: "es", provider: { "@type": "Organization", name: ac.nombre }, ...(valoracion && { aggregateRating: { "@type": "AggregateRating", ratingValue: valoracion.promedio, reviewCount: valoracion.cantidad, bestRating: 5 } }) }) }} />}
       <section className="relative overflow-hidden bg-primario text-white">
         {portada && (
           <>
@@ -86,10 +97,14 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
             <p className="text-sm opacity-80"><a href={conBase(`/a/${ac.slug}`)} className="underline">{ac.nombre}</a> · {(c.rubros as unknown as { nombre: string } | null)?.nombre} · {NIVELES[c.nivel as keyof typeof NIVELES]}</p>
             <h1 className="mt-2 font-display text-4xl font-semibold leading-tight">{c.titulo}</h1>
             {c.subtitulo && <p className="mt-3 text-lg opacity-90">{c.subtitulo}</p>}
-            {instructor && <p className="mt-4 text-sm opacity-80">Con {instructor.nombre} · ★ {instructor.puntos_reputacion}</p>}
+            <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              {instructor?.nombre && <span className="opacity-80">Con {instructor.nombre}</span>}
+              {valoracion && <a href="#opiniones"><Promedio v={valoracion} /></a>}
+              <span className="rounded-full border border-white/40 px-2.5 py-0.5 text-xs font-medium">{MODALIDADES[ficha.modalidad]}</span>
+            </p>
             {c.estado !== "publicado" && <p className="mt-3"><Etiqueta color="ambar">Vista previa: {c.estado.replace("_", " ")}</Etiqueta></p>}
           </div>
-          <Tarjeta className="self-start p-5 text-texto">
+          <Tarjeta id="inscribirme" className="scroll-mt-20 self-start p-5 text-texto">
             {precio&&<p className="mb-2 text-sm font-semibold">Curso completo · Pago único</p>}<p className="text-2xl font-semibold">{precio?.texto??precioTexto(c)}</p>{precio?.cambio&&<a className="block mt-2 text-xs underline" target="_blank" rel="noreferrer" href="https://www.exchangerate-api.com">Cambio de referencia · ExchangeRate-API</a>}
             {precio&&<div className="my-4 text-sm space-y-2">
               {env.PROVEEDOR_PAGOS==="demo"&&<p>Pago de prueba. No se realizará ningún cargo.</p>}<p>Incluye todas las clases del curso. Sin mensualidad ni cargos por clase.</p>
@@ -109,8 +124,14 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
                 <BotonLink href="/planes" variante="secundario" className="w-full">Ver planes con catálogo incluido</BotonLink>
               )}
             </div>
+            {fechas.length > 0 && (
+              <dl className="mt-4 space-y-1.5 border-t border-borde pt-4 text-sm">
+                {fechas.map(([k, v]) => <div key={k} className="flex gap-3"><dt className="w-16 flex-none text-suave">{k}</dt><dd className="min-w-0 font-medium [overflow-wrap:anywhere]">{v}</dd></div>)}
+              </dl>
+            )}
+            {consulta && <a href={consulta} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-11 items-center justify-center rounded-lg border border-borde px-4 text-sm font-medium">Consultar por WhatsApp</a>}
             <ul className="mt-4 space-y-1 text-sm text-suave">
-              <li>• {modulos?.length ?? 0} módulos · {c.desbloqueo_secuencial?"Avanzás al completar los requisitos":"Todas las clases disponibles desde el inicio"}</li>
+              <li>• {modulos?.length ?? 0} {modulos?.length === 1 ? "módulo" : "módulos"} · {c.desbloqueo_secuencial?"Avanzás al completar los requisitos":"Todas las clases disponibles desde el inicio"}</li>
               {c.emite_certificado&&<li>• Certificado verificable al completar</li>}
               {(vivos?.length ?? 0) > 0 && <li>• Clases en vivo dentro del curso</li>}
             </ul>
@@ -118,37 +139,51 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
         </div>
       </section>
 
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:grid-cols-[1fr_340px]">
-        <div>
-          {c.descripcion && <div className="mb-8 whitespace-pre-line leading-relaxed">{c.descripcion}</div>}
-          <h2 className="font-display text-xl font-semibold">Temario</h2>
-          <ol className="mt-4 space-y-2">
-            {(modulos ?? []).map((m) => (
-              <li key={m.id} className="rounded-xl border border-borde bg-tarjeta p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="font-medium"><span className="mr-2 text-suave">{m.orden}.</span>{m.titulo}</p>
-                  {m.es_vista_previa && <Etiqueta color="azul">Vista previa</Etiqueta>}
-                </div>
-                {m.descripcion && <p className="mt-1 text-sm text-suave">{m.descripcion}</p>}
-                {(reqPorModulo.get(m.id)?.length ?? 0) > 0 && (
-                  <p className="mt-2 flex flex-wrap gap-1.5">{[...new Set(reqPorModulo.get(m.id))].map((t) => <Etiqueta key={t}>{ETIQUETA_REQ[t]}</Etiqueta>)}</p>
-                )}
-              </li>
-            ))}
-          </ol>
+      <div>
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-10 md:grid-cols-[1fr_340px]">
+          <div className="min-w-0 space-y-10">
+            <EnNumeros modulos={modulos?.length ?? 0} requisitos={(requisitos ?? []).map((r) => r.tipo)} certificado={c.emite_certificado} />
+            {c.descripcion && <div className="whitespace-pre-line leading-relaxed">{c.descripcion}</div>}
+            <ParaQuien ficha={ficha} />
+            <Seccion titulo="Temario">
+              <ol className="space-y-2">
+                {(modulos ?? []).map((m) => (
+                  <li key={m.id} className="rounded-xl border border-borde bg-tarjeta p-4">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-medium"><span className="mr-2 text-suave">{m.orden}.</span>{m.titulo}</p>
+                      {m.es_vista_previa && <Etiqueta color="azul">Vista previa</Etiqueta>}
+                    </div>
+                    {m.descripcion && <p className="mt-1 text-sm text-suave">{m.descripcion}</p>}
+                    {(reqPorModulo.get(m.id)?.length ?? 0) > 0 && (
+                      <p className="mt-2 flex flex-wrap gap-1.5">{[...new Set(reqPorModulo.get(m.id))].map((t) => <Etiqueta key={t}>{ETIQUETA_REQ[t]}</Etiqueta>)}</p>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </Seccion>
+            <AntesDeEmpezar ficha={ficha} />
+            {instructor && <QuienEnsena docente={instructor} />}
+            <Opiniones curso={c.id} ruta={ruta} usuario={user?.id} valoracion={valoracion} error={uno(sp.error_opinion)} ok={uno(sp.ok_opinion)} />
+          </div>
+          {(vivos?.length ?? 0) > 0 && (
+            <aside>
+              <h2 className="font-display text-xl font-semibold">Próximos vivos</h2>
+              <ul className="mt-4 space-y-2 text-sm">
+                {vivos!.map((v) => (
+                  <li key={v.id} className="rounded-xl border border-borde bg-tarjeta p-3">
+                    <p className="font-medium">{v.titulo}</p>
+                    <p className="text-suave">{new Date(v.inicia_en).toLocaleString("es-UY", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Montevideo" })}</p>
+                  </li>
+                ))}
+              </ul>
+            </aside>
+          )}
         </div>
-        {(vivos?.length ?? 0) > 0 && (
-          <aside>
-            <h2 className="font-display text-xl font-semibold">Próximos vivos</h2>
-            <ul className="mt-4 space-y-2 text-sm">
-              {vivos!.map((v) => (
-                <li key={v.id} className="rounded-xl border border-borde bg-tarjeta p-3">
-                  <p className="font-medium">{v.titulo}</p>
-                  <p className="text-suave">{new Date(v.inicia_en).toLocaleString("es-UY", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Montevideo" })}</p>
-                </li>
-              ))}
-            </ul>
-          </aside>
+        {accion !== "ir_al_aula" && (
+          <div className="barra-compra">
+            <p className="min-w-0 truncate font-semibold">{precio?.texto ?? precioTexto(c)}</p>
+            <a href="#inscribirme" className="inline-flex min-h-11 flex-none items-center rounded-lg bg-primario px-5 text-sm font-medium text-sobre-primario">{accion === "suscribirse" ? "Ver cómo sumarme" : "Quiero este curso"}</a>
+          </div>
         )}
       </div>
     </ProveedorTema>

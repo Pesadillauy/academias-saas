@@ -1,0 +1,11 @@
+.elegir-estrellas{display:inline-flex;flex-direction:row-reverse;color:var(--suave)}
+.elegir-estrellas label{position:relative;display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+.elegir-estrellas input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.elegir-estrellas svg{fill:none}
+.elegir-estrellas :is(label:hover,label:hover~label,label:has(:checked),label:has(:checked)~label){color:var(--oro)}
+.elegir-estrellas :is(label:has(:checked),label:has(:checked)~label) svg{fill:currentColor}
+.elegir-estrellas label:has(:focus-visible){outline:2px solid var(--electrico);border-radius:8px}
+
+/* Precio y botón siempre a mano en el celular, por encima de la barra de navegación. */
+.barra-compra{display:none}
+@media(max-width:830px){.barra-compra{position:sticky;bottom:var(--pie);z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 16px;border-top:1px solid var(--borde);background:var(--tarjeta)}}
