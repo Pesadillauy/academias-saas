@@ -13,6 +13,8 @@ export function Pie() {
     <footer className="pie">
       <div><Logo /><p>El ritmo detrás de cada look.</p><SelectorIdioma /></div>
       <nav aria-label="Información">
+        {/* La ley 17.250 (artículo 16) pide este nombre exacto y que se vea desde la portada. */}
+        <Link className="boton-arrepentimiento" href="/arrepentimiento">Botón de arrepentimiento</Link>
         {env.FOUNDER_PASS === "1" && <Link href="/fundadores">Enseñar en PulsoLook</Link>}
         <Link href="/oportunidades">Modelos y trabajo</Link>
         <Link href="/tienda">Tienda</Link>

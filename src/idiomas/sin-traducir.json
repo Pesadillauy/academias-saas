@@ -287,5 +287,11 @@
   "· Curso completo",
   "· PulsoLook −",
   "· editado",
-  "· ref. {0}"
+  "· ref. {0}",
+  "Completar",
+  "{0}={1}; Max-Age={2}; Path={3}; SameSite=Lax",
+  "Vendido por",
+  "7. Cookies",
+  "11. Menores",
+  "Vende: {0}"
 ]

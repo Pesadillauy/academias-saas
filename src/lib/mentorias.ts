@@ -7,9 +7,9 @@ export interface Persona { id: string; nombre: string | null; usuario: string | 
 export interface Oferta {
   id: string; docente_id: string; descripcion: string; duracion_min: number; precio_centavos: number; moneda: string;
   perfiles: Persona | null;
-  academias: { slug: string; nombre: string; estado: string; academias_rubros: { rubros: { slug: string; nombre: string } | null }[] } | null;
+  academias: { slug: string; nombre: string; estado: string; datos_vendedor: unknown; academias_rubros: { rubros: { slug: string; nombre: string } | null }[] } | null;
 }
-const SELECT_OFERTA = "id, docente_id, descripcion, duracion_min, precio_centavos, moneda, perfiles(id, nombre, usuario, avatar_url, oficio), academias!inner(slug, nombre, estado, academias_rubros(rubros(slug, nombre)))";
+const SELECT_OFERTA = "id, docente_id, descripcion, duracion_min, precio_centavos, moneda, perfiles(id, nombre, usuario, avatar_url, oficio), academias!inner(slug, nombre, estado, datos_vendedor, academias_rubros(rubros(slug, nombre)))";
 
 export interface FilaReserva extends Reserva {
   id: string; docente_id: string; alumno_id: string; orden_id: string; pedido: string; devolucion: string | null; motivo: string | null;

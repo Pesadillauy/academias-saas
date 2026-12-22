@@ -21,8 +21,11 @@ export function situacion(r: Reserva, ahora: number): Situacion {
   return ahora >= Date.parse(r.inicia_en) - 10 * MIN ? "abierta" : "proxima";
 }
 
-/** El alumno cambia el horario o cancela con devolución hasta 24 horas antes. */
+/** El alumno cambia el horario hasta 24 horas antes. */
 export const aTiempo = (r: Reserva, ahora: number) => r.estado === "confirmada" && Date.parse(r.inicia_en) - ahora > HORAS_AVISO * 60 * MIN;
+
+/** Cancela con devolución hasta que empieza: es su derecho a arrepentirse (Ley 17.250, artículo 16). */
+export const puedeCancelar = (r: Reserva, ahora: number) => r.estado === "confirmada" && ahora < Date.parse(r.inicia_en);
 
 /** Pasados 15 minutos sin el docente, el alumno puede pedir su dinero durante una semana. */
 export const docenteAusente = (r: Reserva, ahora: number) =>
