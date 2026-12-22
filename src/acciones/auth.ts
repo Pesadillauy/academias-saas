@@ -2,6 +2,8 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { env } from "@/lib/env";
+import { conAnuncio, PARAMETRO_ANUNCIO } from "@/dominio/cookies";
+import { leerLlegadas } from "@/dominio/origen";
 import { urlSitio } from "@/lib/rutas";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
@@ -15,6 +17,12 @@ import { esProveedor, PROVEEDORES, proveedoresActivos } from "@/lib/proveedores"
 const conError = (ruta: string, msg: string, siguiente: string) =>
   `${ruta}?error=${encodeURIComponent(msg)}&siguiente=${encodeURIComponent(siguiente)}`;
 
+/** El anuncio de esta visita, si el formulario lo trajo, y la dirección de vuelta que lo lleva hasta la cuenta. */
+function conVisita(formData: FormData, siguiente: string) {
+  const [anuncio] = leerLlegadas(String(formData.get(PARAMETRO_ANUNCIO) ?? ""));
+  return { anuncio, vuelta: anuncio ? conAnuncio(siguiente, anuncio) : siguiente };
+}
+
 export async function ingresar(formData: FormData) {
   const siguiente = destinoSeguro(formData.get("siguiente"));
   const datos = z.object({ email: z.email(), clave: z.string().min(6) }).safeParse(Object.fromEntries(formData));
@@ -22,7 +30,7 @@ export async function ingresar(formData: FormData) {
   const supabase = await crearClienteServidor();
   const { error } = await supabase.auth.signInWithPassword({ email: datos.data.email, password: datos.data.clave });
   if (error) redirect(conError("/ingresar", "Email o contraseña incorrectos", siguiente));
-  redirect(await trasIngresar(supabase, siguiente));
+  redirect(await trasIngresar(supabase, conVisita(formData, siguiente).vuelta));
 }
 
 export async function registrarse(formData: FormData) {
@@ -32,15 +40,16 @@ export async function registrarse(formData: FormData) {
     .safeParse(Object.fromEntries(formData));
   if (!datos.success) redirect(conError("/registro", datos.error.issues[0]?.message ?? "Datos inválidos", siguiente));
   const supabase = await crearClienteServidor();
+  const { anuncio, vuelta } = conVisita(formData, siguiente);
   const { data, error } = await supabase.auth.signUp({
     email: datos.data.email,
     password: datos.data.clave,
     // El código y los enlaces con los que llegó también van con la cuenta: el correo de confirmación se suele abrir en otro navegador.
-    options: { data: { nombre: datos.data.nombre, invitacion: await invitacionGuardada(), llegadas: await llegadasGuardadas() }, emailRedirectTo: urlSitio(`/auth/callback?siguiente=${encodeURIComponent(siguiente)}`, env.NEXT_PUBLIC_SITIO_URL) },
+    options: { data: { nombre: datos.data.nombre, invitacion: await invitacionGuardada(), llegadas: await llegadasGuardadas(), anuncio }, emailRedirectTo: urlSitio(`/auth/callback?siguiente=${encodeURIComponent(vuelta)}`, env.NEXT_PUBLIC_SITIO_URL) },
   });
   if (error) redirect(conError("/registro", error.message, siguiente));
   if (!data.session) redirect(`/ingresar?ok=${encodeURIComponent("Te enviamos un email para confirmar tu cuenta")}`);
-  redirect(await trasIngresar(supabase, siguiente));
+  redirect(await trasIngresar(supabase, vuelta));
 }
 
 /** Ingreso o registro con una cuenta externa (OAuth de Supabase, flujo PKCE). Sirve igual para cuentas nuevas y existentes. */
@@ -53,10 +62,11 @@ export async function entrarConProveedor(formData: FormData) {
     redirect(conError(origen, `El ingreso con ${PROVEEDORES[proveedor]} todavía no está activado. Usá tu email por ahora.`, siguiente));
   }
   const supabase = await crearClienteServidor();
+  const { vuelta } = conVisita(formData, siguiente);
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: proveedor,
     options: {
-      redirectTo: urlSitio(`/auth/callback?siguiente=${encodeURIComponent(siguiente)}`, env.NEXT_PUBLIC_SITIO_URL),
+      redirectTo: urlSitio(`/auth/callback?siguiente=${encodeURIComponent(vuelta)}`, env.NEXT_PUBLIC_SITIO_URL),
       ...(proveedor === "google" ? { queryParams: { prompt: "select_account" } } : {}),
     },
   });

@@ -28,8 +28,8 @@ export async function llegar(req: NextRequest, enlace: { academia?: string; camp
   if (error) console.error("[origen]", error.message);
   const llegada = (data as { id: string | null; destino: string }[] | null)?.[0];
   const permiso = req.cookies.get(COOKIE_PERMISO)?.value;
-  // Un anuncio se recuerda solo si la persona aceptó las cookies. Si todavía no respondió, el aviso lo guarda cuando acepte.
-  if (llegada?.id && !user && enlace.campana && permiso !== "si") return seguir(permiso ? llegada.destino : conAnuncio(llegada.destino, llegada.id));
+  // Un anuncio se guarda en el navegador solo si la persona aceptó las cookies. Si no, vale para esta visita (ver lib/anuncio-visita.ts).
+  if (llegada?.id && !user && enlace.campana && permiso !== "si") return seguir(conAnuncio(llegada.destino, llegada.id));
   const respuesta = seguir(llegada?.destino ?? respaldo);
   if (llegada?.id && !user) {
     respuesta.cookies.set(COOKIE_LLEGADAS, sumarLlegada(previas, llegada.id), { path: BASE_PATH || "/", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", ...duracionEnlace(permiso) });
