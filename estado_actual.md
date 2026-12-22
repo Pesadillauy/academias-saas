@@ -49,6 +49,12 @@
 - La verificación profesional se pide en `/perfil/editar/verificacion`.
 - Prueba SQL: `supabase/tests/flujo_red.sql`.
 
+## Invitar amigos
+- `/invitar`: enlace propio, premios, insignias y quién llegó. `/invitacion/<código>` es la página que abre el enlace. Se entra desde Mi perfil y desde el panel docente.
+- Suma cuando la persona invitada publica un trabajo o termina un módulo (50 puntos), y cuando su academia publica un curso (200 más). Da insignias en el perfil (`badges` con criterio `invitaciones` o `invitaciones_academia`, los mínimos son datos) y 30 días en "Hacen crecer la comunidad", en Explorar. No mueve dinero ni comisiones; un premio con descuento queda a decidir por Agustín.
+- Contra trampas: solo cuentas nuevas con correo confirmado, una invitación por persona, variantes del mismo correo no cuentan y tampoco los navegadores donde ya entró una cuenta (cookie `pulso_cuenta`, la pone `proxy.ts`). `/admin/invitaciones` permite anular y descuenta los puntos.
+- Requiere `0030_invitaciones.sql`, prueba `supabase/tests/invitaciones.sql`.
+
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
 - Cursos: requisitos por módulo, orden, subida de video y revisión docente. Los módulos sin requisitos obligatorios se completan a mano.

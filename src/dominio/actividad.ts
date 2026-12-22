@@ -1,4 +1,4 @@
-export type TipoAviso = "gusta" | "comentario" | "respuesta" | "mencion" | "seguidor" | "reaccion";
+export type TipoAviso = "gusta" | "comentario" | "respuesta" | "mencion" | "seguidor" | "reaccion" | "invitado" | "invitado_academia";
 export interface Aviso { id: string; tipo: TipoAviso; actor: string; nombre: string; foto: string | null; trabajo: string | null; texto: string | null; creado: string; leido: boolean }
 export interface GrupoAvisos extends Aviso { otras: number; segunda: string | null }
 
