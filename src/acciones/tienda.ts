@@ -15,7 +15,7 @@ const TIPOS: TipoConteo[] = ["vista", "whatsapp", "sitio", "carrito"];
 function volver(ruta: string, clave: "ok" | "error", mensaje: string): never {
   redirect(`${ruta}?${clave}=${encodeURIComponent(mensaje)}`);
 }
-const NO_GUARDO = "No pudimos guardar. Volvé a intentarlo en unos minutos.";
+const NO_GUARDO = () => "No pudimos guardar. Volvé a intentarlo en unos minutos.";
 
 // ---------------------------------------------------------------------------
 // Vendedores
@@ -34,7 +34,7 @@ export async function guardarVendedor(fd: FormData) {
   const datos = { ...r.datos, logo_url: logo };
   if (vendedor) {
     const { error } = await db.from("vendedores").update(datos).eq("id", vendedor.id).select("id").single();
-    if (error) volver(ruta, "error", NO_GUARDO);
+    if (error) volver(ruta, "error", NO_GUARDO());
     if (vendedor.logo_url && vendedor.logo_url !== logo) await borrarFotos(db, user.id, [vendedor.logo_url]);
     revalidatePath("/", "layout");
     volver(ruta, "ok", vendedor.estado === "rechazado" ? "Guardado. Volvimos a pedir la aprobación." : "Cambios guardados");
@@ -42,7 +42,7 @@ export async function guardarVendedor(fd: FormData) {
   const base = slugificar(r.datos.nombre) || "tienda";
   let { error } = await db.from("vendedores").insert({ ...datos, slug: base });
   if (error?.code === "23505") ({ error } = await db.from("vendedores").insert({ ...datos, slug: `${base}-${crypto.randomUUID().slice(0, 6)}` }));
-  if (error) volver(ruta, "error", error.code === "42501" ? "Por ahora no estamos sumando vendedores nuevos" : NO_GUARDO);
+  if (error) volver(ruta, "error", error.code === "42501" ? "Por ahora no estamos sumando vendedores nuevos" : NO_GUARDO());
   revalidatePath("/", "layout");
   volver("/vender", "ok", "Tu tienda ya está creada. Mientras la revisamos, cargá tus productos.");
 }
@@ -73,7 +73,7 @@ export async function guardarProducto(fd: FormData) {
   const { data: p, error } = id
     ? await db.from("productos").update({ ...datos, actualizado_en: new Date().toISOString() }).eq("id", id).select("id").single()
     : await db.from("productos").insert({ ...datos, vendedor_id: vendedor.id }).select("id").single();
-  if (error || !p) volver(ruta, "error", NO_GUARDO);
+  if (error || !p) volver(ruta, "error", NO_GUARDO());
 
   // Primero se agregan y después se quitan: si algo falla, el producto no queda sin rubro.
   const { data: previos } = await db.from("productos_rubros").select("rubro_id").eq("producto_id", p.id);

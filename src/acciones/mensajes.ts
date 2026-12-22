@@ -5,7 +5,7 @@ import { despacharAvisos } from "@/servicios/avisos";
 import type { Respuesta } from "./interactuar";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const REINTENTAR = "No pudimos enviarlo. Probá de nuevo.";
+const REINTENTAR = () => "No pudimos enviarlo. Probá de nuevo.";
 
 async function sesion(...ids: string[]) {
   const db = await crearClienteServidor();
@@ -24,7 +24,7 @@ export async function enviarMensaje(con: string, texto: string, extra: { trabajo
     despacharAvisos();
     return {};
   }
-  return { error: error.code === "42501" ? "Todavía no te dio permiso para escribirle." : error.code === "PL001" ? "Esperá un momento antes de enviar otro." : REINTENTAR };
+  return { error: error.code === "42501" ? "Todavía no te dio permiso para escribirle." : error.code === "PL001" ? "Esperá un momento antes de enviar otro." : REINTENTAR() };
 }
 
 /** Mensajes al día con una persona; lo recibido queda como leído. */

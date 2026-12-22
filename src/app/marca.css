@@ -66,6 +66,9 @@ html[data-splash=visto] .pl-splash{display:none}
 .pie{border-top:1px solid var(--borde);padding:30px 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px 40px;max-width:1320px;width:100%;margin:0 auto;font-size:14px;color:var(--suave)}
 .pie svg{height:26px;width:auto}
 .pie p{margin-top:8px}
+.idiomas{display:flex;gap:4px;margin-top:6px;font-size:14px}
+.idiomas a{display:inline-flex;align-items:center;min-height:44px;padding-right:14px;color:var(--suave)}
+.idiomas a[aria-current]{color:var(--texto,#fff);font-weight:600}
 .pie nav{display:flex;flex-wrap:wrap;gap:0 22px}
 .pie a{display:inline-flex;align-items:center;min-height:44px}
 .pie a:hover{color:var(--texto)}

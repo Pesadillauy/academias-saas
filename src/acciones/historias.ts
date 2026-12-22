@@ -8,7 +8,7 @@ import type { Respuesta } from "./interactuar";
 import { REACCIONES } from "@/dominio/historias";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-const REINTENTAR = "No pudimos guardarlo. Probá de nuevo.";
+const REINTENTAR = () => "No pudimos guardarlo. Probá de nuevo.";
 
 async function sesion(id?: string) {
   const db = await crearClienteServidor();
@@ -24,10 +24,10 @@ export async function verHistoria(medio: string): Promise<void> {
 
 export async function reaccionar(medio: string, reaccion: string | null): Promise<Respuesta> {
   const s = await sesion(medio);
-  if (!s || (reaccion !== null && !REACCIONES.includes(reaccion))) return { error: REINTENTAR };
+  if (!s || (reaccion !== null && !REACCIONES.includes(reaccion))) return { error: REINTENTAR() };
   const { data, error } = await s.db.from("red_vistas").update({ reaccion }).match({ medio, actor: s.yo }).select("medio");
-  if (error) return { error: REINTENTAR };
-  if (!data.length && (await s.db.from("red_vistas").insert({ medio, reaccion })).error) return { error: REINTENTAR };
+  if (error) return { error: REINTENTAR() };
+  if (!data.length && (await s.db.from("red_vistas").insert({ medio, reaccion })).error) return { error: REINTENTAR() };
   if (reaccion) despacharAvisos();
   return {};
 }
@@ -35,14 +35,14 @@ export async function reaccionar(medio: string, reaccion: string | null): Promis
 /** Responder llega como mensaje. Sin permiso previo, se envía la solicitud. */
 export async function responderHistoria(medio: string, autor: string, texto: string): Promise<{ ok?: string; error?: string }> {
   const s = await sesion(medio);
-  if (!s || !UUID.test(autor)) return { error: REINTENTAR };
+  if (!s || !UUID.test(autor)) return { error: REINTENTAR() };
   const { data: p } = await s.db.from("red_permisos").select("estado").match({ emisor: s.yo, receptor: autor }).maybeSingle();
   if (p?.estado === "aceptado") {
     const r = await enviarMensaje(autor, texto, { medio });
     return r.error ? r : { ok: "Respuesta enviada." };
   }
   if (p?.estado === "rechazado") return { error: "Esta persona no recibe mensajes tuyos." };
-  if (!p && (await s.db.from("red_permisos").insert({ receptor: autor })).error) return { error: REINTENTAR };
+  if (!p && (await s.db.from("red_permisos").insert({ receptor: autor })).error) return { error: REINTENTAR() };
   despacharAvisos();
   return { error: p ? "Todavía no aceptó tu solicitud. Mientras tanto podés reaccionar." : "Le pedimos permiso para escribirle. Cuando acepte vas a poder responder; mientras tanto podés reaccionar." };
 }

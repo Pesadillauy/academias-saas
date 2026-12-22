@@ -15,8 +15,10 @@ export const LUGARES = { academia: "En una academia", local: "En un salón o bar
 export const JORNADAS = { completa: "Jornada completa", parcial: "Media jornada o por horas", reemplazo: "Reemplazo o temporada" } as const;
 export const PERIODOS = { hora: "por hora", dia: "por día", semana: "por semana", mes: "por mes" } as const;
 const PAISES = "UY AR BO BR CL CO CR CU DO EC ES GT HN MX NI PA PE PR PY SV US VE".split(" ");
-const nombres = new Intl.DisplayNames("es", { type: "region" });
-export const listaPaises = () => PAISES.map((codigo) => ({ codigo, nombre: nombres.of(codigo) ?? codigo })).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+export const listaPaises = () => {
+  const nombres = new Intl.DisplayNames("es", { type: "region" });
+  return PAISES.map((codigo) => ({ codigo, nombre: nombres.of(codigo) ?? codigo })).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+};
 export const paisValido = (v: unknown) => (typeof v === "string" && PAISES.includes(v) ? v : null);
 
 export interface Oportunidad {

@@ -2,9 +2,11 @@ import "server-only";
 import { after } from "next/server";
 import { adaptadorAvisos, type Celular, type ClavesAvisos } from "@/adaptadores/avisos";
 import { armarAviso, type AvisoCelular, type AvisoPendiente } from "@/dominio/avisos";
+import { conIdioma } from "@/idiomas/idioma";
 import { env } from "@/lib/env";
 import { conBase } from "@/lib/rutas";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
+import { idiomasDe } from "@/servicios/idiomas";
 
 let claves: Promise<ClavesAvisos> | undefined;
 /** Las claves se crean una sola vez y quedan en la base: cambiarlas dejaría sin avisos a todos los celulares. */
@@ -43,7 +45,10 @@ export async function vaciarCola() {
       if (error) throw new Error(error.message);
       const lista = (data ?? []) as Tomado[];
       if (!lista.length) return;
-      await Promise.all(lista.map((t) => enviar({ id: t.celular, endpoint: t.endpoint, p256dh: t.p256dh, auth: t.auth }, armarAviso(t))));
+      const { data: duenios } = await crearClienteAdmin().from("avisos_celulares").select("id,persona").in("id", lista.map((t) => t.celular));
+      const idiomas = await idiomasDe((duenios ?? []).map((d) => d.persona));
+      const idiomaDe = new Map((duenios ?? []).map((d) => [d.id, idiomas.get(d.persona)]));
+      await Promise.all(lista.map((t) => enviar({ id: t.celular, endpoint: t.endpoint, p256dh: t.p256dh, auth: t.auth }, conIdioma(idiomaDe.get(t.celular) ?? "es", () => armarAviso(t)))));
     }
   } catch (e) {
     console.error("[avisos]", e instanceof Error ? e.message : e);

@@ -1,5 +1,6 @@
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import Link from "next/link";
+import { SelectorIdioma } from "@/componentes/comun/SelectorIdioma";
 import {relacion} from "@/acciones/red";
 import { salir } from "@/acciones/auth";
 export default async function Perfil({searchParams}:PageProps<"/perfil">){
@@ -30,6 +31,7 @@ export default async function Perfil({searchParams}:PageProps<"/perfil">){
   <Link className="panel-link" href="/ayuda">Ayuda y reclamos</Link>
   <Link className="panel-link" href="/probar-camara">Probar cámara y micrófono</Link>
   <Link className="panel-link" href="/planes">Planes de alumnos y docentes</Link>
+  <SelectorIdioma />
   {user&&<form action={salir}><button className="panel-link w-full">Cerrar sesión</button></form>}
  </div>
 }

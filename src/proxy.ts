@@ -1,7 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { COOKIE_IDIOMA, RUTA_IDIOMA } from "@/idiomas/idioma";
 import { COOKIE_CUENTA, COOKIE_INVITACION } from "@/dominio/invitaciones";
 
+/** Quien arma la vista previa al compartir un enlace no guarda cookies: ve la página sin redirigir. */
+const VISTA_PREVIA = /WhatsApp|facebookexternalhit|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot/i;
 const RUTAS_PRIVADAS = ["/comunidad", "/descubrir", "/trabajo", "/recetario", "/actividad", "/turnos", "/agenda", "/aula", "/mi-aprendizaje", "/panel", "/vender/", "/admin", "/cuenta", "/invitar", "/mentorias/"];
 
 export async function proxy(request: NextRequest) {
@@ -22,6 +25,18 @@ export async function proxy(request: NextRequest) {
   });
 
   const { data } = await supabase.auth.getUser();
+  const opciones = { path: process.env.NEXT_PUBLIC_BASE_PATH || "/", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" } as const;
+  const idioma = RUTA_IDIOMA.exec(request.nextUrl.pathname)?.[1];
+  if (idioma) {
+    const destino = request.nextUrl.clone();
+    destino.pathname = request.nextUrl.pathname.slice(3) || "/";
+    if (VISTA_PREVIA.test(request.headers.get("user-agent") ?? "")) return NextResponse.rewrite(destino);
+    // Queda guardado también en la cuenta, para sus correos y avisos.
+    if (data.user) await supabase.from("idiomas_perfil").upsert({ perfil_id: data.user.id, idioma });
+    const vuelta = NextResponse.redirect(destino);
+    vuelta.cookies.set(COOKIE_IDIOMA, idioma, { ...opciones, maxAge: 31536000 });
+    return vuelta;
+  }
   const privada = RUTAS_PRIVADAS.some((r) => request.nextUrl.pathname.startsWith(r));
   if (privada && !data.user) {
     const destino = request.nextUrl.clone();
@@ -30,7 +45,6 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(destino);
   }
   // Invitaciones: el enlace queda anotado hasta que se registre, salvo que acá ya haya entrado una cuenta.
-  const opciones = { path: process.env.NEXT_PUBLIC_BASE_PATH || "/", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" } as const;
   const conocido = request.cookies.has(COOKIE_CUENTA);
   if (data.user && !conocido) respuesta.cookies.set(COOKIE_CUENTA, "1", { ...opciones, maxAge: 31536000 });
   const codigo = /^\/invitacion\/([a-f0-9]{10})$/.exec(request.nextUrl.pathname)?.[1];

@@ -83,7 +83,7 @@ async function Mentoria({ db, uid }: { db: Db; uid: string }) {
       <h2>Mentorías</h2>
       {filas.map((r) => {
         const vivo = r.estado === "confirmada" && Date.parse(r.inicia_en) - 10 * 60000 <= ahora;
-        return <Fila key={r.id} href={`/mentorias/${r.id}`} titulo={"Con " + ((r.alumno_id === uid ? r.docente : r.alumno)?.nombre || "tu " + (r.alumno_id === uid ? "docente" : "alumno"))} vivo={vivo} valor={r.estado === "sin_horario" ? "Elegir horario" : vivo ? "Entrar" : cuando(r.inicia_en)} />;
+        return <Fila key={r.id} href={`/mentorias/${r.id}`} titulo={"Con " + ((r.alumno_id === uid ? r.docente : r.alumno)?.nombre || (r.alumno_id === uid ? "tu docente" : "tu alumno"))} vivo={vivo} valor={r.estado === "sin_horario" ? "Elegir horario" : vivo ? "Entrar" : cuando(r.inicia_en)} />;
       })}
     </div>
   );

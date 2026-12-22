@@ -157,7 +157,7 @@ function Pasos({ academiaId, rubros, moneda, ayudante }: Props) {
               <Tarjeta key={c.id}>
                 <button type="button" aria-expanded={abrir} className="flex min-h-14 w-full items-center justify-between gap-3 px-5 py-3 text-left" onClick={() => setAbierta(abrir ? "" : c.id)}>
                   <span className="font-medium"><span className="mr-2 text-suave">{n + 1}.</span>{c.titulo || "Clase sin título"}</span>
-                  <span className="shrink-0 text-sm text-suave">{pasos ? `${pasos} ${pasos === 1 ? "paso" : "pasos"}` : "Sin pasos"}</span>
+                  <span className="shrink-0 text-sm text-suave">{!pasos ? "Sin pasos" : pasos === 1 ? "1 paso" : `${pasos} pasos`}</span>
                 </button>
                 {abrir && (
                   <div className="space-y-4 border-t border-borde p-5">

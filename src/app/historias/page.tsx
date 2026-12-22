@@ -16,7 +16,7 @@ export default async function Historias({ searchParams }: PageProps<"/historias"
   return (
     <section className="vista">
       <nav className="pestanas" aria-label="Formato"><Link aria-current={!video ? "page" : undefined} href="/historias">Historias</Link><Link aria-current={video ? "page" : undefined} href="/historias?tipo=toma">Tomas</Link></nav>
-      <div className="linea mt-6"><h1>{video ? "Tomas" : "Historias"}</h1><Link className="primary-link" scroll={false} href={`/historias?tipo=${formato}&crear=1`}><Icono n="mas" t={18} />Crear {formato}</Link></div>
+      <div className="linea mt-6"><h1>{video ? "Tomas" : "Historias"}</h1><Link className="primary-link" scroll={false} href={`/historias?tipo=${formato}&crear=1`}><Icono n="mas" t={18} />{video ? "Crear toma" : "Crear historia"}</Link></div>
       <p>{video ? "Videos cortos de técnica." : "Duran 24 horas desde que se aprueban."} Revisamos cada publicación antes de mostrarla.</p>
       <Publicar barra={false} nombre={yo?.nombre ?? ""} foto={yo?.avatar_url} rubros={[]} extras={false} abrir={sp.crear === "1" ? formato : undefined} />
       <Medios video={video} />

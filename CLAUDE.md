@@ -10,10 +10,11 @@ SaaS multi-academia y multi-rubro (LATAM). Next.js App Router + TypeScript + Tai
 - El progreso de méritos lo escribe la DB (RPCs SECURITY DEFINER). Nunca insertar progreso desde el cliente.
 - Montos en centavos (bigint) + moneda ISO. Comisiones en bps.
 - Webhooks idempotentes con `eventos_webhook`.
+- Al agregar o cambiar un texto de interfaz: escribirlo en español, correr `npm run textos` y sumar el portugués (`docs/10-idiomas.md`).
 - Evitar sobreingeniería: MVP primero.
 
 ## Comandos
 - Probar SQL: aplicar en orden `supabase/migrations/*.sql` sobre una base de prueba y correr cada `supabase/tests/*.sql`
 
 ## Docs
-- `docs/01-arquitectura.md` · `docs/02-supuestos-criticos.md` · `docs/05-marca.md` · `docs/06-lanzamiento.md` · `docs/07-definiciones.md` (decisiones cerradas) · `docs/08-contenido.md` · `docs/09-armador.md` · `estado_actual.md`
+- `docs/01-arquitectura.md` · `docs/02-supuestos-criticos.md` · `docs/05-marca.md` · `docs/06-lanzamiento.md` · `docs/07-definiciones.md` (decisiones cerradas) · `docs/08-contenido.md` · `docs/09-armador.md` · `docs/10-idiomas.md` · `estado_actual.md`

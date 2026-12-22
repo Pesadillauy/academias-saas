@@ -10,7 +10,7 @@ import { avisarAyuda } from "@/servicios/ayuda";
 
 /** Devuelve el error para que nadie pierda lo que escribió. */
 export type EstadoAyuda = { error?: string; enviado?: boolean };
-const MUCHOS = "Ya recibimos varios pedidos tuyos hoy. Te vamos a responder ahí mismo.";
+const MUCHOS = () => "Ya recibimos varios pedidos tuyos hoy. Te vamos a responder ahí mismo.";
 
 export async function pedirAyuda(_: EstadoAyuda, f: FormData): Promise<EstadoAyuda> {
   const texto = String(f.get("texto") ?? "").trim().slice(0, 2000), tema = f.get("tema"), enlace = String(f.get("enlace") ?? "").trim().slice(0, 500);
@@ -23,7 +23,7 @@ export async function pedirAyuda(_: EstadoAyuda, f: FormData): Promise<EstadoAyu
     if (tema === "devolucion" && !orden.success) return { error: "Elegí la compra." };
     const { data, error } = await db.rpc("ayuda_pedir", { p_tema: tema, p_texto: texto, p_orden: tema === "devolucion" ? orden.data : null, p_enlace: enlace });
     if (error?.code === "23505") return { error: "Ya tenés un pedido abierto por esa compra. Seguilo en Mis pedidos." };
-    if (error) return { error: error.code === "PL001" ? MUCHOS : "No pudimos enviarlo. Probá de nuevo." };
+    if (error) return { error: error.code === "PL001" ? MUCHOS() : "No pudimos enviarlo. Probá de nuevo." };
     despacharAvisos();
     revalidatePath("/ayuda", "layout");
     redirect(`/ayuda/pedidos/${data}?ok=1`);

@@ -8,6 +8,7 @@ import { Cabecera } from "@/componentes/comun/Cabecera";
 import { IMAGEN_COMPARTIR } from "@/lib/seo";
 import { Pie } from "@/componentes/comun/Pie";
 import { env, supabaseConfigurado } from "@/lib/env";
+import { enPortugues } from "@/idiomas/idioma";
 import { urlSitio } from "@/lib/rutas";
 import "./globals.css";
 import "./academia.css";
@@ -38,7 +39,7 @@ export const viewport: Viewport = { themeColor: "#0B0C0E", colorScheme: "dark", 
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" suppressHydrationWarning className={`${sans.variable} ${display.variable} h-full antialiased`}>
+    <html lang={enPortugues() ? "pt-BR" : "es"} suppressHydrationWarning className={`${sans.variable} ${display.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <GuardarInstalacion />
         <Splash />

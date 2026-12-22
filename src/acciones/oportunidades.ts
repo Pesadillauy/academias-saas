@@ -7,9 +7,9 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { despacharAvisos } from "@/servicios/avisos";
 
 export interface Estado { error?: string }
-const REINTENTAR = "No pudimos guardarlo. Volvé a intentarlo.";
+const REINTENTAR = () => "No pudimos guardarlo. Volvé a intentarlo.";
 /** Los avisos que escribe la base (P0001) ya están pensados para leerse. */
-const explicar = (e: { code?: string; message: string }) => (e.code === "P0001" ? e.message : REINTENTAR);
+const explicar = (e: { code?: string; message: string }) => (e.code === "P0001" ? e.message : REINTENTAR());
 
 async function sesion() {
   const db = await crearClienteServidor();
@@ -22,12 +22,12 @@ async function sesion() {
 export async function guardarOportunidad(_: Estado, f: FormData): Promise<Estado> {
   const { db } = await sesion();
   const tipo = f.get("tipo"), id = String(f.get("id") ?? "");
-  if (!esTipo(tipo)) return { error: REINTENTAR };
+  if (!esTipo(tipo)) return { error: REINTENTAR() };
   const leida = leerFormulario(tipo, Object.fromEntries(f));
   if ("error" in leida) return leida;
   const consulta = id ? db.from("oportunidades").update(leida.fila).eq("id", id).eq("tipo", tipo) : db.from("oportunidades").insert({ ...leida.fila, tipo });
   const { data, error } = await consulta.select("id").maybeSingle();
-  if (error || !data) return { error: error ? explicar(error) : REINTENTAR };
+  if (error || !data) return { error: error ? explicar(error) : REINTENTAR() };
   revalidatePath("/oportunidades", "layout");
   redirect("/oportunidades/" + data.id);
 }
@@ -66,7 +66,7 @@ export async function retirarme(f: FormData) {
   const { db } = await sesion();
   const id = String(f.get("id"));
   const { error } = await db.rpc("retirar_postulacion", { p_oportunidad: id });
-  if (error) redirect(`/oportunidades/${encodeURIComponent(id)}?error=${encodeURIComponent(REINTENTAR)}`);
+  if (error) redirect(`/oportunidades/${encodeURIComponent(id)}?error=${encodeURIComponent(REINTENTAR())}`);
   revalidatePath("/oportunidades", "layout");
 }
 
