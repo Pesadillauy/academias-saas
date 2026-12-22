@@ -3,9 +3,7 @@
 `SITIO` es la URL pública con su prefijo, por ejemplo `https://noxpory.com/academias` o `https://pulsolook.com`. Las claves se cargan en Railway, nunca en el repo. Railway publica solo cada cambio que se fusiona en `main`.
 
 ## 1. Base de datos
-Aplicar en orden las migraciones que falten de `supabase/migrations`, hasta `0012_lanzamiento.sql`. Si `DATABASE_URL` es correcta, el predeploy las aplica; si no, pegarlas en el SQL Editor de Supabase.
-
-Sin `0012`, el muro y los cursos siguen andando, pero no el filtro por rubro del muro, el botón para completar módulos, el orden de módulos ni el Founder Pass.
+Railway aplica solo las migraciones nuevas de `supabase/migrations` en cada publicación. El registro tiene que decir `[migrar] Base al día.` Si no logra conectar, pegar en el SQL Editor de Supabase las que falten, en orden (`supabase/pegar/`).
 
 ## 2. Dominio
 - `NEXT_PUBLIC_SITIO_URL=SITIO`. Si la app deja de vivir en una subruta, vaciar `NEXT_PUBLIC_BASE_PATH` y volver a construir.
