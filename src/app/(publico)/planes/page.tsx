@@ -6,6 +6,7 @@ import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { Encabezado, MensajeError, Tarjeta } from "@/componentes/ui/basicos";
 import { firmaPrecio } from "@/dominio/local";
 import { precioPlan } from "@/lib/precios";
+import { reglasOrigen } from "@/lib/origen";
 import { porcentajeComision } from "@/dominio/planes/limites";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
@@ -56,6 +57,7 @@ export default async function Planes({ searchParams }: PageProps<"/planes">) {
       </div>
     </section>
   );
+  const origen = await reglasOrigen();
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <Encabezado titulo="Planes" subtitulo="Para aprender sin límites o para vender tus cursos pagando menos comisión." />
@@ -63,6 +65,7 @@ export default async function Planes({ searchParams }: PageProps<"/planes">) {
       {bloque("alumno", "Para alumnos", "Acceso al catálogo multi-rubro y a clases en vivo.")}
       <p className="mt-8 text-sm text-suave">El plan se renueva solo cada mes hasta que lo canceles. Lo cancelás cuando quieras desde <Link className="underline underline-offset-4" href="/ayuda/pedir?tema=pago">Ayuda</Link>, y tenés 10 días corridos desde la compra para <Link className="underline underline-offset-4" href="/arrepentimiento">arrepentirte</Link>.</p>
       {bloque("creador", "Para creadores y academias", "Más cursos, salas más grandes, grabación y menor comisión.")}
+      {origen && <p className="mt-6 text-sm text-suave">Si el alumno llega por el enlace de tu academia, la comisión es de {porcentajeComision({ comision_bps: origen.docente_bps })} como máximo. Si lo trajo un anuncio pagado por PulsoLook, es de {porcentajeComision({ comision_bps: origen.publicidad_bps })}. En los demás casos vale la de tu plan.</p>}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import {crearClienteServidor} from "./supabase/servidor";
 import {proveedorParaMoneda} from "@/adaptadores/pagos";
 import {divisa,convertir,tarifaPlan,importe,type Tarifa} from "@/dominio/local";
 import type {Monto} from "@/dominio/dinero";
+import {conDescuento} from "@/dominio/origen";
 import {env} from "./env";
 
 export const monedaLocal=cache(async()=>{
@@ -34,6 +35,6 @@ export async function precioPlan(tarifas:Tarifa[]){
  const base=tarifaPlan(tarifas,moneda,proveedorParaMoneda);
  return base?resolver(base,moneda):null
 }
-export async function precioCurso(c:{precio_centavos:number;moneda:string}){
- return resolver({centavos:c.precio_centavos,moneda:c.moneda},await monedaLocal())
+export async function precioCurso(c:{precio_centavos:number;moneda:string},descuento=0){
+ return resolver({centavos:conDescuento(c.precio_centavos,descuento),moneda:c.moneda},await monedaLocal())
 }

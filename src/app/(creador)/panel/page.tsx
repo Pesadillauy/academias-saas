@@ -133,6 +133,7 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
               </div>
             ))}
           </dl>
+          <p className="mt-3 text-sm text-suave">Con <Link className="underline" href="/panel/enlace">tu enlace</Link> pagás menos comisión y tus alumnos tienen descuento.</p>
           <BotonLink href="/planes" variante="secundario" className="mt-4 w-full">Mejorar plan y bajar comisión</BotonLink>
         </Tarjeta>
 

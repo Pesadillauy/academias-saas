@@ -1,10 +1,10 @@
+import Link from "next/link";
 import { agregarCuentaCobro, quitarCuentaCobro, solicitarRetiro } from "@/acciones/creador";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { contextoConAcademia, primerValor } from "@/componentes/creador/contexto";
 import { Campo, Encabezado, Etiqueta, Input, Selector, Tarjeta, Vacio } from "@/componentes/ui/basicos";
 import { formatearMonto } from "@/dominio/dinero";
-import { porcentajeComision } from "@/dominio/planes/limites";
 import { ESTADO_RETIRO, evaluarRetiro, NOMBRE_TIPO_CUENTA, TIPOS_CUENTA, type Impedimento, type Retiro } from "@/dominio/retiros";
 import { cobrosDePrueba } from "@/lib/env";
 
@@ -58,8 +58,9 @@ export default async function Billetera({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Encabezado titulo="Billetera" subtitulo={`Comisión de PulsoLook: ${porcentajeComision(academia.plan)} de la venta neta · retención de ${reglas.dias_retencion} días · un retiro cada ${reglas.dias_entre_retiros} días (plan ${academia.plan.nombre})`} />
+      <Encabezado titulo="Billetera" subtitulo={`Retención de ${reglas.dias_retencion} días · un retiro cada ${reglas.dias_entre_retiros} días (plan ${academia.plan.nombre})`} />
       <Avisos sp={sp} />
+      <p className="mb-4 text-sm text-suave">La comisión depende de cómo llegó el alumno. <Link className="underline" href={`/panel/enlace?academia=${academia.id}`}>Ver el origen de cada venta</Link></p>
       {cobrosDePrueba && <p className="mb-4 rounded-lg border border-borde bg-tarjeta px-3 py-2 text-sm text-suave">Modo de prueba: las ventas son simuladas y este saldo no es dinero real.</p>}
 
       <div className="space-y-4">

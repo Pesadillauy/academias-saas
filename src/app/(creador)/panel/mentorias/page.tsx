@@ -71,7 +71,7 @@ export default async function MentoriasPanel({ searchParams }: PageProps<"/panel
             </Tarjeta>
             <Tarjeta className="p-5 text-sm">
               <h2 className="text-base font-semibold">Cuánto te queda</h2>
-              <p className="mt-1 text-suave">La comisión de PulsoLook es {porcentajeComision(academia.plan)} de la venta neta, la misma que en tus cursos (plan {academia.plan.nombre}). El resto va a la billetera de {academia.nombre} y se libera contando desde el día de la videollamada.</p>
+              <p className="mt-1 text-suave">La comisión de PulsoLook es la misma que en tus cursos: {porcentajeComision(academia.plan)} con tu plan, y cambia si el alumno llegó por <Link className="underline" href="/panel/enlace">tu enlace</Link> o por un anuncio nuestro. El resto va a la billetera de {academia.nombre} y se libera contando desde el día de la videollamada.</p>
               {cobrosDePrueba && <p className="mt-2 font-medium">Modo de prueba: no se cobra dinero real.</p>}
             </Tarjeta>
           </div>

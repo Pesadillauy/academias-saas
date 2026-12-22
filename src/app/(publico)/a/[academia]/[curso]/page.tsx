@@ -8,7 +8,8 @@ import { comprarCurso, inscribirme } from "@/acciones/inscripciones";
 import {cobrosDePrueba} from "@/lib/env";
 import { CUOTAS_MAXIMAS, proveedorParaMoneda } from "@/adaptadores/pagos";
 import {precioCurso} from "@/lib/precios";
-import {firmaPrecio} from "@/dominio/local";
+import { descuentoDeEnlace } from "@/lib/origen";
+import {firmaPrecio, importe} from "@/dominio/local";
 import { precioTexto } from "@/componentes/catalogo/TarjetaCurso";
 import { Vista } from "@/componentes/comun/Vista";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
@@ -38,7 +39,7 @@ const cargar = cache(async (academia: string, slug: string) => {
   const supabase = await crearClienteServidor();
   return (await supabase
     .from("cursos")
-    .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, emite_certificado, estado, ficha, academias!inner(slug, nombre, tema, verificada, redes, ejemplo, datos_vendedor), rubros(*), perfiles:instructor_id(id, nombre, usuario, avatar_url, bio, oficio, experiencia, puntos_reputacion)")
+    .select("id, academia_id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, emite_certificado, estado, ficha, academias!inner(slug, nombre, tema, verificada, redes, ejemplo, datos_vendedor), rubros(*), perfiles:instructor_id(id, nombre, usuario, avatar_url, bio, oficio, experiencia, puntos_reputacion)")
     .eq("slug", slug)
     .eq("academias.slug", academia)
     .maybeSingle()).data;
@@ -66,7 +67,10 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
     supabase.from("sesiones_vivo").select("id, titulo, inicia_en").eq("curso_id", c.id).eq("estado", "programada").gte("inicia_en", new Date().toISOString()).order("inicia_en").limit(3),
     supabase.from("cursos_valoracion").select("promedio, cantidad").eq("curso_id", c.id).maybeSingle<Valoracion>(),
   ]);
-  const precio = ["pago_unico","pago_unico_o_suscripcion"].includes(c.modelo_acceso)?await precioCurso(c):null;
+  const seVende = ["pago_unico", "pago_unico_o_suscripcion"].includes(c.modelo_acceso);
+  const descuento = seVende ? await descuentoDeEnlace(supabase, c.academia_id) : 0;
+  const precio = seVende ? await precioCurso(c, descuento) : null;
+  const sinDescuento = descuento ? await precioCurso(c) : null;
   const user = auth.user;
   let inscripto = false, porPlan=false;
   let tieneSuscripcion = false;
@@ -119,7 +123,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
             {c.estado !== "publicado" && <p className="mt-3"><Etiqueta color="ambar">Vista previa: {c.estado.replace("_", " ")}</Etiqueta></p>}
           </div>
           <Tarjeta id="inscribirme" className="scroll-mt-20 self-start p-5 text-texto">
-            {precio&&<p className="mb-2 text-sm font-semibold">Curso completo · Pago único</p>}<p className="text-2xl font-semibold">{precio?.texto??precioTexto(c)}</p>{precio?.cambio&&<a className="block mt-2 text-xs underline" target="_blank" rel="noreferrer" href="https://www.exchangerate-api.com">Cambio de referencia · ExchangeRate-API</a>}
+            {precio&&<p className="mb-2 text-sm font-semibold">Curso completo · Pago único</p>}{sinDescuento && <p className="text-sm text-suave"><s>{importe(sinDescuento.cobro)}</s></p>}<p className="text-2xl font-semibold">{precio?.texto??precioTexto(c)}</p>{descuento > 0 && <p className="mt-1 text-sm font-medium">{descuento} % de descuento por llegar con el enlace de {ac.nombre}</p>}{precio?.cambio&&<a className="block mt-2 text-xs underline" target="_blank" rel="noreferrer" href="https://www.exchangerate-api.com">Cambio de referencia · ExchangeRate-API</a>}
             {precio&&<div className="my-4 text-sm space-y-2">
               {cobrosDePrueba&&<p>Pago de prueba. No se realizará ningún cargo.</p>}<p>Incluye todas las clases del curso. Sin mensualidad ni cargos por clase.</p>
               {proveedorParaMoneda(precio.base.moneda) === "mercadopago" && <p>Pagá en hasta {CUOTAS_MAXIMAS} cuotas sin interés con tarjeta de crédito en Mercado Pago, según tu tarjeta.</p>}

@@ -11,6 +11,7 @@ const enlaces = [
   { href: "/oportunidades/mias", texto: "Modelos y trabajo" },
   { href: "/panel/mentorias", texto: "Mentorías" },
   { href: "/agenda", texto: "Turnos" },
+  { href: "/panel/enlace", texto: "Tu enlace" },
   { href: "/panel/publicidad", texto: "Publicidad" },
   { href: "/panel/ingresos", texto: "Billetera" },
   { href: "/guia-docente", texto: "Guía para enseñar" },
