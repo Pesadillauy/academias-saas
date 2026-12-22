@@ -4,15 +4,19 @@ import { createClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const admin = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-const CLAVE = "demo12345";
+// Sin DEMO_CLAVE, cada cuenta nueva nace con una clave al azar que nadie conoce.
+const CLAVE = process.env.DEMO_CLAVE;
 const VIDEOS = ["https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", "https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"];
 const ok = (r) => { if (r.error) throw new Error(r.error.message); return r.data; };
 
 async function usuario(email, nombre) {
   const { data } = await admin.auth.admin.listUsers();
   const existe = data?.users.find((u) => u.email === email);
-  if (existe) return existe.id;
-  return ok(await admin.auth.admin.createUser({ email, password: CLAVE, email_confirm: true, user_metadata: { nombre } })).user.id;
+  if (existe) {
+    if (CLAVE) ok(await admin.auth.admin.updateUserById(existe.id, { password: CLAVE }));
+    return existe.id;
+  }
+  return ok(await admin.auth.admin.createUser({ email, password: CLAVE || crypto.randomUUID(), email_confirm: true, user_metadata: { nombre } })).user.id;
 }
 const rubro = async (slug) => ok(await admin.from("rubros").select("id").eq("slug", slug).single()).id;
 const plan = async (slug) => ok(await admin.from("planes").select("id").eq("slug", slug).single()).id;
@@ -82,4 +86,4 @@ if (!(await admin.from("sesiones_vivo").select("id").eq("curso_id", fade).maybeS
   const s = ok(await admin.from("sesiones_vivo").insert({ academia_id: fadeLab, curso_id: fade, modulo_id: m3.id, anfitrion_id: docente, titulo: "Skin fade en vivo con Martín", inicia_en: inicio.toISOString(), duracion_min: 60, capacidad: 50 }).select("id").single());
   ok(await admin.from("sesiones_vivo").update({ sala_id_externo: `academias-demo-${s.id.slice(0, 8)}` }).eq("id", s.id));
 }
-console.log("Datos de ejemplo listos. Usuarios (clave demo12345): docente@demo.com, unas@demo.com, alumna@demo.com");
+console.log("Datos de ejemplo listos. Usuarios (clave en DEMO_CLAVE): docente@demo.com, unas@demo.com, alumna@demo.com");

@@ -11,7 +11,7 @@
 - Billetera del docente (`/panel/ingresos`) y retiros en `/admin/liquidaciones`: cuentas de cobro verificadas, mínimo, frecuencia por plan, liquidación en lote y comprobantes. Requiere la migración `0010`.
 
 ## Modo demo
-`PROVEEDOR_PAGOS=demo`, `PROVEEDOR_VIDEO=demo`, `PROVEEDOR_VIVO=demo`: pasarela simulada en `/checkout/demo`, video de muestra y salas Jitsi públicas.
+`PROVEEDOR_PAGOS=demo`, `PROVEEDOR_VIDEO=demo`, `PROVEEDOR_VIVO=demo`: pasarela simulada en `/checkout/demo`, video de muestra y salas Jitsi públicas. Las cuentas `@demo.com` tienen una clave al azar desde el 2026-12-22. Para entrar con ellas, cargar `DEMO_CLAVE` en Railway y publicar; nunca escribirla en el repo.
 
 ## Marca
 - PulsoLook aplicada en toda la app (logo, paleta, splash, carga, cierre de vivo, promo de portada). Ver `docs/05-marca.md`.
@@ -68,7 +68,6 @@
 ## Pendiente
 **Ahora**
 - Probados en la página el 2026-12-22: ingreso, inscripción, quiz, bloqueo de módulos, entrega con foto y su corrección, publicar trabajo e historia, historia aprobada visible para otra cuenta, mensajes con permiso previo, y programar y cancelar un vivo. Falta: tocar Aprobar en `/admin`, videos, verificación, compra, billetera, retiros, publicidad y transmitir un vivo.
-- Antes de abrir al público, cambiar la clave de las cuentas `@demo.com` o borrarlas: está en este repo público, y `CARGAR_DEMO=1` las vuelve a crear en cada publicación.
 
 **Más adelante**
 - Dominio `pulsolook.com`, correo (Resend y DNS), WhatsApp y datos legales. Los textos legales son borradores y los tiene que revisar un abogado. Ver `docs/06-lanzamiento.md`.
