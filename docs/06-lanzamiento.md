@@ -9,7 +9,7 @@ Railway aplica solo las migraciones nuevas de `supabase/migrations` en cada publ
 - `NEXT_PUBLIC_SITIO_URL=SITIO`. Si la app deja de vivir en una subruta, vaciar `NEXT_PUBLIC_BASE_PATH` y volver a construir.
 - Supabase, Authentication, URL Configuration: Site URL = `SITIO`, Redirect URLs = `SITIO/auth/callback**`.
 - `next.config.ts` ya admite `noxpory.com` y `pulsolook.com` para formularios detrás de proxy.
-- Los buscadores solo leen `robots.txt` en la raíz del dominio. Bajo `/academias`, enviar `SITIO/sitemap.xml` en Search Console.
+- Los buscadores solo leen `robots.txt` en la raíz del dominio. Bajo `/academias`, las reglas van en el repo Noxpory (`public/robots.txt`) y el mapa se envía en Search Console.
 
 ## 3. Video grabado y replay: Mux
 1. Variables: `PROVEEDOR_VIDEO=mux`, `MUX_TOKEN_ID`, `MUX_TOKEN_SECRET`, `MUX_SIGNING_KEY_ID`, `MUX_SIGNING_PRIVATE_KEY`.
