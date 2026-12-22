@@ -6,7 +6,7 @@ import { enPortugues } from "@/idiomas/idioma";
 import { env } from "@/lib/env";
 import { urlSitio } from "@/lib/rutas";
 import { metadatosPublicos } from "@/lib/seo";
-import { titularLegal } from "@/lib/contacto";
+import { empresaCargada } from "@/lib/contacto";
 import { diasRetencion, planesCreador } from "@/lib/planes";
 
 const documento = (slug: string) => (Object.hasOwn(LEGALES, slug) ? LEGALES[slug] : null);
@@ -22,11 +22,10 @@ export default async function Legal({ params }: PageProps<"/legales/[documento]"
   const doc = documento(slug);
   if (!doc) notFound();
   const planes = await planesCreador();
-  const t = titularLegal();
-  const completo = Boolean(t.nombre && t.identificacion && t.domicilio && t.correo);
+  const e = await empresaCargada();
   const secciones = doc.secciones({
-    titular: t.nombre ? [t.nombre, t.identificacion, t.domicilio && `con domicilio en ${t.domicilio}`].filter(Boolean).join(", ") : "el titular de PulsoLook",
-    contacto: t.correo ?? `la página de Ayuda (${urlSitio("/ayuda", env.NEXT_PUBLIC_SITIO_URL)})`,
+    titular: e ? `${e.razon_social}, RUT ${e.rut}, con domicilio en ${e.domicilio}` : "el titular de PulsoLook",
+    contacto: e?.correo ?? `la página de Ayuda (${urlSitio("/ayuda", env.NEXT_PUBLIC_SITIO_URL)})`,
     comisiones: textoComisiones(planes), retencion: diasRetencion(planes), retiros: textoRetiros(planes),
   });
   return (
@@ -35,7 +34,7 @@ export default async function Legal({ params }: PageProps<"/legales/[documento]"
       <p className="mt-3 text-lg leading-relaxed text-suave">{doc.resumen}</p>
       <p className="mt-4 text-sm text-suave">Versión del {VERSION_LEGAL()}</p>
       {enPortugues() && <p className="mt-5 rounded-2xl border border-borde bg-tarjeta p-4 text-sm leading-relaxed">Esta traducción es solo para facilitar la lectura: vale la versión en español. El documento está pensado para Uruguay y todavía no fue adaptado ni revisado según las leyes de Brasil.</p>}
-      {!completo && <p className="mt-5 rounded-2xl border border-borde bg-tarjeta p-4 text-sm leading-relaxed">Versión preliminar. Los textos ya siguen la ley uruguaya. Falta completar los datos de la empresa titular.</p>}
+      {!e && <p className="mt-5 rounded-2xl border border-borde bg-tarjeta p-4 text-sm leading-relaxed">Versión preliminar. Los textos ya siguen la ley uruguaya. Falta completar los datos de la empresa titular.</p>}
       {secciones.map((s) => (
         <section key={s.titulo} className="mt-9">
           <h2 className="font-display text-xl font-bold tracking-[-0.02em]">{s.titulo}</h2>

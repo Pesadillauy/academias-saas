@@ -122,9 +122,9 @@ select pg_temp.es(pg_temp.stock('Tijera'), '2 true', 'lo que no salió vuelve al
 
 -- Comisiones del mes: la devuelta no suma
 set local role authenticated;
-select pg_temp.falla($$select * from comisiones_tienda(current_date)$$, 'ver comisiones sin ser admin');
+select pg_temp.falla($$select * from facturacion(current_date)$$, 'ver comisiones sin ser admin');
 select pg_temp.soy('d');
-select pg_temp.es((select ventas || ' ' || vendido_centavos || ' ' || comision_centavos from comisiones_tienda((now() at time zone 'America/Montevideo')::date)), '2 100000 10000', 'comisión a facturar');
+select pg_temp.es((select operaciones || ' ' || vendido_centavos || ' ' || importe_centavos from facturacion((now() at time zone 'America/Montevideo')::date)), '2 100000 10000', 'comisión a facturar');
 update tienda_config set compra_directa = 'apagada';
 select pg_temp.es(compra_directa()::text, 'false', 'apagada no compra nadie');
 rollback;

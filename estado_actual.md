@@ -183,6 +183,11 @@
 - Una receta puede enlazar un producto (`producto_id`) y muestra "Ver en la tienda" si sigue publicado.
 - Requiere `0055_tienda.sql` y `0065_tienda_pedidos.sql`, pruebas `supabase/tests/tienda.sql` y `tienda_pedidos.sql`. No cargar marcas inventadas ni sin su permiso.
 
+## Empresa y facturación
+- Todavía no hay empresa (decidido el 2026-12-22): queda todo preparado para cuando la haya. Trámites en orden: `docs/14-empresa-y-facturacion.md`.
+- `/admin/empresa`: datos de la empresa (salen solos en los legales), qué falta para cobrar de verdad y lo que hay que facturar por mes, con planilla. Requiere `0075_empresa.sql`.
+- Con Mercado Pago real y sin esos datos, no se puede pagar.
+
 ## Instalar en el celular
 - La página se instala como app desde el navegador, sin tienda. `src/app/manifest.ts` define nombre, íconos (`public/app/`) y alcance: solo `/academias`, porque el dominio lo comparten otros proyectos. No cambiar su `id` ni mudar de dominio sin avisar: quien ya la instaló tendría que instalarla de nuevo.
 - La franja del inicio (`componentes/app/InvitarInstalar.tsx`) sale solo en el celular; si la cierran, vuelve a los 30 días. Android instala con un toque; iPhone no lo permite y lleva a `/instalar`, con los pasos. También hay enlaces en el pie y en Mi perfil.
