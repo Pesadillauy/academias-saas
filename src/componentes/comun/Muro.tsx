@@ -1,3 +1,4 @@
+import {relacion} from "@/acciones/red";
 import { FotoTrabajo } from "@/componentes/comun/FotoTrabajo";
 import Link from "next/link";
 import Image from "next/image";
@@ -48,19 +49,30 @@ function Borrar({
   );
 }
 
-export async function Muro({sp,compacto=false}:{sp:Record<string,string|string[]|undefined>;compacto?:boolean}) {
+export async function Muro({sp,compacto=false,perfil,guardados=false}:{perfil?:string;guardados?:boolean;sp:Record<string,string|string[]|undefined>;compacto?:boolean}) {
   const pagina = Math.max(1, Math.min(100000, parseInt(String(sp.p), 10) || 1));
   const db = await crearClienteServidor();
   const {
     data: { user },
   } = await db.auth.getUser();
   if (!user) redirect("/ingresar?siguiente=/comunidad");
-  const { data, error } = await db
-    .from("trabajos")
+  const tag=typeof sp.tag==="string"&&/^[\p{L}\d]{1,60}$/u.test(sp.tag)?sp.tag:"";
+  const {data:guardadosDB}=await db.from("red_guardados").select("trabajo").eq("actor",user.id);
+  const ids=(guardadosDB??[]).map(r=>r.trabajo);
+  const consulta=db.from("trabajos")
     .select(
       "id,autor,texto,creado,perfiles!trabajos_autor_fkey(nombre),respuestas!respuestas_trabajo_fkey(id,autor,texto,creado,perfiles!respuestas_autor_fkey(nombre)),aplausos!aplausos_trabajo_fkey(autor)",
     )
-    .order("creado", { ascending: false })
+    ;
+  if(guardados)consulta.in("id",ids.length?ids:["00000000-0000-0000-0000-000000000000"]);
+  else if(perfil)consulta.eq("autor",perfil);
+  if(tag)consulta.ilike("texto","%#"+tag+"%");
+  if(sp.siguiendo==="1"&&!perfil){
+   const {data}=await db.from("red_seguidores").select("destino").eq("actor",user.id);
+   consulta.in("autor",data?.length?data.map(r=>r.destino):["00000000-0000-0000-0000-000000000000"])
+  }
+  const ruta=perfil?"/perfil/"+perfil+"?vista="+(guardados?"guardados":"trabajos"):"/comunidad?tag="+encodeURIComponent(tag)+"&siguiendo="+(sp.siguiendo==="1"?"1":"0");
+  const { data, error } = await consulta.order("creado", { ascending: false })
     .order("creado", { referencedTable: "respuestas" })
     .range((pagina - 1) * 10, pagina * 10)
     .returns<Trabajo[]>();
@@ -76,7 +88,7 @@ export async function Muro({sp,compacto=false}:{sp:Record<string,string|string[]
         <p className="mt-2 text-suave">
           Compartí tus trabajos con los miembros de todas las academias.
         </p>
-      <Practicas/></header>}
+      <nav className="redTabs"><Link href="/comunidad">Todos</Link><Link href="/comunidad?siguiendo=1">Siguiendo</Link><Link href={"/perfil/"+user.id+"?vista=guardados"}>Guardados</Link>{tag&&<Link href="/comunidad">#{tag} ×</Link>}</nav><Practicas/></header>}
       {typeof sp.error === "string" && (
         <p role="alert" className="text-red-700">
           {avisos[sp.error] || avisos.guardar}
@@ -84,7 +96,7 @@ export async function Muro({sp,compacto=false}:{sp:Record<string,string|string[]
       )}
       {error ? (
         <p role="alert">El muro no está disponible en este momento.</p>
-      ) : (
+      ) : !perfil && (
         <form action={participar} className={tarjeta}>
           <input type="hidden" name="inicio" value={compacto?"1":""}/>
           <input type="hidden" name="accion" value="publicar" />
@@ -103,7 +115,7 @@ export async function Muro({sp,compacto=false}:{sp:Record<string,string|string[]
       {!error && !lista.length && (
         <p className="text-center text-suave">
           {pagina === 1
-            ? "Todavía no hay trabajos. ¡Compartí el primero!"
+            ? guardados?"Todavía no guardaste trabajos.":"Todavía no hay trabajos para mostrar."
             : "No hay más trabajos."}
         </p>
       )}
@@ -111,10 +123,10 @@ export async function Muro({sp,compacto=false}:{sp:Record<string,string|string[]
         const gusto = t.aplausos.some((a) => a.autor === user.id);
         const url = fotos?.[i]?.signedUrl;
         return (
-          <article key={t.id} className={tarjeta}>
+          <article id={"trabajo-"+t.id} key={t.id} className={tarjeta}>
             <header className="flex items-center justify-between gap-2">
               <div>
-                <strong>{t.perfiles.nombre}</strong>
+                <Link href={"/perfil/"+t.autor}><strong>{t.perfiles.nombre||"Miembro"}</strong></Link>
                 <time className="ml-2 text-xs text-suave" dateTime={t.creado}>
                   {new Date(t.creado).toLocaleDateString("es-UY")}
                 </time>
@@ -133,7 +145,9 @@ export async function Muro({sp,compacto=false}:{sp:Record<string,string|string[]
             ) : (
               <p>Foto no disponible</p>
             )}
-            <p className="whitespace-pre-wrap break-words">{t.texto}</p>
+            <p className="whitespace-pre-wrap break-words">{t.texto.split(/(#[\p{L}\d]+)/gu).map((x,j)=>j%2?<Link className="text-lima" key={j} href={"/comunidad?tag="+encodeURIComponent(x.slice(1))}>{x}</Link>:x)}</p>
+            <form action={relacion} className="redTabs"><input name="destino" type="hidden" value={t.autor}/><input name="trabajo" type="hidden" value={t.id}/><button name="accion" value={ids.includes(t.id)?"quitar":"guardar"}>{ids.includes(t.id)?"Quitar de guardados":"Guardar"}</button>
+            {t.autor!==user.id&&<details><summary>Denunciar</summary><select aria-label="Motivo" name="motivo"><option>Acoso</option><option>Discriminación</option><option>Contenido sexual</option><option>Spam o fraude</option><option>Otro</option></select><button name="accion" value="denunciar">Enviar denuncia</button></details>}</form>
             <form
               action={participar}
               className="flex gap-5 border-y border-borde py-3 text-sm"
@@ -152,7 +166,7 @@ export async function Muro({sp,compacto=false}:{sp:Record<string,string|string[]
             {t.respuestas.map((r) => (
               <div key={r.id} className="flex justify-between gap-3 text-sm">
                 <p className="min-w-0 break-words">
-                  <strong>{r.perfiles.nombre}</strong> {r.texto}
+                  <Link href={"/perfil/"+r.autor}><strong>{r.perfiles.nombre||"Miembro"}</strong></Link> {r.texto}
                 </p>
                 {r.autor === user.id && <Borrar id={r.id} comentario />}
               </div>
@@ -175,10 +189,10 @@ export async function Muro({sp,compacto=false}:{sp:Record<string,string|string[]
       })}
       <nav className="flex justify-between text-primario">
         {pagina > 1 && (
-          <Link href={"/comunidad?p=" + (pagina - 1)}>Más recientes</Link>
+          <Link href={ruta+"&p=" + (pagina - 1)}>Más recientes</Link>
         )}
         {data && data.length > 10 && (
-          <Link className="ml-auto" href={"/comunidad?p=" + (pagina + 1)}>
+          <Link className="ml-auto" href={ruta+"&p=" + (pagina + 1)}>
             Más antiguos
           </Link>
         )}

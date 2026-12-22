@@ -1,4 +1,5 @@
 ﻿"use client";
+import {Chat} from "./Chat";
 import {useEffect,useRef,useState} from "react";
 import {conexion,descripcion,enviar,type Participante} from "./conexion";
 
@@ -9,6 +10,7 @@ export function Estudio({academia,cursos=[],cupos=0}:Props){
  const sala=useRef(""),pares=useRef(new Map<string,RTCPeerConnection>()),control=useRef<AbortController|null>(null);
  const [curso,setCurso]=useState(cursos[0]?.id||""),[titulo,setTitulo]=useState("");
  const [error,setError]=useState(""),[ocupado,busy]=useState(false),[listo,preparado]=useState(false);
+ const [idSala,guardarSala]=useState("");
  const [enVivo,emitir]=useState(false),[audio,sonido]=useState(true),[viendo,total]=useState(0);
  const [camaras,dispositivos]=useState<MediaDeviceInfo[]>([]),[fuente,elegir]=useState(""),[frontal,esFrontal]=useState(false);
  const [fin,finalizada]=useState(false),[confirmar,preguntar]=useState(false);
@@ -111,7 +113,7 @@ export function Estudio({academia,cursos=[],cupos=0}:Props){
   try{
     const {sesion}=await enviar({op:"iniciar",curso,academia,titulo:titulo.trim()||"Clase en vivo"});
     if(turno!==contador.current){await enviar({op:"fin",sesion});return}
-    estaSala=sesion;sala.current=sesion;reloj(3600);emitir(true);busy(false);
+    guardarSala(sesion);estaSala=sesion;sala.current=sesion;reloj(3600);emitir(true);busy(false);
     const c=new AbortController();control.current=c;
     while(!c.signal.aborted){
       const {lista}=await enviar({op:"esperar",sesion},c.signal);
@@ -139,7 +141,7 @@ export function Estudio({academia,cursos=[],cupos=0}:Props){
    <p>Hasta {cupos} alumnos del curso · 60 min · Sin grabación. La conexión directa puede mostrar tu dirección IP a los asistentes. Usá una red estable y pedí permiso antes de mostrar a otra persona.</p>
    <button className="goLive" onClick={iniciar} disabled={ocupado||!listo||!curso||!!titulo.trim()&&titulo.trim().length<3}>{ocupado?"Preparando…":"Empezar clase en vivo"}</button></>}
    {enVivo&&<><strong>{titulo||"Clase en vivo"}</strong><p>Los alumnos entran desde Aprender. El reloj indica cuánto tiempo queda. Dejá abierta esta pantalla y evitá bloquear el celular.</p>
-   {confirmar?<><button className="endLive" onClick={cerrar}>Sí, finalizar para todos</button><button onClick={()=>preguntar(false)}>Seguir transmitiendo</button></>:<button className="endLive" onClick={()=>preguntar(true)}>Finalizar clase</button>}</>}
+   <Chat sesion={idSala} docente/>{confirmar?<><button className="endLive" onClick={cerrar}>Sí, finalizar para todos</button><button onClick={()=>preguntar(false)}>Seguir transmitiendo</button></>:<button className="endLive" onClick={()=>preguntar(true)}>Finalizar clase</button>}</>}
    {listo&&!enVivo&&<button onClick={cerrar}>Apagar cámara y micrófono</button>}
    {listo&&camaras.length>0&&<label>Cámara o fuente de video<select value={fuente} disabled={ocupado} onChange={e=>camara(e.target.value)}>{camaras.map((c,i)=><option key={c.deviceId} value={c.deviceId}>{c.label||"Cámara "+(i+1)}</option>)}</select></label>}
    <details><summary>Usar OBS desde la computadora</summary><p>En OBS, iniciá la cámara virtual antes de activar la vista previa. Elegí OBS Virtual Camera como fuente y verificá el sonido. El audio viene del micrófono del navegador.</p></details>

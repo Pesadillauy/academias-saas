@@ -12,7 +12,7 @@ export async function enviar(datos:Record<string,string>,signal?:AbortSignal){
  if(!r.headers.get("content-type")?.includes("application/json"))throw new Error("Verificá tu sesión y tu conexión.");
  const data=await r.json();
  if(!r.ok)throw new Error(data.mensaje||"No se pudo conectar.");
- return data as {sesion:string;lista:Participante[];respuesta?:string};
+ return data as {sesion:string;lista:Participante[];mensajes?:{id:string;nombre:string;texto:string;fijada:boolean}[];respuesta?:string};
  }catch(e){if(e instanceof TypeError||limitar.signal.aborted)throw new Error("Se interrumpió la conexión. Volvé a entrar.");throw e}
  finally{clearTimeout(timeout);signal?.removeEventListener("abort",cancelar)}
 }

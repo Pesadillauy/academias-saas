@@ -1,13 +1,16 @@
 ﻿import { crearClienteServidor } from "@/lib/supabase/servidor";
 import Link from "next/link";
+import {relacion} from "@/acciones/red";
 import { salir } from "@/acciones/auth";
-export default async function Perfil(){
+export default async function Perfil({searchParams}:PageProps<"/perfil">){
+ const sp=await searchParams;
  const db=await crearClienteServidor();const {data:{user}}=await db.auth.getUser();
- const {data:p}=user?await db.from("perfiles").select("nombre,rol,puntos_reputacion").eq("id",user.id).maybeSingle():{data:null};
+ const {data:p}=user?await db.from("perfiles").select("nombre,rol,puntos_reputacion,usuario").eq("id",user.id).maybeSingle():{data:null};
+ const bloqueos=user?(await db.from("red_bloqueos").select("destino,perfiles!red_bloqueos_destino_fkey(nombre)").eq("actor",user.id)).data:[];
  return <div className="vista">
-  <h1>Mi perfil</h1>
+  <h1>Mi perfil</h1>{sp.error&&<p role="alert">No pudimos guardar el cambio. Volvé a intentarlo.</p>}{sp.aviso==="recibido"&&<p>Denuncia enviada para revisión.</p>}
   {user?<><div className="retomar"><i>{(p?.nombre||"A").slice(0,1)}</i><span><strong>{p?.nombre||"Mi cuenta"}</strong>{p?.puntos_reputacion??0} puntos de reputación</span></div>
-   <Link className="panel-link" href="/mi-aprendizaje">Mis cursos y certificados</Link>
+   <div className="redTabs"><Link href={"/perfil/"+(p?.usuario||user.id)}>Ver perfil</Link><Link href="/perfil/editar">Editar perfil</Link><Link href={"/perfil/"+(p?.usuario||user.id)+"?vista=guardados"}>Guardados</Link></div>{bloqueos?.map(b=><form action={relacion} key={b.destino} className="redTabs"><input type="hidden" name="destino" value={b.destino}/><button name="accion" value="desbloquear">Desbloquear a {(b.perfiles as unknown as {nombre:string})?.nombre||"miembro"}</button></form>)}<Link className="panel-link" href="/mi-aprendizaje">Mis cursos y certificados</Link>
    <Link className="panel-link" href="/comunidad">Publicar una práctica</Link>
    <Link className="panel-link" href="/panel/vivos">Transmitir en vivo</Link>
    <Link className="panel-link" href="/panel">Panel docente</Link>

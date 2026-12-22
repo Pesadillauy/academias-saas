@@ -6,6 +6,7 @@ import { contextoConAcademia } from "@/componentes/creador/contexto";
 export const runtime = "nodejs";
 const id=z.string().uuid();
 const payload=z.discriminatedUnion("op",[
+  z.object({op:z.literal("chat"),sesion:id,texto:z.string().trim().min(1).max(280).optional(),fijar:id.optional(),quitar:id.optional()}),
   z.object({op:z.literal("iniciar"), academia:id, curso:id, titulo:z.string().trim().min(3).max(90)}),
   z.object({op:z.literal("esperar"), sesion:id}),
   z.object({op:z.literal("fin"), sesion:id}),
@@ -15,7 +16,8 @@ const payload=z.discriminatedUnion("op",[
   z.object({op:z.literal("respuesta"), sesion:id, cliente:id, respuesta:z.string().max(48000)}),
 ]);
 type Invitado={usuario:string; oferta:string; respuesta?:string; visto:number; aviso?:()=>void};
-type Sala={curso:string; docente:string; hasta:number; cupos:number; visto:number; clientes:Map<string,Invitado>; aviso?:()=>void};
+type Mensaje={id:string;nombre:string;texto:string;fijada:boolean};
+type Sala={mensajes?:Mensaje[];ultimo?:Map<string,number>;curso:string; docente:string; hasta:number; cupos:number; visto:number; clientes:Map<string,Invitado>; aviso?:()=>void};
 // Solo señalización efímera. No se guardan paquetes multimedia ni SDP en la base.
 const salas=new Map<string,Sala>();
 const iniciando=new Set<string>();
@@ -89,6 +91,22 @@ export async function POST(req:Request){
     return error("No tenés acceso a esta clase.",403);
   }
   if(salas.get(d.sesion)!==s)return error("Clase finalizada.",410);
+  if(d.op==="chat"){
+    if(!docente&&!Array.from(s.clientes.values()).some(c=>c.usuario===user.id))return error("Entrá a la clase para participar.",403);
+    if(!docente&&(d.fijar||d.quitar))return error("Solo el docente modera el chat.",403);
+    const mensajes=s.mensajes??=[];
+    if(d.texto){
+      const ultimo=s.ultimo??=new Map<string,number>();
+      if(Date.now()-(ultimo.get(user.id)??0)<2500)return error("Esperá un momento antes de enviar otra pregunta.",429);
+      ultimo.set(user.id,Date.now());
+      const alias=docente?"Docente":"Alumno "+(Array.from(ultimo.keys()).filter(x=>x!==s.docente).indexOf(user.id)+1);
+      mensajes.push({id:crypto.randomUUID(),texto:d.texto,nombre:alias,fijada:false});
+      if(mensajes.length>60)mensajes.splice(mensajes.findIndex(m=>!m.fijada),1)
+    }
+    if(d.fijar)for(const m of mensajes)m.fijada=m.id===d.fijar&&!m.fijada;
+    if(d.quitar)s.mensajes=mensajes.filter(m=>m.id!==d.quitar);
+    return Response.json({mensajes:s.mensajes});
+  }
   if(docente){
     s.visto=Date.now();
     if(d.op==="expulsar"){retirar(s,d.cliente);return Response.json({ok:true})}

@@ -1,4 +1,5 @@
 ﻿"use client";
+import {Chat} from "./Chat";
 import { useEffect,useRef,useState } from "react";
 import {conexion,descripcion,enviar} from "./conexion";
 
@@ -40,7 +41,7 @@ export function Alumno({sesion}:{sesion:string}){
  }
  return <div className="liveForm">
   <video ref={video} autoPlay playsInline controls className="w-full rounded-xl bg-black" style={{display:conectando?"block":"none",maxHeight:"60dvh"}}/>
-  <strong role="status">{estado}</strong>
+  {conectando&&<Chat sesion={sesion}/>}<strong role="status">{estado}</strong>
   {!conectando?<><p>Vas a recibir el video directamente del dispositivo docente. Tu cámara y tu micrófono quedan apagados. La conexión directa puede mostrarle tu dirección IP al docente.</p><button className="goLive" onClick={entrar}>Ver clase en vivo</button></>:<button onClick={()=>{activo.current?.abort();set("Saliste de la clase.")}}>Salir de la clase</button>}
  </div>
 }
