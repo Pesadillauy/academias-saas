@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { Carrito } from "@/componentes/tienda/Carrito";
 
 export const metadata = { title: "Tu carrito", robots: { index: false } };

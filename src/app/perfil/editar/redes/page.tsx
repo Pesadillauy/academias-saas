@@ -1,14 +1,14 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { guardarRedesPerfil } from "@/acciones/red";
 import { FormularioRedes } from "@/componentes/perfil/FormularioRedes";
 import { MensajeError } from "@/componentes/ui/basicos";
 import { normalizarLocal } from "@/dominio/ficha-local";
 import { normalizarRedes } from "@/dominio/redes";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export default async function RedesPerfil({ searchParams }: PageProps<"/perfil/editar/redes">) {
-  const db = await crearClienteServidor(), { data: { user } } = await db.auth.getUser();
+  const db = await crearClienteServidor(), user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/perfil/editar/redes");
   const [{ data: p, error }, { error: mensaje }] = await Promise.all([
     db.from("perfiles").select("usuario,redes,local_fisico,sitio_perfil,texto_sitio").eq("id", user.id).single(), searchParams,

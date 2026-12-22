@@ -1,5 +1,5 @@
 ﻿import {precioCurso} from "@/lib/precios";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { formatearMonto } from "@/dominio/dinero";
 import { NIVELES, type CursoTarjeta } from "@/lib/tipos";
 import { Promedio, type Valoracion } from "@/componentes/curso/Estrellas";

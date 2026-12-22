@@ -1,10 +1,10 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import {redirect} from "next/navigation";
 import {verificar} from "@/acciones/social";
-import {crearClienteServidor} from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 export const metadata={title:"Verificación profesional"};
 export default async function Verificacion({searchParams}:PageProps<"/perfil/editar/verificacion">){
- const db=await crearClienteServidor(),{data:{user}}=await db.auth.getUser();
+ const db=await crearClienteServidor(),user = await usuarioActual();
  if(!user)redirect("/ingresar?siguiente=/perfil/editar/verificacion");
  const {error}=await searchParams;
  const {data:v}=await db.from("red_verificacion").select("estado,tipo").eq("perfil",user.id).maybeSingle();

@@ -1,6 +1,6 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import {notFound,redirect} from "next/navigation";
-import {crearClienteServidor} from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import {relacion} from "@/acciones/red";
 import {Denunciar} from "@/componentes/cuidado/Denunciar";
 import {SELECT_TARJETA,type CursoTarjeta} from "@/lib/tipos";
@@ -26,7 +26,7 @@ import {Insignias} from "@/componentes/invitar/Insignias";
 import {CuadriculaTomas,CuadriculaTrabajos} from "@/componentes/comun/CuadriculaPerfil";
 export default async function PerfilSocial({params,searchParams}:PageProps<"/perfil/[usuario]">){
  const {usuario}=await params,sp=await searchParams;
- const db=await crearClienteServidor(),{data:{user}}=await db.auth.getUser();
+ const db=await crearClienteServidor(),user = await usuarioActual();
  if(!user)redirect("/ingresar?siguiente="+encodeURIComponent("/perfil/"+usuario));
  const {data:p}=await db.from("perfiles").select("id,usuario,nombre,avatar_url,portada_perfil,bio,oficio,especialidades,ciudad,pais,experiencia,sitio_perfil,texto_sitio").eq(/^[a-f0-9-]{36}$/i.test(usuario)?"id":"usuario",usuario).maybeSingle();
  if(!p||!(await db.rpc("red_visible",{otro:p.id})).data)notFound();

@@ -3,14 +3,14 @@ import { salir } from "@/acciones/auth";
 import { FormularioAceptar } from "@/componentes/cuidado/FormularioAceptar";
 import { faltaAceptar } from "@/lib/aceptacion";
 import { destinoSeguro } from "@/lib/destino";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Antes de empezar", robots: { index: false } };
 
 export default async function Aceptar({ searchParams }: PageProps<"/aceptar">) {
   const siguiente = destinoSeguro((await searchParams).siguiente || "/");
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/aceptar");
   if (!(await faltaAceptar(db, user.id))) redirect(siguiente);
   const { data: mayor } = await db.rpc("soy_mayor");

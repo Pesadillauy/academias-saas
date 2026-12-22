@@ -1,5 +1,5 @@
 import {Verificaciones,Medios} from "@/componentes/red/Medios";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { Encabezado, Tarjeta } from "@/componentes/ui/basicos";
 import { formatearMonto } from "@/dominio/dinero";
 import { pendientesAdmin } from "@/servicios/pendientes";

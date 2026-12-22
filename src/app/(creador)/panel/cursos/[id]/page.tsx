@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound } from "next/navigation";
 import {
   actualizarCurso, crearModulo, crearPregunta, crearRequisito, despublicarCurso, guardarFicha, eliminarModulo, eliminarRequisito, publicarCurso,

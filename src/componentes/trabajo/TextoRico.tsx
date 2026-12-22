@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { partirTexto } from "@/dominio/menciones";
 
 export function TextoRico({ texto }: { texto: string }) {

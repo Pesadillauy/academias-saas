@@ -1,7 +1,7 @@
 ﻿import "server-only";
 import {cache} from "react";
 import {cookies,headers} from "next/headers";
-import {crearClienteServidor} from "./supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "./supabase/servidor";
 import {proveedorParaMoneda} from "@/adaptadores/pagos";
 import {divisa,convertir,tarifaPlan,importe,type Tarifa} from "@/dominio/local";
 import type {Monto} from "@/dominio/dinero";
@@ -10,7 +10,7 @@ import {env} from "./env";
 
 export const monedaLocal=cache(async()=>{
  const [h,jar,db]=await Promise.all([headers(),cookies(),crearClienteServidor()]);
- const {data:{user}}=await db.auth.getUser();
+ const user = await usuarioActual();
  const perfil=user?(await db.from("perfiles").select("pais").eq("id",user.id).maybeSingle()).data:null;
  const idioma=h.get("accept-language")?.split(/[,;]/)[0].split("-").at(1);
  return divisa(perfil?.pais,jar.get("academia_region")?.value,h.get("cf-ipcountry"),h.get("x-vercel-ip-country"),idioma);

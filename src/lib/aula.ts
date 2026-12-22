@@ -2,16 +2,16 @@ import "server-only";
 import { redirect } from "next/navigation";
 import type { Tema } from "@/componentes/tema/ProveedorTema";
 import type { EstadoModulo, ModuloMeritos, ProgresoAlumno, Requisito } from "@/dominio/meritos/tipos";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export interface FilaEstado { modulo_id: string; orden: number; estado: EstadoModulo; requisitos_total: number; requisitos_cumplidos: number }
 
 /** Carga todo lo necesario para el aula. Redirige si no hay acceso. */
 export async function cargarAula(cursoId: string) {
   const supabase = await crearClienteServidor();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect(`/ingresar?siguiente=/aula/${cursoId}`);
-  const uid = auth.user.id;
+  const user = await usuarioActual();
+  if (!user) redirect(`/ingresar?siguiente=/aula/${cursoId}`);
+  const uid = user.id;
 
   const { data: curso } = await supabase
     .from("cursos")

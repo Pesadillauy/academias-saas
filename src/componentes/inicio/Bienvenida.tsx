@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { Suspense } from "react";
 import { GrillaCursos } from "@/componentes/catalogo/TarjetaCurso";
 import { Muestra } from "@/componentes/landing/InicioAcademia";

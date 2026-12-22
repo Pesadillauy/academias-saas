@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { participarDesafio, retirarDelDesafio } from "@/acciones/desafios";
@@ -14,7 +14,7 @@ import { listarRubros } from "@/lib/catalogo";
 import { FOTO_DESAFIO } from "@/lib/desafios";
 import { conBase } from "@/lib/rutas";
 import { metadatosPublicos } from "@/lib/seo";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import "@/componentes/desafios/desafios.css";
 
 const POR_PAGINA = 24;
@@ -35,7 +35,7 @@ export default async function PaginaDesafio({ params, searchParams }: PageProps<
   if (!d) notFound();
   const db = await crearClienteServidor();
   const pagina = Math.max(1, Math.min(1000, parseInt(String(sp.p), 10) || 1));
-  const [{ data: { user } }, { data: numeros }] = await Promise.all([db.auth.getUser(), db.rpc("desafio_numeros", { p_desafio: d.id }).maybeSingle<{ trabajos: number; votantes: number }>()]);
+  const [user, { data: numeros }] = await Promise.all([usuarioActual(), db.rpc("desafio_numeros", { p_desafio: d.id }).maybeSingle<{ trabajos: number; votantes: number }>()]);
   const ahora = new Date().getTime(), fase = faseDesafio(d, ahora), abierto = fase === "abierto";
   const ruta = `/desafios/${d.id}`;
   return (

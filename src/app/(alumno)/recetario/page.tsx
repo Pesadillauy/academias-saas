@@ -1,10 +1,10 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
 import { Reintentar } from "@/componentes/comun/Reintentar";
 import { ListaTrabajos } from "@/componentes/trabajo/ListaTrabajos";
 import { listarRubros } from "@/lib/catalogo";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import { paginaMuro, type FiltroMuro } from "@/servicios/muro";
 
 export const metadata = { title: "Recetario" };
@@ -19,7 +19,7 @@ const VISTAS = {
 export default async function Recetario({ searchParams }: PageProps<"/recetario">) {
   const sp = await searchParams;
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/recetario");
   const vista = sp.vista === "guardadas" || sp.vista === "mias" ? sp.vista : "todas";
   const rubros = await listarRubros();

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useEffect, useState } from "react";
 import type { FaseVivo } from "@/dominio/vivo/fase";
 import { conBase } from "@/lib/rutas";

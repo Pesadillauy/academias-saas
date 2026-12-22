@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import type { ReactNode } from "react";
 import { cancelarTurno, confirmarTurno } from "@/acciones/turnos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";

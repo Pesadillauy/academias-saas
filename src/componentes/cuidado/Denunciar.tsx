@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";

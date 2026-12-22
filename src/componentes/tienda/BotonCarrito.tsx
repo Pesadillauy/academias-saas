@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icono } from "@/componentes/ui/Icono";

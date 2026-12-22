@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import type { ReactNode } from "react";
 import { Icono } from "@/componentes/ui/Icono";
 import { crearClienteServidor } from "@/lib/supabase/servidor";

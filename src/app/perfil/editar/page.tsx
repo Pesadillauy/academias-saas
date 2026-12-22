@@ -1,11 +1,11 @@
 import {FotosPerfil} from '@/componentes/comun/FotosPerfil';
 import {editarPerfil} from "@/acciones/red";
-import {crearClienteServidor} from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import {redirect} from "next/navigation";
 import {BotonEnvio} from "@/componentes/creador/BotonEnvio";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 export default async function Edicion({searchParams}:PageProps<"/perfil/editar">){
- const db=await crearClienteServidor(),{data:{user}}=await db.auth.getUser();
+ const db=await crearClienteServidor(),user = await usuarioActual();
  if(!user)redirect("/ingresar?siguiente=/perfil/editar");
  const {data:p}=await db.from("perfiles").select("nombre,usuario,bio,ciudad,oficio,especialidades,experiencia").eq("id",user.id).single();
  const err=String((await searchParams).error||"");

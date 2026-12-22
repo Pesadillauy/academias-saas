@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { renovarAvisos } from "@/componentes/avisos/suscripcion";

@@ -1,5 +1,5 @@
 import { metadatosPublicos } from "@/lib/seo";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import {cobrosDePrueba} from "@/lib/env";
 import { suscribirmePlan } from "@/acciones/inscripciones";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
@@ -8,7 +8,7 @@ import { firmaPrecio } from "@/dominio/local";
 import { precioPlan } from "@/lib/precios";
 import { reglasOrigen } from "@/lib/origen";
 import { porcentajeComision } from "@/dominio/planes/limites";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = metadatosPublicos({ titulo: "Planes", descripcion: "Planes para alumnos, docentes y academias de PulsoLook.", ruta: "/planes" });
 
@@ -20,12 +20,12 @@ interface Plan {
 export default async function Planes({ searchParams }: PageProps<"/planes">) {
   const sp = await searchParams;
   const supabase = await crearClienteServidor();
-  const { data: auth } = await supabase.auth.getUser();
+  const user = await usuarioActual();
   const { data } = await supabase.from("planes").select("id, slug, nombre, audiencia, es_gratuito, comision_bps, beneficios, planes_precios(moneda, monto_centavos, proveedor, activo)").eq("activo", true).order("orden");
   const planes = (data ?? []) as Plan[];
   let academiaId: string | undefined;
-  if (auth.user) {
-    const { data: a } = await supabase.from("academia_miembros").select("academia_id").eq("perfil_id", auth.user.id).eq("rol", "propietario").limit(1).maybeSingle();
+  if (user) {
+    const { data: a } = await supabase.from("academia_miembros").select("academia_id").eq("perfil_id", user.id).eq("rol", "propietario").limit(1).maybeSingle();
     academiaId = a?.academia_id;
   }
   const precios=new Map(await Promise.all(planes.map(async p=>[p.id,p.es_gratuito?null:await precioPlan(p.planes_precios)] as const)));
@@ -42,7 +42,7 @@ export default async function Planes({ searchParams }: PageProps<"/planes">) {
               <p className="mt-2 text-3xl font-semibold">{p.es_gratuito ? "Gratis" : precio?.texto ?? "Sin tarifa disponible"}<span className="text-sm font-normal text-suave">{precio ? " / mes" : ""}</span></p>{precio?.cambio&&<a className="block mt-2 text-xs underline" target="_blank" rel="noreferrer" href="https://www.exchangerate-api.com">Cambio de referencia · ExchangeRate-API</a>}
               {aud === "creador" && <p className="mt-1 text-sm text-suave">Comisión por venta: {porcentajeComision(p)}</p>}
               <ul className="mt-4 flex-1 space-y-1.5 text-sm">{p.beneficios.map((b) => <li key={b}>✓ {b}</li>)}</ul>
-              {!p.es_gratuito && precio && auth.user && (aud === "alumno" || academiaId) && (
+              {!p.es_gratuito && precio && user && (aud === "alumno" || academiaId) && (
                 <form action={suscribirmePlan} className="mt-5 space-y-2">
                   <input type="hidden" name="plan_id" value={p.id} />
                   {academiaId && aud === "creador" && <input type="hidden" name="academia_id" value={academiaId} />}
@@ -50,7 +50,7 @@ export default async function Planes({ searchParams }: PageProps<"/planes">) {
                   <BotonEnvio className="w-full" textoCargando="Abriendo pago…">Elegir {p.nombre}</BotonEnvio>
                 </form>
               )}
-              {!p.es_gratuito && aud === "creador" && auth.user && !academiaId && <p className="mt-5 text-sm text-suave">Primero creá tu academia en el panel.</p>}
+              {!p.es_gratuito && aud === "creador" && user && !academiaId && <p className="mt-5 text-sm text-suave">Primero creá tu academia en el panel.</p>}
             </Tarjeta>
           );
         })}

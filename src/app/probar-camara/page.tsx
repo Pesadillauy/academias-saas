@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+﻿import Link from "@/componentes/ui/Enlace";
 import { Estudio } from "@/componentes/vivo/Estudio";
 export const metadata={title:"Probar cámara y micrófono",robots:{index:false}};
 export default function Probar(){

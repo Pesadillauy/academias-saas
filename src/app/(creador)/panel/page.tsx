@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { activarFounderPass } from "@/acciones/creador";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { env } from "@/lib/env";

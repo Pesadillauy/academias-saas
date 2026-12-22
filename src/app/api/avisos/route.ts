@@ -1,9 +1,9 @@
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 /** Cantidades sin ver para la barra superior. La base solo cuenta lo de quien consulta. */
 export async function GET() {
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) return Response.json({ actividad: 0, mensajes: 0 });
   const [{ count }, { data }, ayuda] = await Promise.all([
     db.from("red_actividad").select("id", { count: "exact", head: true }).eq("destino", user.id).eq("leido", false),

@@ -1,6 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import type { PlanCreador } from "@/dominio/planes/limites";
 import type { Tema } from "@/componentes/tema/ProveedorTema";
 
@@ -28,13 +28,13 @@ interface FilaAcademia extends Omit<AcademiaPanel, "plan"> {
 /** Usuario logueado + academias donde es miembro. Redirige si no hay sesión. */
 export async function contextoCreador(academiaId?: string | null) {
   const supabase = await crearClienteServidor();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user) redirect("/ingresar?siguiente=/panel");
+  const user = await usuarioActual();
+  if (!user) redirect("/ingresar?siguiente=/panel");
 
   const { data: miembros } = await supabase
     .from("academia_miembros")
     .select(`rol, academias(${SELECT_ACADEMIA})`)
-    .eq("perfil_id", auth.user.id);
+    .eq("perfil_id", user.id);
 
   const academias = ((miembros ?? []) as unknown as { rol: string; academias: FilaAcademia | null }[])
     .filter((m) => m.academias)
@@ -44,7 +44,7 @@ export async function contextoCreador(academiaId?: string | null) {
     });
 
   const academia = academias.find((a) => a.id === academiaId) ?? academias[0] ?? null;
-  return { supabase, usuario: auth.user, academias, academia };
+  return { supabase, usuario: user, academias, academia };
 }
 
 /** Igual que contextoCreador pero exige academia; si no hay, manda a crearla. */

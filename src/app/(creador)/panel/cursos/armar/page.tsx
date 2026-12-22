@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { adaptadorRedactor } from "@/adaptadores/redactor";
 import { Armador } from "@/componentes/armador/Armador";
 import { contextoConAcademia, primerValor } from "@/componentes/creador/contexto";

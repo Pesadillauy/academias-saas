@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { PrecioVisible } from "@/componentes/catalogo/TarjetaCurso";
 import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
 import { Vista } from "@/componentes/comun/Vista";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { importe } from "@/dominio/local";
 import type { Oferta } from "@/lib/mentorias";

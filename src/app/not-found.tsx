@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 
 export const metadata = { title: "Página no encontrada" };
 

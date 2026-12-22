@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useState } from "react";
 import { votarDesafio } from "@/acciones/desafios";
 import { Icono } from "@/componentes/ui/Icono";

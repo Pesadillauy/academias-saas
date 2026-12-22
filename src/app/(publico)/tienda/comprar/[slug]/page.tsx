@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound, redirect } from "next/navigation";
 import { Comprar } from "@/componentes/tienda/Comprar";
 import { cobrosDePrueba } from "@/lib/env";

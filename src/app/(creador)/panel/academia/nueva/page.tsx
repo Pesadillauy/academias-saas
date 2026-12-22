@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { env } from "@/lib/env";
 import { crearAcademia } from "@/acciones/creador";
 import { Avisos } from "@/componentes/creador/Avisos";

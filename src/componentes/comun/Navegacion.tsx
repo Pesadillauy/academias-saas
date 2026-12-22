@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import {usePathname} from "next/navigation";
 import {useEffect} from "react";
 import {Avisos} from "./Avisos";
@@ -43,7 +43,7 @@ export function Navegacion({cuenta}:{cuenta?:{nombre:string;foto:string|null;adm
       <Link className="app-brand" href="/" aria-label="PulsoLook, inicio"><Logo/></Link>
       <nav aria-label="Principal" className="app-tabs">
         {sesion&&<Link className="publicar" href="/?publicar=trabajo" scroll={false}><i><Icono n="mas" t={24}/></i>Publicar</Link>}
-        {(sesion?CUENTA:VISITA).map(([icono,nombre,href,ruta],i)=><Link key={nombre} href={href} className={icono==="tienda"?"tienda":icono==="aprender"&&sesion?"solo-ancho":undefined} style={{order:i<2?0:2}} aria-current={ruta.test(path)?"page":undefined}
+        {(sesion?CUENTA:VISITA).map(([icono,nombre,href,ruta],i)=><Link key={nombre} prefetch href={href} className={icono==="tienda"?"tienda":icono==="aprender"&&sesion?"solo-ancho":undefined} style={{order:i<2?0:2}} aria-current={ruta.test(path)?"page":undefined}
           onClick={()=>{if(path===href) window.scrollTo(0,0)}}>
           <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinejoin="round" strokeLinecap="round" aria-hidden><path d={trazos[icono]}/></svg>{nombre}
         </Link>)}

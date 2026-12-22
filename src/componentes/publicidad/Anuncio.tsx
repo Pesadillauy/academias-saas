@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useEffect, useRef, type ReactNode } from "react";
 import { registrarAnuncio } from "@/acciones/publicidad";
 

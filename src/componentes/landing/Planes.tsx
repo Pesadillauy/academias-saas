@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { IconoCheck } from "./Iconos";
 import { precioMensual, useMoneda } from "./Moneda";
 

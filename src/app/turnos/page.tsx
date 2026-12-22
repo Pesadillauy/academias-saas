@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { ActivarAvisos } from "@/componentes/avisos/ActivarAvisos";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { TarjetaTurno } from "@/componentes/turnos/TarjetaTurno";
 import { nombreDia, porDia } from "@/dominio/turnos";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import { duenio, SELECT_TURNO, type Turno } from "@/lib/turnos";
 
 export const metadata: Metadata = { title: "Mis turnos" };
 
 export default async function MisTurnos({ searchParams }: PageProps<"/turnos">) {
-  const sp = await searchParams, db = await crearClienteServidor(), { data: { user } } = await db.auth.getUser();
+  const sp = await searchParams, db = await crearClienteServidor(), user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/turnos");
   const ahora = new Date(), base = () => db.from("turnos").select(SELECT_TURNO).eq("cliente", user.id);
   const [{ data: proximos, error }, { data: pasados }] = await Promise.all([

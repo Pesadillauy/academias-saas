@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { buscarProductos } from "@/lib/tienda";
 import { TarjetaProducto } from "./TarjetaProducto";
 

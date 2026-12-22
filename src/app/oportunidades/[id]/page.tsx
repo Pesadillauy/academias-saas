@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { cambiarOportunidad, retirarme } from "@/acciones/oportunidades";
@@ -15,12 +15,12 @@ import { miCodigoCurriculum } from "@/lib/curriculum";
 import { leerOportunidad } from "@/lib/oportunidades";
 import { hoy } from "@/lib/oportunidades-form";
 import { metadatosPublicos } from "@/lib/seo";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import "@/componentes/oportunidades/oportunidades.css";
 
 const cargar = cache(async (id: string) => {
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   return { db, user, o: await leerOportunidad(db, id, !!user) };
 });
 

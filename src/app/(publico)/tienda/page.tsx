@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
 import { Vista } from "@/componentes/comun/Vista";
 import { VerCarrito } from "@/componentes/tienda/BotonCarrito";

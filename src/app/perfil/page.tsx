@@ -1,11 +1,11 @@
-import { crearClienteServidor } from "@/lib/supabase/servidor";
-import Link from "next/link";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
+import Link from "@/componentes/ui/Enlace";
 import { SelectorIdioma } from "@/componentes/comun/SelectorIdioma";
 import {relacion} from "@/acciones/red";
 import { salir } from "@/acciones/auth";
 export default async function Perfil({searchParams}:PageProps<"/perfil">){
  const sp=await searchParams;
- const db=await crearClienteServidor();const {data:{user}}=await db.auth.getUser();
+ const db=await crearClienteServidor();const user = await usuarioActual();
  const {data:p}=user?await db.from("perfiles").select("nombre,rol,puntos_reputacion,usuario,avatar_url").eq("id",user.id).maybeSingle():{data:null};
  const bloqueos=user?(await db.from("red_bloqueos").select("destino,perfiles!red_bloqueos_destino_fkey(nombre)").eq("actor",user.id)).data:[];
  return <div className="vista">

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { Clase } from "@/componentes/inicio/Clase";
 import { Icono } from "@/componentes/ui/Icono";

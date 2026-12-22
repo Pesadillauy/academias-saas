@@ -1,15 +1,24 @@
 import "server-only";
+import { createClient } from "@supabase/supabase-js";
+import { cache } from "react";
 import type { Valoracion } from "@/componentes/curso/Estrellas";
 import { mezclar } from "@/dominio/gustos";
+import { fetchTraducido } from "@/idiomas/datos";
+import { env } from "@/lib/env";
 import { misGustos } from "@/lib/gustos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { SELECT_TARJETA, type CursoTarjeta, type Rubro } from "@/lib/tipos";
 
-export async function listarRubros(): Promise<Rubro[]> {
-  const supabase = await crearClienteServidor();
-  const { data } = await supabase.from("rubros").select("*").eq("activo", true).order("orden");
+/** Sin sesión y guardando la respuesta cinco minutos: son iguales para todos y casi todas las páginas los piden. */
+const publico = () => createClient(env.NEXT_PUBLIC_SUPABASE_URL!, env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+  global: { fetch: (entrada, opciones) => fetchTraducido(entrada, { ...opciones, next: { revalidate: 300 } }) },
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+export const listarRubros = cache(async (): Promise<Rubro[]> => {
+  const { data } = await publico().from("rubros").select("*").eq("activo", true).order("orden");
   return (data ?? []) as Rubro[];
-}
+});
 
 export interface FiltrosCatalogo { rubro?: string; categoria?: string; nivel?: string; q?: string; precio?: string; modalidad?: string; orden?: string; limite?: number }
 

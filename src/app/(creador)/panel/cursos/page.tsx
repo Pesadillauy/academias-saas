@@ -1,5 +1,5 @@
 import { conBase } from "@/lib/rutas";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { contextoConAcademia, primerValor } from "@/componentes/creador/contexto";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonLink, Encabezado, Etiqueta, Tarjeta, Vacio } from "@/componentes/ui/basicos";

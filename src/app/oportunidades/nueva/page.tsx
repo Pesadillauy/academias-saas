@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { Edad } from "@/componentes/oportunidades/Edad";
 import { Formulario } from "@/componentes/oportunidades/Formulario";
@@ -6,14 +6,14 @@ import { Icono } from "@/componentes/ui/Icono";
 import { esTipo, TIPOS } from "@/dominio/oportunidades";
 import { miZona } from "@/lib/oportunidades";
 import { hoy, opcionesFormulario } from "@/lib/oportunidades-form";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Publicar en Modelos y trabajo", robots: { index: false } };
 
 export default async function NuevaOportunidad({ searchParams }: PageProps<"/oportunidades/nueva">) {
   const { tipo } = await searchParams;
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=" + encodeURIComponent("/oportunidades/nueva" + (esTipo(tipo) ? "?tipo=" + tipo : "")));
   const { data: mayor } = await db.rpc("soy_mayor");
   return (

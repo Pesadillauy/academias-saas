@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { FilaPedido } from "@/componentes/tienda/Pedido";
 import { Pronto } from "@/componentes/tienda/Vendedor";

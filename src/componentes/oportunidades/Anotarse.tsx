@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { startTransition, useActionState } from "react";
 import { anotarse } from "@/acciones/oportunidades";
 import { AreaTexto, Campo, MensajeError } from "@/componentes/ui/basicos";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { claseInput } from "@/componentes/ui/basicos";
 import type { Rubro } from "@/lib/tipos";
 import { conBase } from "@/lib/rutas";

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useState, useTransition } from "react";
 import { crearEntrega } from "@/acciones/aula";
 import { AreaTexto, Boton, MensajeError } from "@/componentes/ui/basicos";

@@ -1,15 +1,15 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { Medios } from "@/componentes/red/Medios";
 import { Publicar } from "@/componentes/red/Publicar";
 import { Icono } from "@/componentes/ui/Icono";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export default async function Historias({ searchParams }: PageProps<"/historias">) {
   const sp = await searchParams;
   const video = sp.tipo === "toma";
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=" + encodeURIComponent(video ? "/historias?tipo=toma" : "/historias"));
   const { data: yo } = await db.from("perfiles").select("nombre,avatar_url").eq("id", user.id).maybeSingle();
   const formato = video ? "toma" : "historia";

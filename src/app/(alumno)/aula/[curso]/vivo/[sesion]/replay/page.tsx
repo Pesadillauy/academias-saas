@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound, redirect } from "next/navigation";
 import { adaptadorVideo } from "@/adaptadores/video";
 import { Reproductor } from "@/componentes/aula/Reproductor";

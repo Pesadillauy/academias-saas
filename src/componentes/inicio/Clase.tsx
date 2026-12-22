@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { conBase } from "@/lib/rutas";
 
 /** Tarjeta grande del inicio: foto de fondo, título y una acción. */

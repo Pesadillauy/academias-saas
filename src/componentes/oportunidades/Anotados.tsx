@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { responder } from "@/acciones/oportunidades";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";

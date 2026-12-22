@@ -6,7 +6,7 @@ import type { EntregaTienda } from "@/dominio/pedidos";
 import type { EstadoVendedor, Producto, Vendedor } from "@/dominio/tienda";
 import { misGustos } from "@/lib/gustos";
 import { cobrosDePrueba } from "@/lib/env";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export interface ProductoTarjeta extends Producto {
   vendedores: Pick<Vendedor, "slug" | "nombre" | "whatsapp" | "sitio" | "envios" | "ciudad" | "logo_url" | "descripcion"> & { estado: EstadoVendedor; perfil_id: string };
@@ -67,7 +67,7 @@ export const obtenerVendedor = cache(async (slug: string): Promise<Vendedor | nu
 /** Cuenta conectada y su tienda, si ya la creó. Redirige si no ingresó. */
 export async function contextoVendedor(siguiente = "/vender") {
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect(`/ingresar?siguiente=${encodeURIComponent(siguiente)}`);
   const { data } = await db.from("vendedores").select("*").eq("perfil_id", user.id).maybeSingle();
   return { db, user, vendedor: data as Vendedor | null };

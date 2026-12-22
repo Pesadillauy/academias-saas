@@ -1,9 +1,9 @@
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import { Navegacion } from "./Navegacion";
 
 export async function Cabecera() {
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) return <Navegacion />;
   const [{ data: perfil }, { count }] = await Promise.all([
     db.from("perfiles").select("nombre,avatar_url,rol").eq("id", user.id).maybeSingle(),

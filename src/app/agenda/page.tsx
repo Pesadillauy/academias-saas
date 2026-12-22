@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { anotarTurno } from "@/acciones/turnos";
 import { ActivarAvisos } from "@/componentes/avisos/ActivarAvisos";
@@ -7,13 +7,13 @@ import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { TarjetaTurno } from "@/componentes/turnos/TarjetaTurno";
 import { duracion, nombreDia, porDia } from "@/dominio/turnos";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import { duenio, misAgendas, SELECT_TURNO, type Turno } from "@/lib/turnos";
 
 export const metadata: Metadata = { title: "Agenda" };
 
 export default async function Agenda({ searchParams }: PageProps<"/agenda">) {
-  const sp = await searchParams, db = await crearClienteServidor(), { data: { user } } = await db.auth.getUser();
+  const sp = await searchParams, db = await crearClienteServidor(), user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/agenda");
   const agendas = await misAgendas(db, user.id);
   if (!agendas.length) redirect("/agenda/ajustes");

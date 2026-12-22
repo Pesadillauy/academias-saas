@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useActionState, useState } from "react";
 import { pedirAyuda, type EstadoAyuda } from "@/acciones/ayuda";
 import { TEMAS_AYUDA, TEMAS_SIN_CUENTA } from "@/dominio/cuidado";

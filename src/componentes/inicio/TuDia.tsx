@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { DesafioInicio } from "@/componentes/desafios/DesafioInicio";
 import { Clase } from "@/componentes/inicio/Clase";
 import { Icono } from "@/componentes/ui/Icono";

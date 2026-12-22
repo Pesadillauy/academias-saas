@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { Etiqueta, Tarjeta } from "@/componentes/ui/basicos";
 import { fechaCorta } from "@/dominio/fecha";
 import { importe } from "@/dominio/local";

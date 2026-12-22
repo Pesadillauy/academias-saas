@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { reservarTurno } from "@/acciones/turnos";

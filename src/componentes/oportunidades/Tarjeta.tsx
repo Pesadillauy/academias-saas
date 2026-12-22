@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { condiciones, cuandoEs, dondeEs, TIPOS } from "@/dominio/oportunidades";
 import type { OportunidadPublicada } from "@/lib/oportunidades";
 import { conBase } from "@/lib/rutas";

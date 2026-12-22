@@ -1,8 +1,8 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { nombreMotivo, nombreTema } from "@/dominio/cuidado";
 import { fechaCorta, haceCuanto } from "@/dominio/fecha";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Mis pedidos" };
 type Pedido = { id: string; tema: string; estado: string; leido: boolean; actualizado: string; ayuda_mensajes: { texto: string }[] };
@@ -10,7 +10,7 @@ type MiDenuncia = { id: string; nombre: string; motivo: string; creado: string; 
 
 export default async function Pedidos() {
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/ayuda/pedidos");
   const [{ data: pedidos }, { data: denuncias }, { data: suspension }] = await Promise.all([
     db.from("ayuda_pedidos").select("id, tema, estado, leido, actualizado, ayuda_mensajes(texto)").eq("perfil", user.id).order("actualizado", { ascending: false })

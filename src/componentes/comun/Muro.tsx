@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
 import { Reintentar } from "@/componentes/comun/Reintentar";
@@ -9,14 +9,14 @@ import { ListaTrabajos } from "@/componentes/trabajo/ListaTrabajos";
 import { Icono } from "@/componentes/ui/Icono";
 import { listarRubros } from "@/lib/catalogo";
 import { guiaReceta } from "@/dominio/receta";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 import { recetaParaRepetir } from "@/servicios/recetas";
 import { paginaMuro, type FiltroMuro } from "@/servicios/muro";
 
 export async function Muro({sp,compacto=false,perfil,guardados=false,trabajo}:{perfil?:string;/** Solo esta publicación. */trabajo?:string;guardados?:boolean;sp:Record<string,string|string[]|undefined>;compacto?:boolean}) {
   const pagina = Math.max(1, Math.min(10000, parseInt(String(sp.p), 10) || 1));
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/comunidad");
   const tag = typeof sp.tag === "string" && /^[\p{L}\d]{1,60}$/u.test(sp.tag) ? sp.tag : "";
   const siguiendo = sp.siguiendo === "1" && !perfil;

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { Encabezado, Vacio } from "@/componentes/ui/basicos";
 import { nombreTema } from "@/dominio/cuidado";
 import { haceCuanto } from "@/dominio/fecha";

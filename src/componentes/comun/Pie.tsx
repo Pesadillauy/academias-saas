@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { SelectorIdioma } from "@/componentes/comun/SelectorIdioma";
 import { Logo } from "@/componentes/marca/Logo";
 import { env } from "@/lib/env";

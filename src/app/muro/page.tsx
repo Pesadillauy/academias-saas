@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { Muestra } from "@/componentes/landing/InicioAcademia";
 import { metadatosPublicos } from "@/lib/seo";

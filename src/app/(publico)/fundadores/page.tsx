@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { redirect } from "next/navigation";
 import { bpsPorEnlace } from "@/dominio/origen";
 import { reglasOrigen } from "@/lib/origen";

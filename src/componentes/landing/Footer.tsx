@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { IconoFlecha, IconoGlobo } from "./Iconos";
 import { Logo } from "./Navbar";
 import { MARCA } from "./marca";

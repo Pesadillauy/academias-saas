@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { useState, type ReactNode } from "react";
 import { instalar, useInstalacion } from "./useInstalacion";
 

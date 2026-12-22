@@ -6,7 +6,7 @@ import { listarRubros } from "@/lib/catalogo";
 import { destinoSeguro } from "@/lib/destino";
 import { faltaElegir, misGustos } from "@/lib/gustos";
 import { conBase } from "@/lib/rutas";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Tus intereses", robots: { index: false } };
 
@@ -14,7 +14,7 @@ export default async function Intereses({ searchParams }: PageProps<"/intereses"
   const sp = await searchParams;
   const siguiente = destinoSeguro(sp.siguiente || "/");
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   if (!user) redirect("/ingresar?siguiente=/intereses");
   const [rubros, primera, { data: elegidos }] = await Promise.all([
     listarRubros(), faltaElegir(db, user.id), db.from("gustos").select("rubros(slug)").eq("elegido", true),

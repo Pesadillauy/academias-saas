@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { Icono } from "@/componentes/ui/Icono";
 import type { EnlaceRed } from "@/dominio/redes";
 import "./perfil.css";

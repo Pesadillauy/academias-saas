@@ -17,6 +17,11 @@
 ## Modo demo
 `PROVEEDOR_PAGOS=demo`, `PROVEEDOR_VIDEO=demo`, `PROVEEDOR_VIVO=demo`: pasarela simulada en `/checkout/demo`, video de muestra y vivos directos entre dispositivos. Las cuentas `@demo.com` tienen una clave al azar desde el 2026-12-22. Para entrar con ellas, cargar `DEMO_CLAVE` en Railway y publicar; nunca escribirla en el repo.
 
+## Velocidad
+- Las pestañas de la barra se traen enteras de antemano y abren al instante; quedan guardadas 3 minutos y lo visitado 30 segundos (`staleTimes` en `next.config.ts`). El resto de los enlaces no pide nada hasta tocarlo (`componentes/ui/Enlace.tsx`): antes cada pantalla lanzaba decenas de pedidos que tapaban la conexión del celular.
+- La sesión se comprueba en el servidor con la firma, sin consultar a Supabase en cada parte de la página, y los rubros se guardan 5 minutos.
+- Medido con un celular simulado (200 ms de demora de red): cambiar de pestaña pasó de unos 830 ms con pantalla de carga a unos 50 ms.
+
 ## Ingreso con otras cuentas
 - Google en uso. Facebook está listo en el código y aparece solo al activarlo en Supabase; la app de Meta está creada; falta la clave en Supabase y la verificación de empresa para publicarla. Ver `docs/04-login-social.md`.
 

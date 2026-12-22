@@ -1,15 +1,15 @@
-import Link from "next/link";
+import Link from "@/componentes/ui/Enlace";
 import { FormularioArrepentimiento } from "@/componentes/cuidado/FormularioArrepentimiento";
 import { DIAS_ARREPENTIMIENTO } from "@/dominio/cuidado";
 import { comprasPagas } from "@/lib/compras-pagas";
 import { metadatosPublicos } from "@/lib/seo";
-import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = metadatosPublicos({ titulo: "Botón de arrepentimiento", descripcion: "Cancelá una compra dentro de los 10 días corridos y recuperá tu dinero.", ruta: "/arrepentimiento" });
 
 export default async function Arrepentimiento() {
   const db = await crearClienteServidor();
-  const { data: { user } } = await db.auth.getUser();
+  const user = await usuarioActual();
   // La publicidad la compra un negocio: no es una compra de consumo.
   const compras = user ? (await comprasPagas(db, user.id)).filter((c) => c.tipo !== "promocion") : [];
   return (
