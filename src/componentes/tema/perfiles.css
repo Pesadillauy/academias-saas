@@ -1,0 +1,54 @@
+/* Perfiles y academias con estilo propio. Los valores salen de ProveedorTema; sin tema valen los de la marca. */
+.tema-propio{background:var(--fondo);color:var(--texto)}
+.tema-pagina{min-height:calc(100dvh - var(--alto) - var(--pie))}
+main .tema-propio .primary-link,main .tema-propio a.bg-primario,main .tema-propio button.bg-primario{background:var(--color-primario)!important;color:var(--sobre-primario)!important;border-radius:var(--radio-boton)}
+main .tema-propio .text-primario{color:var(--color-secundario)}
+main .tema-propio .bg-tarjeta,main .tema-propio .panel-link,main .tema-propio .feed-aviso{background:var(--tarjeta);border-radius:var(--radio)}
+main .tema-propio .bg-primario.relative{background:var(--tarjeta)}
+.tema-propio .vista em{color:var(--color-secundario)}
+.tema-propio .panel-link:hover{outline-color:var(--color-secundario)}
+.tema-propio .redTabs a,.tema-propio .redTabs button,.tema-propio .redTabs summary{background:var(--tarjeta);border:1px solid var(--borde);border-radius:var(--radio-boton)}
+.tema-propio .redTabs [aria-current]{background:var(--color-primario);color:var(--sobre-primario)}
+.tema-propio[data-letra=clasica] :is(h1,h2,h3){letter-spacing:-.01em}
+.tema-propio[data-letra=cartel] :is(h1,h2){letter-spacing:.01em;text-transform:uppercase}
+
+.perfil-portada{display:block;width:100%;height:clamp(140px,30vw,300px);object-fit:cover;background:var(--banda,var(--tarjeta));border-radius:var(--radio,22px)}
+.perfil-cabeza{display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 18px;padding:0 clamp(12px,3vw,24px)}
+.perfil-logo{flex:none;display:grid;place-items:center;overflow:hidden;width:clamp(84px,16vw,124px);aspect-ratio:1;margin-top:-44px;border:4px solid var(--fondo);border-radius:calc(var(--radio,22px) + 2px);background:var(--banda,var(--oro));color:var(--sobre-banda,#111216);font:700 36px/1 var(--font-jakarta),system-ui}
+.perfil-logo[data-imagen]{background:var(--tarjeta)}
+.perfil-logo[data-claro]{background:#f4f5f7}
+.perfil-logo[data-persona]{border-radius:50%}
+.perfil-logo img{width:100%;height:100%;object-fit:contain}
+.perfil-logo[data-persona] img{object-fit:cover}
+.perfil-datos{flex:1 1 220px;min-width:0;padding-top:12px;overflow-wrap:anywhere}
+.perfil-datos h1,.perfil-datos .nombre{font:700 clamp(25px,5vw,38px)/1.15 var(--font-jakarta),system-ui;letter-spacing:-.03em}
+.tema-propio[data-letra=clasica] .nombre{letter-spacing:-.01em}
+.tema-propio[data-letra=cartel] .nombre{letter-spacing:.01em;text-transform:uppercase}
+.perfil-datos .detalle{margin-top:4px;font-size:14px;font-weight:600;color:var(--color-secundario)}
+
+/* Perfil personal: contadores, acciones, pestañas y cuadrícula. */
+.perfil-enlace{font-weight:600;color:var(--color-secundario)}
+.perfil-cuentas{display:flex;gap:28px;margin:18px 0}
+.perfil-cuentas a{display:flex;gap:6px;min-height:44px;align-items:center;font-size:14px;color:var(--suave)}
+.perfil-cuentas b{font:700 18px/1 var(--font-jakarta),system-ui;color:var(--texto)}
+.perfil-acciones{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.perfil-acciones>:is(a,button),.perfil-acciones summary{flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid var(--borde);border-radius:var(--radio-boton,14px);background:var(--tarjeta);font:600 14px/1.2 var(--font-inter),system-ui;text-align:center;cursor:pointer}
+.perfil-acciones [data-principal]{background:var(--color-primario);border-color:var(--color-primario);color:var(--sobre-primario)}
+.perfil-acciones details{position:relative}
+.perfil-acciones summary{list-style:none}
+.perfil-acciones summary::-webkit-details-marker{display:none}
+.perfil-acciones details div{position:absolute;right:0;z-index:5;margin-top:6px;width:190px;border:1px solid var(--borde);border-radius:14px;background:var(--tarjeta);overflow:hidden}
+.perfil-acciones details button{display:block;width:100%;min-height:44px;padding:8px 16px;text-align:left;font-size:14px}
+.perfil-tabs{display:flex;border-bottom:1px solid var(--borde);margin-bottom:4px}
+.perfil-tabs a{flex:1;display:grid;place-items:center;min-height:48px;font-size:14px;font-weight:600;color:var(--suave)}
+.perfil-tabs a[aria-current]{color:var(--texto);box-shadow:inset 0 -3px var(--color-primario)}
+.perfil-tabs~*{margin-top:16px}
+.perfil-grilla{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.perfil-tabs~.perfil-grilla{margin-top:4px}
+.perfil-grilla a{position:relative;display:block;aspect-ratio:1;overflow:hidden;background:var(--tarjeta)}
+.perfil-grilla[data-tomas] a{aspect-ratio:9/16}
+.perfil-grilla :is(img,video){width:100%;height:100%;object-fit:cover}
+.perfil-grilla span{display:block;padding:10px;font-size:13px;color:var(--suave)}
+.perfil-grilla small{position:absolute;inset:auto 0 0;padding:22px 8px 8px;font-size:12px;font-weight:600;color:#fff;background:linear-gradient(transparent,rgb(11 12 14/.85))}
+div.perfil-portada{height:clamp(96px,16vw,150px)}
+.redSocial form button{flex-shrink:0;white-space:nowrap}
