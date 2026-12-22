@@ -29,6 +29,7 @@ export const metadata: Metadata = {
   appleWebApp: { title: "PulsoLook", statusBarStyle: "black" },
   openGraph: { type: "website", siteName: "PulsoLook", locale: "es_UY", title: "PulsoLook · El ritmo detrás de cada look", description: "Cursos, academias y comunidad de barbería, peluquería, colorimetría, uñas y estética.", images: [{ url: urlSitio(IMAGEN_COMPARTIR, env.NEXT_PUBLIC_SITIO_URL), width: 1200, height: 630 }] },
   twitter: { card: "summary_large_image" },
+  ...(env.GOOGLE_VERIFICACION && { verification: { google: env.GOOGLE_VERIFICACION } }),
 };
 export const viewport: Viewport = { themeColor: "#0B0C0E", colorScheme: "dark", viewportFit: "cover" };
 

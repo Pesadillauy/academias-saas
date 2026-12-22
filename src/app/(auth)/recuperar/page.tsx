@@ -4,7 +4,7 @@ import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { Campo, Input, Tarjeta } from "@/componentes/ui/basicos";
 
-export const metadata = { title: "Recuperar contraseña" };
+export const metadata = { title: "Recuperar contraseña", robots: { index: false } };
 
 export default async function Recuperar({ searchParams }: PageProps<"/recuperar">) {
   return (
