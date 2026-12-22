@@ -10,7 +10,8 @@ import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { despacharAvisos } from "@/servicios/avisos";
 import { avisar } from "@/servicios/correo";
-import { procesarUnaVez, type RegistroEventos } from "@/servicios/idempotencia";
+import { procesarUnaVez } from "@/servicios/idempotencia";
+import { registroEventos } from "@/servicios/webhooks";
 
 interface Orden { id: string; tipo: "curso" | "suscripcion" | "promocion" | "mentoria"; academia_id: string | null; moneda: string; monto_centavos: number; plan_id: string | null; curso_id: string | null }
 
@@ -99,37 +100,12 @@ export async function iniciarCheckout(entrada: { cursoId?: string; planId?: stri
   return urlPago;
 }
 
-/** Registro de eventos en `eventos_webhook` (unique proveedor + id de evento). */
-function registroEventos(proveedor: ProveedorPago, evento: EventoPago): RegistroEventos {
-  const db = crearClienteAdmin();
-  const fila = () => db.from("eventos_webhook");
-  return {
-    async registrar() {
-      const { data: nuevo, error } = await fila()
-        .upsert({ proveedor, id_evento_externo: evento.idEvento, tipo: evento.tipo, payload: evento.crudo as object }, { onConflict: "proveedor,id_evento_externo", ignoreDuplicates: true })
-        .select("id")
-        .maybeSingle();
-      if (error) throw new Error(error.message);
-      if (nuevo) return "nuevo";
-      const { data: previo, error: errPrevio } = await fila().select("procesado_en").eq("proveedor", proveedor).eq("id_evento_externo", evento.idEvento).single();
-      if (errPrevio) throw new Error(errPrevio.message);
-      return previo.procesado_en ? "procesado" : "pendiente";
-    },
-    async terminar(fallo) {
-      const { error } = await fila()
-        .update(fallo ? { error: fallo } : { procesado_en: new Date().toISOString(), error: null })
-        .eq("proveedor", proveedor).eq("id_evento_externo", evento.idEvento);
-      if (error) throw new Error(error.message);
-    },
-  };
-}
-
 /** Verifica la firma, normaliza el evento y lo aplica una sola vez. */
 export async function procesarWebhookPagos(proveedor: ProveedorPago, req: Request) {
   if((proveedor==="demo")!==(env.PROVEEDOR_PAGOS==="demo"))throw new Error("Proveedor no habilitado");
   const cuerpo = await req.text();
   const evento = await adaptadorPagos(proveedor).interpretarWebhook({ cuerpo, headers: req.headers, url: new URL(req.url) });
-  return procesarUnaVez(registroEventos(proveedor, evento), () => aplicarEvento(proveedor, evento));
+  return procesarUnaVez(registroEventos({ proveedor, id: evento.idEvento, tipo: evento.tipo, payload: evento.crudo }), () => aplicarEvento(proveedor, evento));
 }
 
 async function avisarCompra(ordenId: string) {

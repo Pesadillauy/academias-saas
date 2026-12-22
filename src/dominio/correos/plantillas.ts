@@ -3,6 +3,7 @@ export type DatosCorreo =
   | { tipo: "compra"; curso: string; monto: string; url: string }
   | { tipo: "mentoria"; para: "alumno" | "docente"; confirmada: boolean; con: string; cuando: string; url: string }
   | { tipo: "entrega"; aprobada: boolean; practica: string; feedback: string | null; url: string }
+  | { tipo: "pedido"; que: "pagado" | "enviado" | "devolucion" | "reembolsado"; para: "comprador" | "vendedor"; numero: number; tienda: string; vende: string; items: string[]; total: string; seguimiento: string | null; motivo: string | null; url: string }
   | { tipo: "ayuda"; url: string }
   | { tipo: "fundador"; academia: string; hasta: string; url: string };
 
@@ -21,6 +22,15 @@ function contenido(d: DatosCorreo): { asunto: string; titulo: string; parrafos: 
       return d.aprobada
         ? { asunto: `Aprobaron tu práctica: ${d.practica}`, titulo: "Práctica aprobada", parrafos: [d.practica, ...(d.feedback ? [`Tu docente escribió: ${d.feedback}`] : [])], boton: "Seguir el curso" }
         : { asunto: `Tu docente te pidió rehacer: ${d.practica}`, titulo: "Hay algo para mejorar", parrafos: [d.practica, ...(d.feedback ? [`Tu docente escribió: ${d.feedback}`] : []), "Cuando la tengas lista, subila de nuevo."], boton: "Volver a la práctica" };
+    case "pedido": {
+      const que = d.items.join("\n");
+      if (d.para === "vendedor") return d.que === "devolucion"
+        ? { asunto: `Pidieron la devolución del pedido ${d.numero}`, titulo: "Te pidieron una devolución", parrafos: [que, ...(d.motivo ? [`Motivo: ${d.motivo}`] : []), "Cuando recibas el producto, devolvé el dinero desde tu panel. Es un derecho de quien compra a distancia."], boton: "Ver el pedido" }
+        : { asunto: `Vendiste: pedido ${d.numero}`, titulo: "Tenés un pedido pago", parrafos: [que, `Total: ${d.total}`, "Preparalo, hacé tu factura a quien compró y marcalo como enviado."], boton: "Ver el pedido" };
+      if (d.que === "enviado") return { asunto: `Tu pedido ${d.numero} va en camino`, titulo: `${d.tienda} envió tu pedido`, parrafos: [que, ...(d.seguimiento ? [`Seguimiento: ${d.seguimiento}`] : [])], boton: "Ver mi pedido" };
+      if (d.que === "reembolsado") return { asunto: `Te devolvieron el dinero del pedido ${d.numero}`, titulo: "Devolución hecha", parrafos: [`Total: ${d.total}`, "Vuelve por el mismo medio de pago. Según tu tarjeta, puede tardar unos días en verse."], boton: "Ver mi pedido" };
+      return { asunto: `Tu pedido ${d.numero} en ${d.tienda} está confirmado`, titulo: "Compra confirmada", parrafos: [que, `Total: ${d.total}`, `Vende: ${d.vende}`, "Tenés 10 días corridos desde que lo recibís para arrepentirte y pedir tu dinero, sin dar motivos. Lo hacés desde tu pedido. No vale para productos a medida, perecederos, ni de higiene o salud que ya abriste."], boton: "Ver mi pedido" };
+    }
     case "ayuda":
       return { asunto: "PulsoLook te escribió", titulo: "Tenés un mensaje de PulsoLook", parrafos: ["Entrá para leerlo y responder."], boton: "Ver el mensaje" };
     case "fundador":

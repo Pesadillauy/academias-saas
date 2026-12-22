@@ -2,8 +2,10 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { mezclar } from "@/dominio/gustos";
+import type { EntregaTienda } from "@/dominio/pedidos";
 import type { EstadoVendedor, Producto, Vendedor } from "@/dominio/tienda";
 import { misGustos } from "@/lib/gustos";
+import { cobrosDePrueba } from "@/lib/env";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 export interface ProductoTarjeta extends Producto {
@@ -17,6 +19,18 @@ export const reglasTienda = cache(async (): Promise<{ recibe_vendedores: boolean
   const { data } = await (await crearClienteServidor()).rpc("reglas_tienda").maybeSingle();
   return data as { recibe_vendedores: boolean; comision_bps: number | null } | null;
 });
+
+/** Si quien mira puede pagar en PulsoLook: todos cuando está abierta, solo administración mientras se prueba. */
+export const compraDirecta = cache(async (): Promise<boolean> => (await (await crearClienteServidor()).rpc("compra_directa")).data === true);
+
+export interface TiendaConPago extends EntregaTienda { vendedor_id: string; razon_social: string; rut: string; domicilio: string; correo: string }
+/** De estas tiendas, las que ya pueden cobrar acá. */
+export async function tiendasConPago(ids: string[]): Promise<Map<string, TiendaConPago>> {
+  if (!ids.length) return new Map();
+  const { data } = await (await crearClienteServidor()).rpc("tiendas_con_pago", { p_vendedores: [...new Set(ids)] });
+  // Una cuenta conectada en modo de prueba no sirve para cobrar de verdad, ni al revés.
+  return new Map(((data ?? []) as (TiendaConPago & { prueba: boolean })[]).filter((t) => t.prueba === cobrosDePrueba).map((t) => [t.vendedor_id, t]));
+}
 
 export interface FiltrosTienda { rubro?: string; q?: string; vendedor?: string; limite?: number; excluir?: string }
 

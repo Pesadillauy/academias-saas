@@ -5,7 +5,7 @@ import { COOKIE_CUENTA, COOKIE_INVITACION } from "@/dominio/invitaciones";
 
 /** Quien arma la vista previa al compartir un enlace no guarda cookies: ve la página sin redirigir. */
 const VISTA_PREVIA = /WhatsApp|facebookexternalhit|Twitterbot|TelegramBot|LinkedInBot|Slackbot|Discordbot/i;
-const RUTAS_PRIVADAS = ["/comunidad", "/descubrir", "/trabajo", "/recetario", "/actividad", "/turnos", "/agenda", "/aula", "/mi-aprendizaje", "/panel", "/vender/", "/admin", "/cuenta", "/invitar", "/mentorias/"];
+const RUTAS_PRIVADAS = ["/comunidad", "/descubrir", "/trabajo", "/recetario", "/actividad", "/turnos", "/agenda", "/aula", "/mi-aprendizaje", "/panel", "/vender/", "/tienda/comprar", "/compras", "/admin", "/cuenta", "/invitar", "/mentorias/"];
 
 export async function proxy(request: NextRequest) {
   let respuesta = NextResponse.next({ request });

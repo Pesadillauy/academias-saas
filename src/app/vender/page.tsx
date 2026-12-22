@@ -7,7 +7,7 @@ import { BotonLink, Encabezado, Tarjeta, Vacio } from "@/componentes/ui/basicos"
 import { porcentaje, type Vendedor } from "@/dominio/tienda";
 import { metadatosPublicos } from "@/lib/seo";
 import { crearClienteServidor, usuarioActual } from "@/lib/supabase/servidor";
-import { reglasTienda, resultadosTienda, sumarResultados } from "@/lib/tienda";
+import { compraDirecta, reglasTienda, resultadosTienda, sumarResultados } from "@/lib/tienda";
 import "@/componentes/tienda/tienda.css";
 
 export const metadata: Metadata = metadatosPublicos({ titulo: "Vender en PulsoLook", descripcion: "Mostrá tu marca y tus productos a quienes trabajan en barbería, peluquería, color, uñas, estética y maquillaje. Publicar es gratis.", ruta: "/vender" });
@@ -19,7 +19,7 @@ export default async function Vender({ searchParams }: PageProps<"/vender">) {
 }
 
 async function Invitacion() {
-  const reglas = await reglasTienda();
+  const [reglas, directa] = await Promise.all([reglasTienda(), compraDirecta()]);
   return (
     <div className="vista ancha tienda">
       <h1>Vendé tus productos a gente del oficio</h1>
@@ -30,8 +30,8 @@ async function Invitacion() {
         <li><strong>3. Recibí consultas</strong>Te escriben con el producto que vieron, y en tu panel ves cuántas consultas generó cada uno.</li>
       </ol>
       <div className="tienda-vende mt-0!">
-        <div><h2>Cuánto cuesta</h2><p>Publicar es gratis, sin cuota fija. Hoy la compra la cerrás vos y no te cobramos nada por esas ventas. Cuando se pueda pagar adentro de PulsoLook, va a haber una comisión{reglas?.comision_bps != null ? ` del ${porcentaje(reglas.comision_bps)}` : ""} solo sobre lo que vendas por ahí.</p></div>
-        <Pronto>Compra directa: próximamente</Pronto>
+        <div><h2>Cuánto cuesta</h2>{directa ? <p>Publicar es gratis, sin cuota fija. Si te pagan en PulsoLook, el dinero entra directo a tu cuenta de Mercado Pago y nos queda una comisión{reglas?.comision_bps != null ? ` del ${porcentaje(reglas.comision_bps)}` : ""} de esa venta. Por lo que cierres por WhatsApp o en tu página no te cobramos nada.</p> : <p>Publicar es gratis, sin cuota fija. Hoy la compra la cerrás vos y no te cobramos nada por esas ventas. Cuando se pueda pagar adentro de PulsoLook, va a haber una comisión{reglas?.comision_bps != null ? ` del ${porcentaje(reglas.comision_bps)}` : ""} solo sobre lo que vendas por ahí.</p>}</div>
+        {!directa && <Pronto>Compra directa: próximamente</Pronto>}
       </div>
       <p className="mt-6">{!reglas?.recibe_vendedores ? "Por ahora no estamos sumando vendedores nuevos." : <Link className="boton" href="/vender/datos">Crear mi tienda</Link>}</p>
     </div>
