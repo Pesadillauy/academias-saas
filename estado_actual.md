@@ -46,8 +46,15 @@
 - Mensajes (`/mensajes`): bandeja y conversación con lo que falta leer, "Visto" y trabajos compartidos. Sigue haciendo falta que acepten la solicitud; al aceptar, pueden escribirse los dos. La conversación consulta cada 6 segundos.
 - Historias: aro apagado si ya se vio, reacciones, respuesta por mensaje, mantener apretado para frenar y lista de quién la miró (solo la ve quien publicó). Las destacadas se arman en `/perfil/editar/destacadas` y quedan en el perfil. Requiere `0020_mensajes_historias.sql`, prueba `supabase/tests/mensajes_historias.sql`.
 - Avisos en el celular con la página cerrada: se activan en `/perfil/editar/avisos` (invitan `/actividad` y `/mensajes`). La base llena `avisos_cola` y el servidor la vacía después de cada acción (`servicios/avisos.ts`, adaptador Web Push). Las claves de firma se crean solas la primera vez en `avisos_claves`: no borrarlas, dejaría a todos sin avisos. `public/sw.js` no guarda páginas. En iPhone hacen falta la instalación y iOS 16.4 o más. Requiere `0022_avisos_celular.sql`, prueba `supabase/tests/avisos_celular.sql`. Falta probarlo en un celular real.
+- Receta del look: cada trabajo puede llevar productos, medidas, pasos, tiempo y un consejo (`trabajos.receta`, forma en `dominio/receta.ts`). Se carga al publicar o después, desde los tres puntos. Lo que se sugiere anotar es un dato de cada rubro (`rubros.receta`); sin eso usa campos generales. `/recetario` reúne las de la comunidad, las guardadas (son los trabajos guardados que tienen receta) y las propias. "Publicar mi versión" copia la receta y da el crédito (`trabajos.basado_en`). Requiere `0036_recetas.sql`, prueba `supabase/tests/recetas.sql`.
 - La verificación profesional se pide en `/perfil/editar/verificacion`.
 - Prueba SQL: `supabase/tests/flujo_red.sql`.
+
+## Invitar amigos
+- `/invitar`: enlace propio, premios, insignias y quién llegó. `/invitacion/<código>` es la página que abre el enlace. Se entra desde Mi perfil y desde el panel docente.
+- Suma cuando la persona invitada publica un trabajo o termina un módulo (50 puntos), y cuando su academia publica un curso (200 más). Da insignias en el perfil (`badges` con criterio `invitaciones` o `invitaciones_academia`, los mínimos son datos) y 30 días en "Hacen crecer la comunidad", en Explorar. No mueve dinero ni comisiones; un premio con descuento queda a decidir por Agustín.
+- Contra trampas: solo cuentas nuevas con correo confirmado, una invitación por persona, variantes del mismo correo no cuentan y tampoco los navegadores donde ya entró una cuenta (cookie `pulso_cuenta`, la pone `proxy.ts`). `/admin/invitaciones` permite anular y descuenta los puntos.
+- Requiere `0030_invitaciones.sql`, prueba `supabase/tests/invitaciones.sql`.
 
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
