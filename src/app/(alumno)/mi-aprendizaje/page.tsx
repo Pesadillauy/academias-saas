@@ -11,16 +11,19 @@ export default async function MiAprendizaje() {
   const supabase = await crearClienteServidor();
   const { data: auth } = await supabase.auth.getUser();
   const uid = auth.user!.id;
-  const [{ data: ins }, { data: hechos }, { data: certs }, { data: badges }, { data: perfil }] = await Promise.all([
-    supabase.from("inscripciones").select("curso_id, completado_en, cursos(titulo, portada_url, academias(nombre), rubros(*), modulos(count))").eq("perfil_id", uid).eq("estado", "activa").order("creado_en", { ascending: false }),
+  const [{ data: ins }, { data: hechos }, { data: certs }, { data: badges }, { data: perfil }, { data: opinadas }] = await Promise.all([
+    supabase.from("inscripciones").select("curso_id, completado_en, cursos(titulo, slug, estado, portada_url, academias(nombre, slug), rubros(*), modulos(count))").eq("perfil_id", uid).eq("estado", "activa").order("creado_en", { ascending: false }),
     supabase.from("modulos_completados").select("curso_id").eq("perfil_id", uid),
     supabase.from("certificados").select("codigo, cursos(titulo)").eq("perfil_id", uid),
     supabase.from("perfil_badges").select("badges(nombre, icono_url)").eq("perfil_id", uid),
     supabase.from("perfiles").select("nombre, puntos_reputacion").eq("id", uid).single(),
+    supabase.from("resenas").select("curso_id").eq("perfil_id", uid),
   ]);
   const completados = new Map<string, number>();
   (hechos ?? []).forEach((h) => completados.set(h.curso_id, (completados.get(h.curso_id) ?? 0) + 1));
-  type Fila = { curso_id: string; completado_en: string | null; cursos: { titulo: string; portada_url: string | null; academias: { nombre: string }; rubros: { imagen_url?: string | null } | null; modulos: { count: number }[] } };
+  type Fila = { curso_id: string; completado_en: string | null; cursos: { titulo: string; slug: string; estado: string; portada_url: string | null; academias: { nombre: string; slug: string }; rubros: { imagen_url?: string | null } | null; modulos: { count: number }[] } };
+  const conOpinion = new Set((opinadas ?? []).map((o) => o.curso_id));
+  const porOpinar = ((ins ?? []) as unknown as Fila[]).filter((i) => i.cursos.estado === "publicado" && completados.has(i.curso_id) && !conOpinion.has(i.curso_id)).slice(0, 3);
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <Encabezado titulo={`Hola, ${perfil?.nombre ?? ""}`} subtitulo={`Tenés ${perfil?.puntos_reputacion ?? 0} puntos de reputación`} accion={<BotonLink href="/explorar" variante="secundario">Explorar más cursos</BotonLink>} />
@@ -51,6 +54,13 @@ export default async function MiAprendizaje() {
             );
           })}
         </div>
+      )}
+      {porOpinar.length > 0 && (
+        <section className="mt-10">
+          <h2 className="font-display text-xl font-semibold">¿Cómo te está yendo?</h2>
+          <p className="mt-1 text-sm text-suave">Tu opinión ayuda a otras personas a elegir.</p>
+          <ul className="mt-3 flex flex-wrap gap-2 text-sm">{porOpinar.map((i) => <li key={i.curso_id}><Link className="inline-flex min-h-11 items-center rounded-lg border border-borde bg-tarjeta px-4 font-medium" href={`/a/${i.cursos.academias.slug}/${i.cursos.slug}#opiniones`}>Opinar sobre {i.cursos.titulo}</Link></li>)}</ul>
+        </section>
       )}
       {((certs ?? []).length > 0 || (badges ?? []).length > 0) && (
         <section className="mt-10 grid gap-6 md:grid-cols-2">
