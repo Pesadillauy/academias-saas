@@ -32,4 +32,9 @@ describe("Mercado Pago en cuotas", () => {
     const ev = await pagosMercadoPago.interpretarWebhook({ cuerpo: JSON.stringify({ id: 1, type: "payment", data: { id: "9" } }), headers: new Headers(), url: new URL("https://x/wh") });
     expect(ev).toMatchObject({ tipo: "pago_aprobado", montoCentavos: 1500000, comisionProveedorCentavos: 90000 });
   });
+  it("en modo de prueba no manda el correo real de quien compra", async () => {
+    const f = responder({ id: "p1", init_point: "https://mp/p1" });
+    await pagosMercadoPago.crearCheckout({ ...item, compradorEmail: "real@ejemplo.com", modalidad: "unico" });
+    expect(String(f.mock.calls[0][1]?.body)).not.toContain("real@ejemplo.com");
+  });
 });
