@@ -11,10 +11,12 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { avisar } from "@/servicios/correo";
 import { procesarUnaVez, type RegistroEventos } from "@/servicios/idempotencia";
 
-interface Orden { id: string; tipo: "curso" | "suscripcion"; academia_id: string | null; moneda: string; monto_centavos: number; plan_id: string | null; curso_id: string | null }
+interface Orden { id: string; tipo: "curso" | "suscripcion" | "promocion"; academia_id: string | null; moneda: string; monto_centavos: number; plan_id: string | null; curso_id: string | null }
+
+export interface CompraPromocion { academiaId: string; cursoId: string | null; diarioCentavos: number; dias: number; moneda: string }
 
 /** Crea la orden (precio desde la DB) y devuelve la URL de pago del proveedor. */
-export async function iniciarCheckout(entrada: { cursoId?: string; planId?: string; academiaId?: string; visto: string }) {
+export async function iniciarCheckout(entrada: { cursoId?: string; planId?: string; academiaId?: string; promocion?: CompraPromocion; visto: string }) {
   const supabase = await crearClienteServidor();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error("Tenés que ingresar para comprar");
@@ -49,6 +51,16 @@ export async function iniciarCheckout(entrada: { cursoId?: string; planId?: stri
     orden = data as Orden;
     titulo = `Plan ${plan.nombre}`;
     intervalo = plan.intervalo;
+  } else if (entrada.promocion) {
+    const p = entrada.promocion;
+    precio = await precioCurso({ precio_centavos: p.diarioCentavos * p.dias, moneda: p.moneda });
+    if (firmaPrecio(precio.cobro) !== entrada.visto) throw new Error(revisar);
+    const { data, error } = await supabase.rpc("crear_orden_promocion", {
+      p_academia: p.academiaId, p_curso: p.cursoId, p_diario: p.diarioCentavos, p_dias: p.dias, p_proveedor: proveedorParaMoneda(p.moneda),
+    });
+    if (error) throw new Error(error.message);
+    orden = data as Orden;
+    titulo = `Publicidad por ${p.dias} días`;
   } else throw new Error("Nada para comprar");
 
   if(orden.moneda!==precio.base.moneda||orden.monto_centavos!==precio.base.centavos)throw new Error(revisar);

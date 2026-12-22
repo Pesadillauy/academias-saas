@@ -31,6 +31,12 @@
 - Correos de compra, corrección y Founder Pass; recuperar contraseña; SEO (sitemap, robots, Open Graph, JSON-LD).
 - Prueba SQL: `supabase/tests/lanzamiento.sql`.
 
+## Publicidad
+- `/panel/publicidad`: el docente promociona un curso o su academia eligiendo monto por día y duración. Quien paga más por día aparece antes; varias compras de lo mismo se suman. Es ingreso de la plataforma, no toca la billetera.
+- Las primeras academias con Founder Pass entran gratis al publicar su primer curso. Reglas y precios en `/admin/publicidad` (tabla `publicidad_config`).
+- `<Destacados />` (`componentes/publicidad`) muestra la franja. Requiere `0015_publicidad.sql`; sin ella no dibuja nada.
+- Prueba SQL: `supabase/tests/publicidad.sql`.
+
 ## Pendiente
 - Aplicar `0009_publicaciones.sql` en el Supabase de producción (no está confirmado).
 - Crear proyecto Supabase y aplicar `supabase/migrations/*` + `seed.sql`.
