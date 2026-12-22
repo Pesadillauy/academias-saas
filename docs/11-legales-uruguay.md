@@ -22,7 +22,7 @@ Si cambian los pesos de `dominio/gustos.ts` o del sorteo de publicidad, hay que 
 - Mínimo de 13 años. La ley no fija uno; es una decisión propia.
 
 ## Trámites que quedan
-1. **Datos de la empresa:** nombre o razón social, RUT, domicilio y correo. Hacen falta antes de vender de verdad.
+1. **Datos de la empresa:** nombre o razón social, RUT, domicilio y correo. Se cargan en `/admin/empresa` y hacen falta antes de vender de verdad.
 2. **Inscribir la base de datos en la URCDP:** gratis y en línea, con [Usuario gub.uy](https://www.gub.uy/tramites/inscripcion-bases-datos-personales). Plazo de 90 días desde que empieza la actividad ([Decreto 664/008](https://www.impo.com.uy/bases/decretos/664-2008)); después se actualiza cada trimestre si algo cambia.
 3. **Evaluación de impacto:** completar el borrador con los datos del titular y firmarla.
 4. **Bolsa de trabajo:** el [Decreto 137/016](https://impo.com.uy/bases/decretos/137-2016) obliga a registrarse a las agencias de empleo y no aclara si alcanza a una página de avisos. Hay que consultarlo con el Ministerio de Trabajo. Si dice que sí, el [registro](https://www.gub.uy/tramites/registro-agencias-empleo-privadas) es gratis, pero pide certificación de un escribano. Mientras tanto, nunca cobrarle a quien busca trabajo.

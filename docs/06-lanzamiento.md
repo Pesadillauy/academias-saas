@@ -48,7 +48,7 @@ La app envía: compra confirmada, práctica aprobada o a rehacer, y Founder Pass
 Las compras únicas admiten hasta 12 cuotas (`CUOTAS_MAXIMAS`). En Uruguay Mercado Pago solo las muestra si la cuenta que cobra tiene activado "Ofrecer cuotas sin interés" (Comisiones y cuotas, Checkout); si no, el cobro es siempre al contado. Está activado desde el 2026-12-22. El costo es de quien vende: 2,49 % que se suma al 4,99 % por cobro, y se descuenta de la venta. Quien compra no paga interés. Los planes se cobran todos los meses, sin cuotas.
 
 ## 8. Legales
-Textos en `src/contenido/legales.ts`, escritos según la ley uruguaya. Qué pide cada ley, cómo se cumple y qué trámites quedan: `docs/11-legales-uruguay.md`. `LEGAL_TITULAR`, `LEGAL_IDENTIFICACION`, `LEGAL_DOMICILIO` y `LEGAL_CORREO` completan los datos; mientras falte alguno, las páginas muestran "Versión preliminar". No vender de verdad sin esos datos.
+Textos en `src/contenido/legales.ts`, escritos según la ley uruguaya. Qué pide cada ley, cómo se cumple y qué trámites quedan: `docs/11-legales-uruguay.md`. Los datos de la empresa se cargan en `/admin/empresa`; mientras falten, las páginas muestran "Versión preliminar" y no se puede cobrar de verdad. Trámites y orden: `docs/14-empresa-y-facturacion.md`.
 
 Al cambiar un texto, actualizar `VERSION_LEGAL`. Si el cambio es importante, también `VERSION_ACEPTACION` (`src/lib/aceptacion.ts`): todas las personas vuelven a aceptar al entrar.
 

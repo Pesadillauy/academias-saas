@@ -5,7 +5,8 @@ import { firmaPrecio } from "@/dominio/local";
 import { adaptadorPagos, proveedorParaMoneda, type EventoPago, type ProveedorPago } from "@/adaptadores/pagos";
 import { calcularComision } from "@/dominio/comisiones/calcular";
 import { formatearMonto } from "@/dominio/dinero";
-import { env } from "@/lib/env";
+import { empresaCargada } from "@/lib/contacto";
+import { cobrosDePrueba, env } from "@/lib/env";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { despacharAvisos } from "@/servicios/avisos";
@@ -27,6 +28,8 @@ export async function iniciarCheckout(entrada: { cursoId?: string; planId?: stri
   const supabase = await crearClienteServidor();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error("Tenés que ingresar para comprar");
+  // La ley pide mostrar quién cobra: sin empresa cargada solo hay pagos de prueba.
+  if (!cobrosDePrueba && !(await empresaCargada())) throw new Error("Todavía no se puede pagar en PulsoLook. Volvé a intentarlo más adelante.");
 
   let orden: Orden;
   let precio:Awaited<ReturnType<typeof precioCurso>>;
