@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { comprarCurso, inscribirme } from "@/acciones/inscripciones";
+import {env} from "@/lib/env";
 import {precioCurso} from "@/lib/precios";
 import {firmaPrecio} from "@/dominio/local";
 import { precioTexto } from "@/componentes/catalogo/TarjetaCurso";
@@ -19,7 +20,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
   const supabase = await crearClienteServidor();
   const { data: c } = await supabase
     .from("cursos")
-    .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, estado, academias!inner(slug, nombre, tema, verificada), rubros(*), perfiles:instructor_id(nombre, avatar_url, puntos_reputacion)")
+    .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, emite_certificado, estado, academias!inner(slug, nombre, tema, verificada), rubros(*), perfiles:instructor_id(nombre, avatar_url, puntos_reputacion)")
     .eq("slug", slug)
     .eq("academias.slug", academia)
     .maybeSingle();
@@ -33,14 +34,15 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
   ]);
   const precio = ["pago_unico","pago_unico_o_suscripcion"].includes(c.modelo_acceso)?await precioCurso(c):null;
   const user = auth.user;
-  let inscripto = false;
+  let inscripto = false, porPlan=false;
   let tieneSuscripcion = false;
   if (user) {
     const [{ data: ins }, { data: sus }] = await Promise.all([
-      supabase.from("inscripciones").select("id").eq("curso_id", c.id).eq("perfil_id", user.id).eq("estado", "activa").maybeSingle(),
+      supabase.from("inscripciones").select("id,origen").eq("curso_id", c.id).eq("perfil_id", user.id).eq("estado", "activa").maybeSingle(),
       supabase.rpc("tiene_suscripcion_alumno_activa", { p_perfil: user.id }),
     ]);
-    inscripto = Boolean(ins);
+    porPlan=ins?.origen==="suscripcion";
+    inscripto = Boolean(ins)&&(!porPlan||Boolean(sus));
     tieneSuscripcion = Boolean(sus);
   }
   const ac = c.academias as unknown as { slug: string; nombre: string; tema: Tema; verificada: boolean };
@@ -71,7 +73,11 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
             {c.estado !== "publicado" && <p className="mt-3"><Etiqueta color="ambar">Vista previa: {c.estado.replace("_", " ")}</Etiqueta></p>}
           </div>
           <Tarjeta className="self-start p-5 text-texto">
-            <p className="text-2xl font-semibold">{precio?.texto??precioTexto(c)}</p>{precio?.cambio&&<a className="block mt-2 text-xs underline" target="_blank" rel="noreferrer" href="https://www.exchangerate-api.com">Cambio de referencia · ExchangeRate-API</a>}
+            {precio&&<p className="mb-2 text-sm font-semibold">Curso completo · Pago único</p>}<p className="text-2xl font-semibold">{precio?.texto??precioTexto(c)}</p>{precio?.cambio&&<a className="block mt-2 text-xs underline" target="_blank" rel="noreferrer" href="https://www.exchangerate-api.com">Cambio de referencia · ExchangeRate-API</a>}
+            {precio&&<div className="my-4 text-sm space-y-2">
+              {env.PROVEEDOR_PAGOS==="demo"&&<p>Pago de prueba. No se realizará ningún cargo.</p>}<p>Incluye todas las clases del curso. Sin mensualidad ni cargos por clase.</p>
+              {c.beneficios_compra?.length>0&&<><strong>Extras incluidos con la compra</strong><ul>{c.beneficios_compra.map((b:string,i:number)=><li key={i} className="mt-1 break-words">✓ {b}</li>)}</ul></>}
+            </div>}
             <div className="mt-4 space-y-2">
               <MensajeError mensaje={error} />
               {accion === "ir_al_aula" && <BotonLink href={`/aula/${c.id}`} className="w-full">Ir al aula</BotonLink>}
@@ -79,16 +85,16 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
               {accion === "inscribirse" && (
                 <form action={inscribirme}><input type="hidden" name="curso_id" value={c.id} /><input type="hidden" name="ruta" value={ruta} /><BotonEnvio className="w-full" textoCargando="Inscribiendo…">Empezar ahora</BotonEnvio></form>
               )}
-              {accion === "comprar" && (
-                <form action={comprarCurso}>{precio&&<input type="hidden" name="precio_visto" value={firmaPrecio(precio.cobro)} />}<input type="hidden" name="curso_id" value={c.id} /><input type="hidden" name="ruta" value={ruta} /><BotonEnvio className="w-full" textoCargando="Abriendo pago…">Comprar curso</BotonEnvio></form>
+              {(accion === "comprar"|| (user && c.modelo_acceso==="pago_unico_o_suscripcion" && (porPlan||accion==="inscribirse"))) && (
+                <form action={comprarCurso}>{precio&&<input type="hidden" name="precio_visto" value={firmaPrecio(precio.cobro)} />}<input type="hidden" name="curso_id" value={c.id} /><input type="hidden" name="ruta" value={ruta} /><BotonEnvio className="w-full" textoCargando="Abriendo pago…">{env.PROVEEDOR_PAGOS==="demo"?"Probar compra del curso completo":"Comprar curso completo"}</BotonEnvio></form>
               )}
               {(accion === "suscribirse" || (accion === "comprar" && c.modelo_acceso === "pago_unico_o_suscripcion")) && (
                 <BotonLink href="/planes" variante="secundario" className="w-full">Ver planes con catálogo incluido</BotonLink>
               )}
             </div>
             <ul className="mt-4 space-y-1 text-sm text-suave">
-              <li>• {modulos?.length ?? 0} módulos con desbloqueo por mérito</li>
-              <li>• Certificado verificable al completar</li>
+              <li>• {modulos?.length ?? 0} módulos · {c.desbloqueo_secuencial?"Avanzás al completar los requisitos":"Todas las clases disponibles desde el inicio"}</li>
+              {c.emite_certificado&&<li>• Certificado verificable al completar</li>}
               {(vivos?.length ?? 0) > 0 && <li>• Clases en vivo dentro del curso</li>}
             </ul>
           </Tarjeta>

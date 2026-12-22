@@ -2,7 +2,7 @@ import { AreaTexto, Campo, Input, Selector } from "@/componentes/ui/basicos";
 
 export interface RubroConCategorias { id: string; nombre: string; categorias: { id: string; nombre: string }[] }
 export interface ValoresCurso {
-  titulo?: string; slug?: string; subtitulo?: string | null; descripcion?: string | null; rubro_id?: string; categoria_id?: string | null;
+  beneficios_compra?:string[]; desbloqueo_secuencial?:boolean; titulo?: string; slug?: string; subtitulo?: string | null; descripcion?: string | null; rubro_id?: string; categoria_id?: string | null;
   nivel?: string; modelo_acceso?: string; precio_centavos?: number; moneda?: string; portada_url?: string | null;
 }
 
@@ -52,21 +52,30 @@ export function CamposCurso({ rubros, v = {} }: { rubros: RubroConCategorias[]; 
       <div className="grid gap-4 md:grid-cols-3">
         <Campo etiqueta="Cómo se accede">
           <Selector name="modelo_acceso" defaultValue={v.modelo_acceso ?? "pago_unico"}>
-            <option value="pago_unico">Compra única</option>
+            <option value="pago_unico">Curso completo · Pago único</option>
             <option value="suscripcion">Incluido en la suscripción</option>
             <option value="pago_unico_o_suscripcion">Compra o suscripción</option>
             <option value="gratis">Gratis</option>
           </Selector>
         </Campo>
-        <Campo etiqueta="Precio" ayuda="Solo para compra única.">
-          <Input name="precio" type="number" min={0} step="0.01" defaultValue={v.precio_centavos != null ? v.precio_centavos / 100 : ""} />
+        <Campo etiqueta="Precio del curso completo" ayuda="Un solo pago por todas las clases. Ejemplo: 20.000.">
+          <Input name="precio" inputMode="decimal" placeholder="20.000" defaultValue={v.precio_centavos != null ? v.precio_centavos / 100 : ""} />
         </Campo>
-        <Campo etiqueta="Moneda">
+        <Campo etiqueta="Moneda de venta" ayuda="El alumno ve su moneda automáticamente.">
           <Selector name="moneda" defaultValue={v.moneda ?? "USD"}>
             {["USD", "UYU", "ARS", "MXN"].map((m) => <option key={m}>{m}</option>)}
           </Selector>
         </Campo>
       </div>
+      <Campo etiqueta="Acceso a las clases" ayuda="Todas están incluidas. Elegí si se pueden abrir en cualquier orden.">
+        <Selector name="avance" defaultValue={v.desbloqueo_secuencial===false?"libre":"secuencial"}>
+         <option value="secuencial">Avance por mérito</option>
+         <option value="libre">Todas desde el primer día</option>
+        </Selector>
+      </Campo>
+      <Campo etiqueta="Beneficios de la compra completa" ayuda="Uno por línea, hasta 12. Solo para pago único. La academia se encarga de entregar los extras.">
+        <AreaTexto name="beneficios_compra" rows={4} maxLength={1850} defaultValue={v.beneficios_compra?.join("\n")||""} placeholder={"Guía de técnicas en PDF\nDevolución individual del trabajo final"}/>
+      </Campo>
       <Campo etiqueta="URL de portada">
         <Input name="portada_url" type="url" defaultValue={v.portada_url ?? ""} placeholder="https://…" />
       </Campo>

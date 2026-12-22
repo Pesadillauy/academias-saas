@@ -51,7 +51,7 @@ export default async function EditarCurso({
     supabase
       .from("cursos")
       .select(
-        "id, titulo, slug, subtitulo, descripcion, rubro_id, categoria_id, nivel, modelo_acceso, precio_centavos, moneda, portada_url, estado, academias(id, slug, nombre, verificada), modulos(id, orden, titulo, descripcion, es_vista_previa, video_asset_id, requisitos_modulo(id, tipo, titulo, obligatorio, puntos, orden, config, quiz_preguntas(id, enunciado, opciones, orden)))",
+        "id, titulo, slug, subtitulo, descripcion, rubro_id, categoria_id, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, portada_url, estado, academias(id, slug, nombre, verificada), modulos(id, orden, titulo, descripcion, es_vista_previa, video_asset_id, requisitos_modulo(id, tipo, titulo, obligatorio, puntos, orden, config, quiz_preguntas(id, enunciado, opciones, orden)))",
       )
       .eq("id", id)
       .maybeSingle(),

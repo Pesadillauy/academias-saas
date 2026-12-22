@@ -1,5 +1,6 @@
 "use server";
 
+import { beneficios,unidades } from "@/dominio/paquete";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -130,7 +131,9 @@ const esquemaCurso = z.object({
   categoria_id: z.string().optional().transform((v) => (v ? v : null)),
   nivel: z.enum(["inicial", "intermedio", "avanzado"]),
   modelo_acceso: z.enum(["gratis", "pago_unico", "suscripcion", "pago_unico_o_suscripcion"]),
-  precio: z.coerce.number().min(0, "El precio no puede ser negativo").default(0),
+  precio: z.string().default("").transform(unidades).refine(v=>Number.isFinite(v)&&v<=999999999,"Revisá el precio. Ejemplo válido: 20.000,00"),
+  beneficios_compra:z.string().default("").transform(beneficios).refine(lista=>lista.length<=12&&lista.every(t=>t.length<=150),"Agregá hasta 12 beneficios de 150 caracteres cada uno."),
+  avance:z.enum(["libre","secuencial"]).default("secuencial"),
   moneda: z.enum(["USD", "UYU", "ARS", "MXN"]),
   portada_url: urlOpcional,
 });
@@ -146,6 +149,8 @@ function filaCurso(d: z.infer<typeof esquemaCurso>) {
     categoria_id: d.categoria_id,
     nivel: d.nivel,
     modelo_acceso: d.modelo_acceso,
+    beneficios_compra:precio_centavos>0?d.beneficios_compra:[],
+    desbloqueo_secuencial:d.avance==="secuencial",
     precio_centavos,
     moneda: d.moneda,
     portada_url: d.portada_url,

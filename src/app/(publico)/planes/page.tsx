@@ -1,3 +1,4 @@
+import {env} from "@/lib/env";
 import { suscribirmePlan } from "@/acciones/inscripciones";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { Encabezado, MensajeError, Tarjeta } from "@/componentes/ui/basicos";
@@ -56,7 +57,7 @@ export default async function Planes({ searchParams }: PageProps<"/planes">) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
       <Encabezado titulo="Planes" subtitulo="Para aprender sin límites o para vender tus cursos pagando menos comisión." />
-      <MensajeError mensaje={typeof sp.error === "string" ? sp.error : undefined} />
+      {env.PROVEEDOR_PAGOS==="demo"&&<p className="my-3 text-sm">Pagos de prueba · No se realizará ningún cargo.</p>}<MensajeError mensaje={typeof sp.error === "string" ? sp.error : undefined} />
       {bloque("alumno", "Para alumnos", "Acceso al catálogo multi-rubro y a clases en vivo.")}
       {bloque("creador", "Para creadores y academias", "Más cursos, salas más grandes, grabación y menor comisión.")}
     </div>

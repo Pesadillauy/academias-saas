@@ -1,3 +1,4 @@
+import { monedaLocal } from "@/lib/precios";
 import { crearCurso } from "@/acciones/creador";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
@@ -7,6 +8,7 @@ import { Encabezado, Tarjeta } from "@/componentes/ui/basicos";
 
 export default async function NuevoCurso({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
+  const local=await monedaLocal();
   const { supabase, academia } = await contextoConAcademia(primerValor(sp.academia));
   const { data: rubros } = await supabase.from("rubros").select(SELECT_RUBROS).eq("activo", true).order("orden");
 
@@ -17,7 +19,7 @@ export default async function NuevoCurso({ searchParams }: { searchParams: Promi
       <Tarjeta className="p-6">
         <form action={crearCurso} className="space-y-6">
           <input type="hidden" name="academia_id" value={academia.id} />
-          <CamposCurso rubros={(rubros ?? []) as RubroConCategorias[]} />
+          <CamposCurso v={{moneda:["UYU","MXN","ARS"].includes(local)?local:"USD",desbloqueo_secuencial:false}} rubros={(rubros ?? []) as RubroConCategorias[]} />
           <BotonEnvio textoCargando="Creando…">Crear curso</BotonEnvio>
         </form>
       </Tarjeta>

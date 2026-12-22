@@ -1,4 +1,5 @@
 import "server-only";
+import {urlSitio} from "@/lib/rutas";
 import { precioCurso, precioPlan } from "@/lib/precios";
 import { firmaPrecio } from "@/dominio/local";
 import { adaptadorPagos, proveedorParaMoneda, type EventoPago, type ProveedorPago } from "@/adaptadores/pagos";
@@ -57,7 +58,7 @@ export async function iniciarCheckout(entrada: { cursoId?: string; planId?: stri
     orden={...orden,moneda:precio.cobro.moneda,monto_centavos:precio.cobro.centavos};
   }
   const proveedor = proveedorParaMoneda(orden.moneda);
-  const base = env.NEXT_PUBLIC_SITIO_URL;
+  const base = urlSitio("",env.NEXT_PUBLIC_SITIO_URL);
   const { idExterno, urlPago } = await adaptadorPagos(proveedor).crearCheckout({
     ordenId: orden.id, titulo, montoCentavos: orden.monto_centavos, moneda: orden.moneda, compradorEmail: auth.user.email,
     modalidad: orden.tipo === "suscripcion" ? "recurrente" : "unico", intervalo,
@@ -74,6 +75,7 @@ export async function iniciarCheckout(entrada: { cursoId?: string; planId?: stri
  * 2) aplica el efecto en una sola función SQL transaccional.
  */
 export async function procesarWebhookPagos(proveedor: ProveedorPago, req: Request) {
+  if((proveedor==="demo")!==(env.PROVEEDOR_PAGOS==="demo"))throw new Error("Proveedor no habilitado");
   const cuerpo = await req.text();
   const evento = await adaptadorPagos(proveedor).interpretarWebhook({ cuerpo, headers: req.headers, url: new URL(req.url) });
   const db = crearClienteAdmin();
@@ -100,8 +102,8 @@ export async function procesarWebhookPagos(proveedor: ProveedorPago, req: Reques
 async function aplicarEvento(proveedor: ProveedorPago, ev: EventoPago) {
   const db = crearClienteAdmin();
   if (ev.tipo === "pago_aprobado" && ev.ordenId) {
-    const { data: orden } = await db.from("ordenes").select("id, tipo, academia_id, moneda, monto_centavos").eq("id", ev.ordenId).single();
-    if (!orden) throw new Error("Orden inexistente");
+    const { data: orden } = await db.from("ordenes").select("id, tipo, academia_id, moneda, monto_centavos, proveedor").eq("id", ev.ordenId).single();
+    if (!orden || orden.proveedor!==proveedor) throw new Error("Orden no disponible para este proveedor");
     let bps = 0;
     if (orden.tipo === "curso" && orden.academia_id) {
       const { data: ac } = await db.from("academias").select("planes(comision_bps)").eq("id", orden.academia_id).single();

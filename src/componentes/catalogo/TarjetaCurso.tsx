@@ -12,7 +12,7 @@ export function precioTexto(c: Pick<CursoTarjeta, "modelo_acceso" | "precio_cent
 
 export async function PrecioVisible({curso}:{curso:Pick<CursoTarjeta,"modelo_acceso"|"precio_centavos"|"moneda">}){
   if(curso.modelo_acceso==="gratis"||curso.modelo_acceso==="suscripcion")return precioTexto(curso);
-  return (await precioCurso(curso)).texto;
+  return (await precioCurso(curso)).texto+" · Curso completo";
 }
 
 export function TarjetaCurso({ curso }: { curso: CursoTarjeta }) {

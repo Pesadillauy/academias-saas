@@ -10,7 +10,7 @@ export default async function CheckoutDemo({ searchParams }: PageProps<"/checkou
   if (env.PROVEEDOR_PAGOS !== "demo") redirect("/");
   const { orden } = await searchParams;
   const supabase = await crearClienteServidor();
-  const { data: o } = await supabase.from("ordenes").select("id, monto_centavos, moneda, estado").eq("id", String(orden)).single();
+  const { data: o } = await supabase.from("ordenes").select("id, monto_centavos, moneda, estado, tipo, beneficios_compra, cursos(titulo)").eq("id", String(orden)).single();
   if (!o) redirect("/");
 
 
@@ -19,6 +19,7 @@ export default async function CheckoutDemo({ searchParams }: PageProps<"/checkou
       <Tarjeta className="p-6 text-center">
         <p className="text-xs uppercase tracking-widest text-suave">Pasarela de prueba</p>
         <p className="mt-3 text-3xl font-semibold">{importe({ centavos: o.monto_centavos, moneda: o.moneda })}</p>
+        {o.tipo==="curso"&&<div className="my-4 space-y-2 text-left"><strong>{(o.cursos as unknown as {titulo:string})?.titulo}</strong><p>Curso completo · Pago único · Sin renovación</p><p>Incluye todas las clases</p>{o.beneficios_compra?.map((b:string,i:number)=><p key={i}>✓ {b}</p>)}</div>}
         <form action={pagarDemo} className="mt-6 grid gap-2">
           <input type="hidden" name="orden_id" value={o.id} />
           <Boton name="resultado" value="ok">Simular pago aprobado</Boton>
