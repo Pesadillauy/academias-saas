@@ -26,7 +26,14 @@ function entrar(d,a,paso=.09){d.querySelectorAll('.ln>span').forEach((s,i)=>{
  else T.fromTo(s,{yPercent:118},{yPercent:0,duration:.45,ease:E},a+i*paso)})}
 const MAXT={v:128,h:124,q:104,p:116,gh:68,gq:118,gv:96}[F];
 const anchoTx=()=>ancho?FW*.52-MX:FW-2*MX;
-function foto(sc,f,a,dur){f=img(f);const e=el(`<div class="fo" style="background-image:${url(f.n)};background-position:${(ancho?f.ph:null)||f.p||'50% 50%'};${f.o?`filter:brightness(${f.o})`:''}"></div>`,sc);
+// {clip,desde,n}: filmación en los verticales; en los demás formatos y en las imágenes queda la foto n
+const tomas=[];
+function foto(sc,f,a,dur){f=img(f);
+ if(f.clip&&alto&&!EST){const e=el(`<img class="fo" alt="" style="object-fit:cover;width:100%;height:100%;object-position:${f.cp||'50% 50%'};${f.o?`filter:brightness(${f.o})`:''}">`,sc),n=window.CLIPS[f.clip],de=Math.round((f.desde||0)*30);
+  if(de+Math.round(dur*30)>n)throw Error(`la filmación ${f.clip} no alcanza: ${(n/30-dur).toFixed(1)} s como máximo en "desde"`);
+  tomas.push({e,a,dur,ir:x=>`clips/${f.clip}/${1+de+Math.min(Math.round(dur*30)-1,Math.max(0,Math.floor((x-a)*30+.01)))}.jpg`});
+  T.fromTo(e,{scale:1},{scale:1.06,duration:dur,ease:'none'},a);return e}
+ const e=el(`<div class="fo" style="background-image:${url(f.n)};background-position:${(ancho?f.ph:null)||f.p||'50% 50%'};${f.o?`filter:brightness(${f.o})`:''}"></div>`,sc);
  const z=f.z||1.12;if(!EST)T.fromTo(e,{scale:f.sale?z:1.0,xPercent:0},{scale:f.sale?1:z,duration:dur,ease:'none'},a);return e}
 const ESC={
  foto(s,a,d){const sc=el(`<section class="sc"></section>`),l=ancho?'bajo':(s.lugar||'bajo');foto(sc,s.foto,a,d);
@@ -149,7 +156,7 @@ P.escenas.forEach((s,i)=>{const d=(s.pulsos||4)*B,sc=ESC[s.tipo](s,t,d),ult=i===
  t+=d});
 st.append(hojaSvg);T.set({},{},t);
 window.INFO={duracion:t,cortes};
-T.time(t).time(0);window.seek=x=>{T.time(x)};
+T.time(t).time(0);window.seek=x=>{T.time(x);return Promise.all(tomas.filter(c=>x>=c.a-.02&&x<c.a+c.dur+.02).map(c=>{c.e.src=c.ir(x);return c.e.decode()}))};
 const us=new Set([...document.querySelectorAll('[style*="fotos/"]')].map(e=>e.style.backgroundImage.match(/"(.+?)"/)[1]));
 await Promise.all([...us].map(u=>{const i=new Image();i.src=u;return i.decode()}));
 })();
