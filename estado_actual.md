@@ -50,7 +50,7 @@
 - Prueba SQL: `supabase/tests/publicidad.sql`.
 
 ## Publicación
-- Página: https://noxpory.com/academias. **Fusionar en `main` publica solo** desde el 2026-12-22: el servicio `academias` de Railway sigue la rama `main` de este repo. Antes tenía el repo sin rama y no se enteraba de los cambios. No usar `railway up`: publica por fuera de `main`.
+- Página: https://noxpory.com/academias. **Fusionar en `main` publica solo** desde el 2026-12-22: el servicio `academias` de Railway sigue la rama `main` de este repo. Necesita la rama guardada en el servicio y acceso de la app de GitHub de Railway a este repo. Si un cambio no aparece en Deployments, publicar el último commit de `main` desde Railway y revisar esas dos cosas. No usar `railway up`: publica por fuera de `main`.
 - Migraciones `0001` a `0016` aplicadas en producción y anotadas en `supabase_migrations.schema_migrations` (la `0011` no existe). Verificado el 2026-12-22.
 - Las migraciones nuevas de `supabase/migrations` se aplican solas en cada publicación (`scripts/predeploy.sh`). `DATABASE_URL` se corrigió el 2026-12-22 y usa el Session pooler de Supabase; el registro del deploy tiene que decir `[migrar] Base al día.` Si no logra conectar, publica igual y solo avisa ahí.
 
