@@ -56,7 +56,8 @@
 
 ## Pendiente
 **Ahora**
-- Probados en la página: ingreso, inscripción, quiz, publicar trabajo e historia (queda pendiente de revisión), entrega de práctica con foto y su corrección. Falta: videos, mensajes, verificación, compra, billetera, retiros, publicidad y vivos.
+- Probados en la página el 2026-12-22: ingreso, inscripción, quiz, bloqueo de módulos, entrega con foto y su corrección, publicar trabajo e historia, historia aprobada visible para otra cuenta, mensajes con permiso previo, y programar y cancelar un vivo. Falta: tocar Aprobar en `/admin`, videos, verificación, compra, billetera, retiros, publicidad y transmitir un vivo.
+- Antes de abrir al público, cambiar la clave de las cuentas `@demo.com` o borrarlas: está en este repo público, y `CARGAR_DEMO=1` las vuelve a crear en cada publicación.
 
 **Más adelante**
 - Dominio `pulsolook.com`, correo (Resend y DNS), WhatsApp y datos legales. Los textos legales son borradores y los tiene que revisar un abogado. Ver `docs/06-lanzamiento.md`.
