@@ -1,0 +1,140 @@
+import Link from "next/link";
+import { elegirPlusFundador, pagarPromocion } from "@/acciones/publicidad";
+import { Avisos } from "@/componentes/creador/Avisos";
+import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
+import { contextoConAcademia, primerValor } from "@/componentes/creador/contexto";
+import { Boton, BotonLink, Campo, Encabezado, Etiqueta, Input, MensajeError, Selector, Tarjeta, Vacio } from "@/componentes/ui/basicos";
+import { firmaPrecio, importe } from "@/dominio/local";
+import { aCentavos, puestoEstimado, quedanLugares, type Lugar } from "@/dominio/publicidad";
+import { env } from "@/lib/env";
+import { precioCurso } from "@/lib/precios";
+import { reglasPublicidad } from "@/lib/publicidad";
+
+export const metadata = { title: "Publicidad" };
+
+interface Fila { id: string; curso_id: string | null; origen: "pago" | "fundador"; monto_diario_centavos: number | null; estado: string; termina_en: string | null; cursos: { titulo: string } | null }
+const fecha = (f: string) => new Date(f).toLocaleDateString("es-UY", { dateStyle: "long", timeZone: "America/Montevideo" });
+
+export default async function PublicidadPanel({ searchParams }: PageProps<"/panel/publicidad">) {
+  const sp = await searchParams;
+  const { supabase, academia, academias } = await contextoConAcademia(primerValor(sp.academia));
+  const reglas = await reglasPublicidad();
+  const encabezado = <><Encabezado titulo="Publicidad" subtitulo="Mostrá tu curso o tu academia en la página principal. Quien paga más por día aparece primero." /><Avisos sp={sp} /></>;
+  if (!reglas) return <>{encabezado}<Vacio titulo="La publicidad todavía no está disponible" texto="Estamos terminando de activarla." /></>;
+
+  const [{ data: cs }, { data: ps }, { data: lg }] = await Promise.all([
+    supabase.from("cursos").select("id, titulo").eq("academia_id", academia.id).eq("estado", "publicado").order("titulo"),
+    supabase.from("promociones").select("id, curso_id, origen, monto_diario_centavos, estado, termina_en, cursos(titulo)").eq("academia_id", academia.id).neq("estado", "pendiente").order("creado_en", { ascending: false }).limit(50),
+    supabase.rpc("puja_publicidad"),
+  ]);
+  const cursos = (cs ?? []) as { id: string; titulo: string }[];
+  const lugares = ((lg ?? []) as Lugar[]).map((l) => ({ ...l, peso: Number(l.peso) }));
+  const ahora = new Date().getTime();
+  const filas = ((ps ?? []) as unknown as Fila[]).map((p) => ({ ...p, vigente: p.estado === "activa" && Date.parse(p.termina_en!) > ahora }));
+  const plus = filas.find((p) => p.origen === "fundador" && p.vigente);
+  const $ = (centavos: number) => importe({ centavos: Number(centavos), moneda: reglas.moneda });
+  const propietario = academia.rol === "propietario";
+
+  const pedido = primerValor(sp.curso);
+  const cursoId = cursos.find((c) => c.id === pedido)?.id ?? null;
+  const objetivo = { academia_id: academia.id, curso_id: cursoId };
+  const titulo = cursos.find((c) => c.id === cursoId)?.titulo ?? academia.nombre;
+  const diario = sp.diario === undefined ? null : aCentavos(primerValor(sp.diario)!);
+  const dias = Number(primerValor(sp.dias));
+  const problema = sp.diario === undefined ? null
+    : diario === null || diario < reglas.minimo_diario_centavos || diario > reglas.maximo_diario_centavos ? `El monto por día va de ${$(reglas.minimo_diario_centavos)} a ${$(reglas.maximo_diario_centavos)}.`
+    : !Number.isInteger(dias) || dias < reglas.dias_minimos || dias > reglas.dias_maximos ? `La duración va de ${reglas.dias_minimos} a ${reglas.dias_maximos} días.`
+    : !quedanLugares(lugares, reglas, objetivo) ? "No quedan lugares libres por ahora. Probá más adelante." : null;
+  const precio = diario !== null && !problema ? await precioCurso({ precio_centavos: diario * dias, moneda: reglas.moneda }) : null;
+  const primero = lugares[0];
+  const opciones = <>{cursos.map((c) => <option key={c.id} value={c.id}>Curso: {c.titulo}</option>)}<option value="academia">Mi academia: {academia.nombre}</option></>;
+
+  return (
+    <>
+      {encabezado}
+      {academias.length > 1 && (
+        <div className="mb-6 flex flex-wrap gap-2">
+          {academias.map((a) => <Link key={a.id} href={`/panel/publicidad?academia=${a.id}`} aria-current={a.id === academia.id ? "page" : undefined} className={`rounded-full border px-3 py-1 text-sm ${a.id === academia.id ? "border-primario bg-primario text-sobre-primario" : "border-borde"}`}>{a.nombre}</Link>)}
+        </div>
+      )}
+
+      {plus && (
+        <Tarjeta className="mb-6 p-5">
+          <p className="font-semibold text-oro">Tu lugar gratis por ser de los primeros</p>
+          <p className="mt-1 text-sm text-suave">Aparecés promocionado sin pagar hasta el {fecha(plus.termina_en!)}. Cuenta como si pagaras {$(reglas.fundador_equivale_centavos)} por día. Si se venden todos los lugares, los pagos tienen prioridad.</p>
+          {propietario && (
+            <form action={elegirPlusFundador} className="mt-4 flex flex-wrap items-end gap-3">
+              <input type="hidden" name="academia" value={academia.id} />
+              <div className="min-w-0 flex-1"><Campo etiqueta="Qué se muestra"><Selector key={plus.curso_id} name="curso" defaultValue={plus.curso_id ?? "academia"}>{opciones}</Selector></Campo></div>
+              <BotonEnvio variante="secundario">Guardar</BotonEnvio>
+            </form>
+          )}
+        </Tarjeta>
+      )}
+
+      {cursos.length === 0 ? <Vacio titulo="Primero publicá un curso" texto="Cuando tengas un curso publicado vas a poder promocionarlo." accion={<BotonLink href={`/panel/cursos?academia=${academia.id}`}>Ir a mis cursos</BotonLink>} />
+        : !reglas.venta_activa ? <Vacio titulo="La venta de publicidad está pausada" texto="Lo que ya está activo se sigue mostrando hasta su fecha." />
+        : !propietario ? <Vacio titulo="Solo quien es propietario de la academia puede pagar publicidad" />
+        : (
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Tarjeta className="p-5">
+              <h2 className="font-semibold">{precio ? "Cambiar" : "Promocionar"}</h2>
+              <form method="get" className="mt-4 space-y-4">
+                <input type="hidden" name="academia" value={academia.id} />
+                <Campo etiqueta="Qué querés promocionar"><Selector name="curso" defaultValue={cursoId ?? (pedido === "academia" ? "academia" : cursos[0].id)}>{opciones}</Selector></Campo>
+                <Campo etiqueta={`Cuánto pagás por día (${reglas.moneda})`} ayuda={primero?.academia_id === academia.id ? `Hoy ya tenés el primer lugar, con ${$(primero.peso)} por día.` : primero ? `Hoy el primer lugar vale ${$(primero.peso)} por día. Con más que eso aparecés primero.` : "Hoy no hay nadie promocionado: con el mínimo aparecés primero."}>
+                  <Input name="diario" inputMode="decimal" required defaultValue={primerValor(sp.diario) ?? String(reglas.minimo_diario_centavos / 100)} />
+                </Campo>
+                <Campo etiqueta="Cuántos días" ayuda={`De ${reglas.dias_minimos} a ${reglas.dias_maximos} días.`}>
+                  <Input name="dias" type="number" required min={reglas.dias_minimos} max={reglas.dias_maximos} defaultValue={primerValor(sp.dias) ?? Math.min(Math.max(7, reglas.dias_minimos), reglas.dias_maximos)} />
+                </Campo>
+                <MensajeError mensaje={problema} />
+                <Boton variante={precio ? "secundario" : "primario"} className="w-full">Ver puesto y total</Boton>
+              </form>
+            </Tarjeta>
+
+            {precio && diario !== null && (
+              <Tarjeta className="order-first p-5 lg:order-none">
+                <h2 className="font-semibold">Revisá y pagá</h2>
+                <p className="mt-4 text-3xl font-semibold">Puesto {puestoEstimado(lugares, objetivo, diario)}</p>
+                <p className="mt-1 text-sm text-suave">Es el puesto de hoy. Puede bajar si otra persona paga más por día.</p>
+                <dl className="mt-4 divide-y divide-borde text-sm">
+                  <div className="flex justify-between gap-4 py-2"><dt className="text-suave">Se muestra</dt><dd className="min-w-0 break-words text-right font-medium">{titulo}</dd></div>
+                  <div className="flex justify-between gap-4 py-2"><dt className="text-suave">Duración</dt><dd className="text-right font-medium">{dias} días desde que se confirma el pago</dd></div>
+                  <div className="flex justify-between gap-4 py-2"><dt className="text-suave">Total</dt><dd className="text-right font-medium">{precio.texto}</dd></div>
+                </dl>
+                <p className="mt-3 text-sm text-suave">Se paga una sola vez y no se renueva. No se descuenta de tu billetera.</p>
+                <form action={pagarPromocion} className="mt-4">
+                  <input type="hidden" name="academia" value={academia.id} />
+                  <input type="hidden" name="curso" value={cursoId ?? "academia"} />
+                  <input type="hidden" name="diario_centavos" value={diario} />
+                  <input type="hidden" name="dias" value={dias} />
+                  <input type="hidden" name="moneda" value={reglas.moneda} />
+                  <input type="hidden" name="precio_visto" value={firmaPrecio(precio.cobro)} />
+                  <BotonEnvio className="w-full" textoCargando="Abriendo el pago…">Pagar {importe(precio.cobro)}</BotonEnvio>
+                </form>
+                {env.PROVEEDOR_PAGOS === "demo" && <p className="mt-3 text-sm font-medium">Modo de prueba: no se cobra dinero real.</p>}
+              </Tarjeta>
+            )}
+          </div>
+        )}
+
+      <h2 className="mb-3 mt-10 font-semibold">Tus promociones</h2>
+      <div className="space-y-2">
+        {filas.length === 0 && <Vacio titulo="Todavía no promocionaste nada" />}
+        {filas.map((p) => {
+          const puesto = p.vigente && lugares.find((l) => l.academia_id === academia.id && l.curso_id === p.curso_id)?.posicion;
+          return (
+            <Tarjeta key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+              <div className="min-w-0">
+                <p className="break-words font-medium">{p.cursos?.titulo ?? academia.nombre}</p>
+                <p className="text-suave">{p.origen === "fundador" ? "Gratis por ser de los primeros" : `${$(p.monto_diario_centavos!)} por día`}{p.termina_en && ` · hasta el ${fecha(p.termina_en)}`}</p>
+              </div>
+              {puesto ? <Etiqueta color="verde">Puesto {puesto}</Etiqueta> : <Etiqueta>{p.vigente ? "Sin lugar hoy" : p.estado === "retirada" ? "Retirada" : p.estado === "reembolsada" ? "Reembolsada" : "Terminada"}</Etiqueta>}
+            </Tarjeta>
+          );
+        })}
+      </div>
+    </>
+  );
+}
