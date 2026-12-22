@@ -22,8 +22,10 @@ export async function listarDesafios(db: SupabaseClient, limite = 60): Promise<D
 /** Quién ganó cada uno, con la foto firmada. Solo con cuenta: sin ella la base no devuelve trabajos. */
 export async function ganadores(db: SupabaseClient, desafios: string[]): Promise<Map<string, Ganador>> {
   if (!desafios.length) return new Map();
-  const { data } = await db.from("desafio_participaciones").select("desafio,trabajo,autor,votos,perfiles(nombre)").in("desafio", desafios).eq("puesto", 1).gt("votos", 0)
+  // El vínculo va con nombre: los votos también unen participaciones con personas.
+  const { data, error } = await db.from("desafio_participaciones").select("desafio,trabajo,autor,votos,perfiles!desafio_participaciones_autor_fkey(nombre)").in("desafio", desafios).eq("puesto", 1).gt("votos", 0)
     .returns<{ desafio: string; trabajo: string; autor: string; votos: number; perfiles: { nombre: string } | null }[]>();
+  if (error) console.error("[desafios]", error.message);
   if (!data?.length) return new Map();
   const { data: fotos } = await db.storage.from("trabajos").createSignedUrls(data.map((g) => `${g.autor}/${g.trabajo}.webp`), 3600);
   return new Map(data.map((g, i) => [g.desafio, { desafio: g.desafio, trabajo: g.trabajo, autor: g.autor, votos: g.votos, nombre: g.perfiles?.nombre || "Miembro", foto: fotos?.[i]?.signedUrl || null }]));

@@ -57,7 +57,7 @@ export async function paginaMuro(db: SupabaseClient, yo: string, f: FiltroMuro, 
     firmarFotos(db, lista),
     recetasDe(db, lista.map((t) => t.id)),
     db.from("cursos").select("rubro_id").eq("estado", "publicado").in("rubro_id", lista.flatMap((t) => t.rubro_id ?? [])),
-    db.from("desafio_participaciones").select("trabajo,puesto,votos,desafios(id,titulo,estado)").in("trabajo", lista.map((t) => t.id)).eq("descalificada", false).returns<EnDesafio[]>(),
+    db.from("desafio_participaciones").select("trabajo,puesto,votos,desafios!desafio_participaciones_desafio_fkey(id,titulo,estado)").in("trabajo", lista.map((t) => t.id)).eq("descalificada", false).returns<EnDesafio[]>(),
   ]);
   const conCursos = new Set((cursos ?? []).map((c) => c.rubro_id));
   const ahora = Date.now();

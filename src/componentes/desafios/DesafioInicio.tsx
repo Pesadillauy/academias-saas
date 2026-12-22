@@ -38,7 +38,7 @@ export async function DesafioInicio({ db, uid }: { db: SupabaseClient; uid: stri
 
 /** Desafíos que ganó una persona, para su perfil. */
 export async function DesafiosGanados({ db, persona }: { db: SupabaseClient; persona: string }) {
-  const { data } = await db.from("desafio_participaciones").select("trabajo,desafios(id,titulo)").eq("autor", persona).eq("puesto", 1).gt("votos", 0)
+  const { data } = await db.from("desafio_participaciones").select("trabajo,desafios!desafio_participaciones_desafio_fkey(id,titulo)").eq("autor", persona).eq("puesto", 1).gt("votos", 0)
     .order("creado", { ascending: false }).limit(5).returns<{ trabajo: string; desafios: { id: string; titulo: string } | null }[]>();
   if (!data?.length) return null;
   return <ul className="desafios-ganados" aria-label="Desafíos ganados">{data.map((g) => g.desafios && <li key={g.trabajo}><Link href={"/desafios/" + g.desafios.id}><Icono n="trofeo" t={16} />Ganó «{g.desafios.titulo}»</Link></li>)}</ul>;
