@@ -36,7 +36,7 @@ async function enviar(celular: Celular & { id: string }, aviso: AvisoCelular) {
 }
 
 type Tomado = AvisoPendiente & Celular & { celular: string };
-async function vaciarCola() {
+export async function vaciarCola() {
   try {
     for (let vuelta = 0; vuelta < 20; vuelta++) {
       const { data, error } = await crearClienteAdmin().rpc("avisos_tomar");

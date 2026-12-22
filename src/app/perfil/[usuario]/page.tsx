@@ -2,6 +2,7 @@ import Link from "next/link";
 import {notFound,redirect} from "next/navigation";
 import {crearClienteServidor} from "@/lib/supabase/servidor";
 import {relacion} from "@/acciones/red";
+import {Denunciar} from "@/componentes/cuidado/Denunciar";
 import {SELECT_TARJETA,type CursoTarjeta} from "@/lib/tipos";
 import {GrillaCursos} from "@/componentes/catalogo/TarjetaCurso";
 import {CabeceraPerfil} from "@/componentes/tema/CabeceraPerfil";
@@ -15,6 +16,7 @@ import {enlacesRedes,vitrinaInstagram} from "@/dominio/redes";
 import {BotonTurno} from "@/componentes/turnos/BotonTurno";
 import {enlaceReserva} from "@/lib/turnos";
 import {Avatar} from "@/componentes/ui/Avatar";
+import {DesafiosGanados} from "@/componentes/desafios/DesafioInicio";
 import {Destacadas} from "@/componentes/red/Historias";
 import {TarjetaMentoria} from "@/componentes/mentoria/TarjetaMentoria";
 import "@/componentes/mentoria/mentoria.css";
@@ -60,12 +62,13 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  {p.bio&&<p>{p.bio}</p>}
  <Insignias perfil={p.id}/>
  {lugares?.some(l=>l.academias)&&<ul className="perfil-lugares" aria-label="Academias">{lugares.map(({academias:a})=>a&&<li key={a.slug}><Link href={"/a/"+a.slug}><Avatar nombre={a.nombre} foto={foto(a.logo_url)}/>{a.nombre}</Link></li>)}</ul>}
+ <DesafiosGanados db={db} persona={p.id}/>
  {!mio&&<BotonTurno href={reserva}/>}
  <Redes enlaces={enlaces} verLocal={local&&ruta+"?vista=local"}/>
  <div className="perfil-cuentas">{secciones.includes("trabajos")&&<Link href={ruta+"?vista=trabajos"}><b>{trabajos.count??0}</b>trabajos</Link>}<Link href={ruta+"?vista=seguidores"}><b>{seguidores.count??0}</b>seguidores</Link><Link href={ruta+"?vista=seguidos"}><b>{seguidos.count??0}</b>seguidos</Link></div>
  {mio?<div className="perfil-acciones"><Link href="/perfil/editar">Editar perfil</Link><Link href="/perfil/editar/estilo">Cambiar estilo</Link><Link href="/perfil/editar/redes">Redes y local</Link><Link href="/agenda">Turnos</Link><Link href={ruta+"?vista=guardados"}>Guardados</Link></div>:<form action={relacion} className="perfil-acciones">
  <input name="destino" type="hidden" value={p.id}/><button data-principal={estado.data?undefined:""} name="accion" value={estado.data?"dejar":"seguir"}>{estado.data?"Dejar de seguir":"Seguir"}</button><Link href={"/mensajes?con="+p.id}>Mensaje</Link>
- <details><summary>Más</summary><div><button name="accion" value="denunciar">Denunciar perfil</button><button name="accion" value="bloquear">Bloquear</button></div></details></form>}
+ <details><summary>Más</summary><div><Denunciar texto="Denunciar perfil" tipo="perfil" id={p.id} persona={{id:p.id,nombre:p.nombre||"Miembro"}}/><button name="accion" value="bloquear">Bloquear</button></div></details></form>}
  {mentoria&&!mio&&<TarjetaMentoria oferta={mentoria} compacta/>}
  <Destacadas uid={user.id} perfil={p.id}/>
  <nav className="perfil-tabs" aria-label="Contenido del perfil">{pestanas.map(([k,nombre])=><Link key={k} aria-current={vista===k?"page":undefined} href={ruta+"?vista="+k}>{nombre}</Link>)}</nav>

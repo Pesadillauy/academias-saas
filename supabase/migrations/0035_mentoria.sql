@@ -95,14 +95,15 @@ end $$;
 revoke execute on function public.guardar_mentoria(uuid, boolean, text, int, bigint, text) from public, anon;
 grant execute on function public.guardar_mentoria(uuid, boolean, text, int, bigint, text) to authenticated;
 
--- Se vende si está activa, la academia funciona y el docente sigue en el equipo.
+-- Se vende si está activa, la academia funciona y el docente sigue en el equipo y sin suspensión.
 create function public.mentoria_vigente(p_mentoria uuid)
 returns boolean language sql stable security definer set search_path = public as $$
   select exists (
     select 1 from mentorias m
       join academias a on a.id = m.academia_id and a.estado = 'activa'
       join academia_miembros e on e.academia_id = m.academia_id and e.perfil_id = m.docente_id and e.rol in ('propietario', 'instructor')
-     where m.id = p_mentoria and m.activa)
+     where m.id = p_mentoria and m.activa
+       and not exists (select 1 from suspensiones s where s.perfil = m.docente_id and s.hasta > now()))
 $$;
 revoke execute on function public.mentoria_vigente(uuid) from public;
 grant execute on function public.mentoria_vigente(uuid) to anon, authenticated, service_role;
@@ -163,6 +164,7 @@ begin
   if auth.uid() is null then raise exception 'No autenticado'; end if;
   select * into m from mentorias where id = p_mentoria;
   if not found or not mentoria_vigente(p_mentoria) or not red_visible(m.docente_id) then raise exception 'Esta mentoría no está disponible'; end if;
+  if not puede_participar() then raise exception 'Tu cuenta no puede reservar en este momento'; end if;
   if m.docente_id = auth.uid() then raise exception 'No podés reservar tu propia mentoría'; end if;
   -- Una reserva sin pagar por persona: elegir otro horario suelta el anterior.
   perform pg_advisory_xact_lock(hashtextextended('mentoria:' || auth.uid(), 0));

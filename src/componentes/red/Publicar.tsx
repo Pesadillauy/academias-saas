@@ -9,6 +9,7 @@ import { SelectorMusica } from "@/componentes/red/Musica";
 import { CamposReceta } from "@/componentes/trabajo/CamposReceta";
 import { SugerirPersonas } from "@/componentes/trabajo/SugerirPersonas";
 import { Avatar } from "@/componentes/ui/Avatar";
+import { PERSONAS } from "@/dominio/cuidado";
 import { Icono } from "@/componentes/ui/Icono";
 import { guiaReceta, normalizarReceta, recetaVacia, resumenReceta, type GuiaReceta, type Receta } from "@/dominio/receta";
 import { buscarPista } from "@/lib/pistas";
@@ -20,18 +21,20 @@ const FORMATOS: { id: Formato; nombre: string; ayuda: string; boton: string }[] 
   { id: "historia", nombre: "Historia", ayuda: "Una foto o un video que se ve durante 24 horas.", boton: "Publicar historia" },
   { id: "toma", nombre: "Toma", ayuda: "Un video corto de tu técnica.", boton: "Publicar toma" },
 ];
-const VACIO = { texto: "", rubro: "", musica: "", lugar: "", enlace: "", etiqueta: "", publico: "comunidad" };
+const VACIO = { texto: "", rubro: "", musica: "", lugar: "", enlace: "", etiqueta: "", publico: "comunidad", personas: "" };
 const MAX_FOTOS = 10;
 interface Medio { archivo: File; vista: string }
 const mb = (n: number) => Math.floor(n / 1048576);
 
 /** Editor único para trabajos, historias y tomas. `abrir` llega de ?publicar= en la URL. */
-export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, repetir, barra = true }: {
+export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, repetir, barra = true, desafio }: {
   nombre: string; foto?: string | null; rubros: { slug: string; nombre: string; guia?: GuiaReceta }[]; rubro?: string;
   /** Música y lugar en los trabajos: necesitan la migración 0014. */
   extras: boolean; abrir?: string; barra?: boolean;
   /** Receta de otro trabajo con la que se empieza. */
   repetir?: { id: string; nombre: string; rubro: string; receta: Receta };
+  /** Lo que se publique queda participando de este desafío: solo trabajos. */
+  desafio?: string;
 }) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const selector = useRef<HTMLInputElement>(null);
@@ -81,10 +84,10 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, repe
   useEffect(() => { conArchivo.current = !!archivo; }, [archivo]);
   useEffect(() => {
     if (!abrir || dialogo.current?.open) return;
-    setFormato(abrir === "historia" || abrir === "toma" ? abrir : "trabajo");
+    setFormato(!desafio && (abrir === "historia" || abrir === "toma") ? abrir : "trabajo");
     dialogo.current?.showModal();
-    if (abrir === "historia" && !conArchivo.current) setCamara("directa");
-  }, [abrir]);
+    if (abrir === "historia" && !desafio && !conArchivo.current) setCamara("directa");
+  }, [abrir, desafio]);
   useEffect(() => {
     if (panel !== "lugar" || d.lugar.trim().length < 2) return;
     const corte = new AbortController();
@@ -148,6 +151,7 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, repe
     setEstado("abriendo");
     try {
       if (f.type.startsWith("video/")) {
+        if (desafio) return setError("Al desafío se presentan fotos.");
         const max = await limiteVideo();
         if (!["video/mp4", "video/webm", "video/quicktime"].includes(f.type)) return setError("Ese formato de video no se puede usar. Elegí un MP4, MOV o WebM.");
         if (f.size > max) return setError(`Ese video pesa ${Math.ceil(f.size / 1048576)} MB y el máximo es ${mb(max)} MB. Recortalo y volvé a elegirlo.`);
@@ -177,6 +181,7 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, repe
     e.preventDefault();
     if (!archivo) return setError(formato === "toma" ? "Falta elegir el video." : "Falta elegir la foto.");
     if (formato === "trabajo" && rubros.length && !d.rubro) return setError("Elegí el rubro, así lo encuentra quien trabaja en lo mismo.");
+    if (!d.personas) return setError(video ? "Elegí quién aparece en el video." : "Elegí quién aparece en la foto.");
     setError("");
     setEstado("enviando");
     const id = crypto.randomUUID();
@@ -207,6 +212,7 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, repe
         if (lista) f.set("receta", JSON.stringify(lista));
         if (lista && base) f.set("basado_en", base.id);
         f.set("fotos", String(medios.length));
+        if (desafio) f.set("desafio", desafio);
         f.set("archivo", medios[0].archivo);
       } else f.set("archivo", archivo);
       const r: Resultado = await (formato === "trabajo" ? publicarTrabajo(f) : publicarMedio(f));
@@ -240,14 +246,14 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, repe
             <div className="editor-listo" role="status">
               {vista && (video ? <video src={vista} muted playsInline /> : <img src={vista} alt="" />)}
               <p>{listo}</p>
-              <div><button type="button" className="boton" onClick={() => dialogo.current?.close()}>Ver la comunidad</button><button type="button" className="boton-2" onClick={otra}>Publicar otra</button></div>
+              <div><button type="button" className="boton" onClick={() => dialogo.current?.close()}>{desafio ? "Ver el desafío" : "Ver la comunidad"}</button>{!desafio && <button type="button" className="boton-2" onClick={otra}>Publicar otra</button>}</div>
             </div>
           ) : (
             <form onSubmit={enviar}>
               <div className="editor-foto">
-                <div className="formatos" role="group" aria-label="Formato">
+                {!desafio && <div className="formatos" role="group" aria-label="Formato">
                   {FORMATOS.map((f) => <button key={f.id} type="button" aria-pressed={formato === f.id} onClick={() => elegirFormato(f.id)}>{f.nombre}</button>)}
-                </div>
+                </div>}
                 <p className="ayuda">{actual.ayuda}</p>
                 <label className={"lienzo" + (formato === "trabajo" ? "" : " vertical") + (encima ? " encima" : "")}
                   onDragOver={(e) => { e.preventDefault(); setEncima(true); }} onDragLeave={() => setEncima(false)}
@@ -318,7 +324,14 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, repe
                   <fieldset><legend>Quién la ve</legend><div className="fichas">
                     {[["comunidad", "Toda la comunidad"], ["seguidores", "Solo mis seguidores"]].map(([k, t]) => <button key={k} type="button" aria-pressed={d.publico === k} onClick={() => cambiar("publico")(k)}>{t}</button>)}
                   </div></fieldset>
-                  <label className="permiso"><input type="checkbox" required checked={permiso} onChange={(e) => setPermiso(e.target.checked)} />Tengo permiso de quien aparece para publicar este material.</label>
+                </>}
+                <fieldset><legend>¿Quién aparece?</legend><div className="fichas">
+                  {PERSONAS.map(([k, t]) => <button key={k} type="button" aria-pressed={d.personas === k} onClick={() => { cambiar("personas")(k); setPermiso(false); setError(""); }}>{t}</button>)}
+                </div></fieldset>
+                {d.personas === "adulto" && <label className="permiso"><input type="checkbox" required checked={permiso} onChange={(e) => setPermiso(e.target.checked)} />Le pregunté y me dio permiso para publicarlo acá.</label>}
+                {d.personas === "menor" && <>
+                  <label className="permiso"><input type="checkbox" required checked={permiso} onChange={(e) => setPermiso(e.target.checked)} />Tengo la autorización escrita de su madre, padre o tutor, y no puse su nombre ni su escuela.</label>
+                  <p className="menor-aviso">Lo revisamos antes de mostrarlo y no se muestra el lugar. Si podés, elegí una foto donde no se le vea la cara.</p>
                 </>}
               </div>
               <footer>

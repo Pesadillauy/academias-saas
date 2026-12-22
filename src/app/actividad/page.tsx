@@ -4,6 +4,7 @@ import { ActivarAvisos } from "@/componentes/avisos/ActivarAvisos";
 import { BotonSeguir } from "@/componentes/trabajo/BotonSeguir";
 import { Leida } from "@/componentes/trabajo/Leida";
 import { Avatar } from "@/componentes/ui/Avatar";
+import { Icono } from "@/componentes/ui/Icono";
 import { agruparAvisos, quienes, rutaTurno, tramo, type Aviso, type GrupoAvisos } from "@/dominio/actividad";
 import { PUNTOS_ACADEMIA, PUNTOS_PERSONA } from "@/dominio/invitaciones";
 import { haceCuanto } from "@/dominio/fecha";
@@ -16,7 +17,7 @@ type Fila = { id: string; tipo: Aviso["tipo"]; actor: string; trabajo: string | 
 
 const detalleTurno = (t: NonNullable<Fila["turnos"]>) => { const zona = t.turnos_agendas?.zona ?? "America/Montevideo"; return `${t.servicio}, ${nombreDia(diaDe(t.inicia, zona), true)} a las ${horaDe(t.inicia, zona)}`; };
 
-function frase(g: GrupoAvisos) {
+function frase(g: GrupoAvisos): React.ReactNode {
   const texto = g.texto && `: ${g.texto}`;
   switch (g.tipo) {
     case "gusta": return g.otras ? " le dieron me gusta a tu trabajo." : " le dio me gusta a tu trabajo.";
@@ -24,6 +25,7 @@ function frase(g: GrupoAvisos) {
     case "respuesta": return <> respondió tu comentario{texto}</>;
     case "mencion": return <> te mencionó{texto || " en su trabajo."}</>;
     case "seguidor": return " empezó a seguirte.";
+    case "desafio": return " Tu trabajo fue el más votado.";
     case "turno_nuevo": return <> reservó un turno{texto}</>;
     case "turno_pedido": return <> pidió un turno{texto}</>;
     case "turno_liberado": return <> canceló su turno{texto}</>;
@@ -47,9 +49,10 @@ export default async function Actividad() {
   const grupos = agruparAvisos(filas.map((f) => ({ ...f, nombre: f.perfiles?.nombre || "Miembro", foto: f.perfiles?.avatar_url ?? null, texto: f.turnos ? detalleTurno(f.turnos) : (f.respuestas?.texto ?? f.reaccion) })));
   const autores = new Map(filas.flatMap((f) => (f.trabajo && f.trabajos ? [[f.trabajo, f.trabajos.autor] as const] : [])));
   const trabajos = [...autores];
-  const [{ data: urls }, { data: sigo }] = await Promise.all([
+  const [{ data: urls }, { data: sigo }, { count: ayuda }] = await Promise.all([
     trabajos.length ? db.storage.from("trabajos").createSignedUrls(trabajos.map(([id, autor]) => `${autor}/${id}.webp`), 3600) : Promise.resolve({ data: [] }),
     db.from("red_seguidores").select("destino").eq("actor", user.id),
+    db.from("ayuda_pedidos").select("id", { count: "exact", head: true }).eq("perfil", user.id).eq("leido", false),
   ]);
   const fotos = new Map(trabajos.map(([id], i) => [id, urls?.[i]?.signedUrl]));
   const seguidos = new Set((sigo ?? []).map((s) => s.destino));
@@ -58,6 +61,7 @@ export default async function Actividad() {
     <section className="vista actividad">
       <Leida hay={filas.some((f) => !f.leido)} />
       <h1>Actividad</h1>
+      {!!ayuda && <Link className="panel-link" href="/ayuda/pedidos">{ayuda === 1 ? "Tenés un mensaje de PulsoLook" : `Tenés ${ayuda} mensajes de PulsoLook`}</Link>}
       <ActivarAvisos invitacion />
       {error ? <p role="alert">No pudimos cargar tu actividad. Volvé a intentarlo en unos minutos.</p>
         : !grupos.length && <div className="feed-aviso"><h2>Todavía no hay actividad</h2><p>Cuando alguien te siga, comente o le guste un trabajo tuyo, lo vas a ver acá.</p><Link className="primary-link" href="/?publicar=trabajo">Publicar un trabajo</Link></div>}
@@ -70,8 +74,9 @@ export default async function Actividad() {
               const foto = g.trabajo ? fotos.get(g.trabajo) : undefined;
               return (
                 <li key={g.id} data-nueva={!g.leido || undefined}>
-                  <Link className="quien" href={"/perfil/" + g.actor} aria-label={"Perfil de " + g.nombre}><Avatar nombre={g.nombre} foto={g.foto} t={44} /></Link>
-                  <Link className="que" href={g.tipo.startsWith("turno") ? rutaTurno(g.tipo) : g.trabajo ? "/trabajo/" + g.trabajo : g.tipo.startsWith("invitado") ? "/invitar" : "/perfil/" + g.actor}><p><strong>{quienes(g)}</strong>{frase(g)} <time dateTime={g.creado}>{haceCuanto(g.creado, ahora)}</time></p></Link>
+                  {g.tipo === "desafio" ? <span className="premio"><Icono n="trofeo" t={22} /></span>
+                    : <Link className="quien" href={"/perfil/" + g.actor} aria-label={"Perfil de " + g.nombre}><Avatar nombre={g.nombre} foto={g.foto} t={44} /></Link>}
+                  <Link className="que" href={g.tipo.startsWith("turno") ? rutaTurno(g.tipo) : g.trabajo ? "/trabajo/" + g.trabajo : g.tipo.startsWith("invitado") ? "/invitar" : "/perfil/" + g.actor}><p><strong>{g.tipo === "desafio" ? "¡Ganaste el desafío!" : quienes(g)}</strong>{frase(g)} <time dateTime={g.creado}>{haceCuanto(g.creado, ahora)}</time></p></Link>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {foto ? <Link href={"/trabajo/" + g.trabajo} tabIndex={-1} aria-hidden><img src={foto} alt="" loading="lazy" /></Link>
                     : g.tipo === "seguidor" && <BotonSeguir destino={g.actor} sigo={seguidos.has(g.actor)} />}

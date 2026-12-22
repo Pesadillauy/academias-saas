@@ -120,6 +120,17 @@ set local role authenticated;
 select pg_temp.soy('b');
 select pg_temp.es(mentoria_cancelar((select id from mentoria_reservas where orden_id = :'o2')), 'por_devolver', 'o pide la devolución');
 
+-- Una suspensión frena las reservas nuevas de los dos lados.
+reset role;
+insert into suspensiones (perfil, hasta, motivo) values ('00000000-0000-0000-0000-00000000000a', now() + interval '1 day', 'prueba');
+select pg_temp.es(mentoria_vigente(:'m')::text, 'false', 'docente suspendido no vende');
+update suspensiones set perfil = '00000000-0000-0000-0000-00000000000b';
+set local role authenticated;
+select pg_temp.soy('b');
+select pg_temp.falla(format($$select crear_orden_mentoria(%L, (select inicia_en from mentoria_huecos(%L) limit 1), 'demo')$$, :'m', :'m'), 'reservar con la cuenta suspendida');
+reset role;
+delete from suspensiones;
+
 -- Un bloqueo entre los dos cierra la agenda.
 reset role;
 insert into red_bloqueos (actor, destino) values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-00000000000b');

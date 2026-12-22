@@ -50,6 +50,13 @@
 - La verificación profesional se pide en `/perfil/editar/verificacion`.
 - Prueba SQL: `supabase/tests/flujo_red.sql`.
 
+## Desafío de la semana
+- `/desafios` y `/desafios/[id]`: administración propone una consigna para un rubro o para todos, la gente presenta un trabajo (nuevo o ya publicado) y vota. Puede haber varios a la vez. El inicio muestra el que más le interesa a cada persona.
+- Votos: 3 por persona, en trabajos distintos, nunca en el propio, con cuenta de al menos un día. Los números no se ven hasta el final y los trabajos salen en un orden distinto para cada persona. Todo lo valida la base (`desafio_votar`).
+- Cierre: el servidor lo revisa cada 5 minutos (`servicios/desafios.ts`) y publica solo. Si los votos dudosos cambiarían al ganador, o hay una denuncia sin resolver sobre su trabajo, espera en `/admin/desafios`, donde se anulan votos, se deja fuera un trabajo y se publica. Empate: gana quien se presentó primero.
+- Premio: una semana en el inicio, marca en el trabajo, reconocimiento en el perfil y aviso. Un premio con plata o descuentos lo decide Agustín.
+- La migración deja seis desafíos cargados hasta el 24/1/2027; después hay que programar más. Requiere `0033_desafios.sql`, prueba `supabase/tests/desafios.sql`.
+
 ## Invitar amigos
 - `/invitar`: enlace propio, premios, insignias y quién llegó. `/invitacion/<código>` es la página que abre el enlace. Se entra desde Mi perfil y desde el panel docente.
 - Suma cuando la persona invitada publica un trabajo o termina un módulo (50 puntos), y cuando su academia publica un curso (200 más). Da insignias en el perfil (`badges` con criterio `invitaciones` o `invitaciones_academia`, los mínimos son datos) y 30 días en "Hacen crecer la comunidad", en Explorar. No mueve dinero ni comisiones; un premio con descuento queda a decidir por Agustín.
@@ -62,6 +69,20 @@
 - Recomendaciones: las escribe quien enseña en una academia donde la persona está inscripta, abriendo su enlace. Se ven cuando ella las acepta.
 - El PDF (`servicios/curriculum-pdf.tsx`, `@react-pdf/renderer`) saca los emojis y los alfabetos no latinos: la letra no los trae.
 - Requiere `0040_curriculum.sql`, prueba `supabase/tests/curriculum.sql`. Otras partes piden el código con `miCodigoCurriculum()` (`lib/curriculum.ts`).
+
+## Cuidado de la comunidad
+- **Denunciar** (`componentes/cuidado/Denunciar.tsx`): trabajos, historias, tomas, comentarios, perfiles, mensajes, opiniones, academias y cursos. Sumar algo denunciable es agregar una fila en `denuncia_tipos` y el botón. Un trabajo, historia o toma se esconde solo con una denuncia de "aparece un menor" o con 3 personas distintas, hasta que administración lo mira. Lo ya revisado sin falta no se vuelve a esconder.
+- `/admin/cuidado`: no hacer nada, retirar, y suspender 7 días, 30 días o sin fecha. A la persona le llega el motivo a `/ayuda/pedidos` y puede responder ahí. Suspendida no publica, comenta ni escribe; conserva cursos y compras.
+- **Bloquear** vale para los dos lados. Lo que se construya nuevo entre personas tiene que usar `hay_bloqueo(a, b)` (con sesión responde solo si una de las dos es quien pregunta) y `puede_participar()`.
+- **Permiso de imagen**: al publicar se elige quién aparece. Con otra persona adulta se confirma su permiso. Con un menor se confirma la autorización de su madre, padre o tutor, no se guarda el lugar y no se ve hasta que administración lo aprueba.
+- Todo lo que lea `trabajos` con la clave de servicio tiene que filtrar `estado = 'visible'`: ahí no actúan las reglas de la base.
+- Un trabajo retirado sale del desafío de la semana (`0045_desafios_cuidado.sql`).
+- Requiere `0028_cuidado.sql`, prueba `supabase/tests/cuidado.sql`.
+
+## Ayuda y reclamos
+- `/ayuda` (preguntas en `src/contenido/ayuda.ts`), `/ayuda/pedir` (con o sin cuenta) y `/ayuda/pedidos`. Se responde desde `/admin/ayuda`; sin cuenta, la respuesta va por correo y necesita Resend.
+- La devolución se pide sobre una compra y administración ve si entró en el plazo legal y cuánto avanzó. La plata se devuelve a mano desde Mercado Pago; el webhook cierra el acceso y lo descuenta.
+- Sin decidir por Agustín: política propia de devoluciones, más allá del plazo legal. Falta probar en producción un reclamo completo y el correo.
 
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.

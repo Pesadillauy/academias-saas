@@ -1,8 +1,8 @@
 import { rutaTurno, type TipoAviso } from "./actividad";
 import { PUNTOS_ACADEMIA, PUNTOS_PERSONA } from "./invitaciones";
 
-export type TipoAvisoCelular = TipoAviso | "mensaje" | "solicitud" | "aceptada" | `mentoria_${"reservada" | "cambiada" | "cancelada" | "sin_horario" | "devolucion"}`;
-export interface AvisoPendiente { tipo: TipoAvisoCelular; actor: string; nombre: string; trabajo: string | null; texto: string | null }
+export type TipoAvisoCelular = TipoAviso | "mensaje" | "solicitud" | "aceptada" | "ayuda" | "gestion" | `mentoria_${"reservada" | "cambiada" | "cancelada" | "sin_horario" | "devolucion"}`;
+export interface AvisoPendiente { tipo: TipoAvisoCelular; actor: string | null; nombre: string; trabajo: string | null; texto: string | null }
 /** `tema`: un aviso nuevo del mismo tema reemplaza al anterior en vez de amontonarse. */
 export interface AvisoCelular { titulo: string; cuerpo: string; ruta: string; tema: string }
 
@@ -35,8 +35,12 @@ export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendien
     case "comentario": return { ...conTexto("comentó tu trabajo"), ...deTrabajo };
     case "respuesta": return { ...conTexto("respondió tu comentario"), ...deTrabajo };
     case "mencion": return { ...conTexto("te mencionó"), ...deTrabajo };
+    case "desafio": return { titulo: "¡Ganaste el desafío!", cuerpo: "Tu trabajo fue el más votado.", ...deTrabajo };
     case "gusta": return { titulo: "PulsoLook", cuerpo: `A ${quien} le gusta tu trabajo`, ...deTrabajo };
     case "reaccion": return { titulo: "PulsoLook", cuerpo: `${quien} reaccionó ${texto ?? ""} a tu historia`.replace("  ", " "), ruta: "/actividad", tema: "reaccion-" + actor };
+    // Los manda PulsoLook, no otra persona.
+    case "ayuda": return { titulo: "PulsoLook", cuerpo: texto ?? "Tenés un mensaje", ruta: "/ayuda/pedidos", tema: "ayuda" };
+    case "gestion": return { titulo: "Administración", cuerpo: texto ?? "Hay algo para revisar", ruta: "/admin/cuidado", tema: "gestion" };
     case "turno_nuevo": return deTurno(`${quien} reservó un turno`);
     case "turno_pedido": return deTurno(`${quien} pidió un turno`);
     case "turno_liberado": return deTurno(`${quien} canceló su turno`);
