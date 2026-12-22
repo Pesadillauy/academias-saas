@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { porcentajeComision } from "@/dominio/planes/limites";
 import { enlaceWhatsapp } from "@/lib/contacto";
 import { env } from "@/lib/env";
+import { reglasPublicidad } from "@/lib/publicidad";
 import { diasRetencion, planesCreador } from "@/lib/planes";
 import { conBase } from "@/lib/rutas";
 import { metadatosPublicos } from "@/lib/seo";
@@ -14,7 +15,7 @@ export const metadata = metadatosPublicos({ titulo: "Founder Pass: 3 meses sin c
 
 export default async function Fundadores() {
   if (env.FOUNDER_PASS !== "1") redirect("/planes");
-  const [usuario, planes] = await Promise.all([usuarioActual(), planesCreador()]);
+  const [usuario, planes, publicidad] = await Promise.all([usuarioActual(), planesCreador(), reglasPublicidad()]);
   const inicial = planes[0];
   const comision = inicial ? porcentajeComision(inicial) : null;
   const alta = usuario ? "/panel/academia/nueva" : "/registro?siguiente=/panel/academia/nueva";
@@ -45,6 +46,7 @@ export default async function Fundadores() {
           <div><dt>Clases en vivo</dt><dd>Transmitís desde el celular a los alumnos de tu curso, con chat y sin instalar nada.</dd></div>
           <div><dt>Tu marca</dt><dd>Una vitrina con tu logo, tus colores y un enlace propio para compartir en tus redes.</dd></div>
           <div><dt>Cobros en un solo lugar</dt><dd>Ves cada venta, la comisión que se descontó y lo que te queda disponible para retirar.</dd></div>
+          {publicidad && publicidad.fundadores_cupo > 0 && <div><dt>Publicidad gratis para los primeros</dt><dd>Las primeras {publicidad.fundadores_cupo} academias que publiquen un curso aparecen promocionadas {publicidad.fundadores_dias} días sin pagar.</dd></div>}
         </dl>
       </section>
 

@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
 import { Reintentar } from "@/componentes/comun/Reintentar";
 import { Historias } from "@/componentes/red/Historias";
+import { Destacados } from "@/componentes/publicidad/Destacados";
 import { listarRubros } from "@/lib/catalogo";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
@@ -34,6 +36,7 @@ export default async function Descubrir({ searchParams }: PageProps<"/descubrir"
       <FiltroRubros rubros={rubros} actual={rubro?.slug} enlace={(r) => enlace(r)} />
       {!!personas?.length && <nav className="personas" aria-label="Personas">{personas.map((p) => <Link key={p.id} href={"/perfil/" + p.id}><strong>{p.nombre || "Miembro"}</strong>{p.oficio && <small>{p.oficio}</small>}</Link>)}</nav>}
       {!q && !rubro && pagina === 1 && user && <Historias uid={user.id} modo="tomas" />}
+      {!q && pagina === 1 && <Suspense fallback={null}><Destacados rubro={rubro?.slug} /></Suspense>}
       {error ? <div className="feed-aviso" role="alert"><h2>No pudimos cargar los trabajos</h2><p>Puede ser tu conexión o algo pasajero de nuestro lado.</p><Reintentar /></div>
         : lista.length ? (
           <div className="cuadricula">

@@ -36,7 +36,8 @@ export default async function CursosPanel({ searchParams }: { searchParams: Prom
       ) : (
         <div className="space-y-3">
           {cursos.map((c) => (
-            <Link key={c.id} href={`/panel/cursos/${c.id}`}>
+            <div key={c.id}>
+            <Link href={`/panel/cursos/${c.id}`}>
               <Tarjeta className="flex flex-wrap items-center justify-between gap-3 p-4 transition hover:border-stone-400">
                 <div className="flex min-w-0 items-center gap-4">
                   {(c.portada_url || c.rubros?.imagen_url) && (
@@ -54,6 +55,8 @@ export default async function CursosPanel({ searchParams }: { searchParams: Prom
                 <Etiqueta color={ESTADOS[c.estado].color}>{ESTADOS[c.estado].texto}</Etiqueta>
               </Tarjeta>
             </Link>
+            {c.estado === "publicado" && <Link href={`/panel/publicidad?academia=${academia.id}&curso=${c.id}`} className="ml-4 inline-flex min-h-11 items-center text-sm underline">Promocionar este curso</Link>}
+            </div>
           ))}
         </div>
       )}

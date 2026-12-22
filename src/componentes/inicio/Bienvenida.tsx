@@ -1,7 +1,9 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { GrillaCursos } from "@/componentes/catalogo/TarjetaCurso";
 import { Muestra } from "@/componentes/landing/InicioAcademia";
 import { Presentacion } from "@/componentes/marca/Presentacion";
+import { Destacados } from "@/componentes/publicidad/Destacados";
 import { buscarCursos, listarRubros } from "@/lib/catalogo";
 import { env } from "@/lib/env";
 import { conBase } from "@/lib/rutas";
@@ -20,6 +22,7 @@ export async function Bienvenida({ rubro }: { rubro?: string }) {
         <Presentacion />
       </section>
       <Rubros rubros={rubros} />
+      <Suspense fallback={null}><Destacados /></Suspense>
       {cursos.length > 0 && <section><div className="linea"><h2>Cursos para empezar</h2><Link href="/explorar">Ver todos</Link></div><GrillaCursos cursos={cursos} /></section>}
       <Muestra rubro={rubro} />
       <section className="ensenar" style={{ backgroundImage: `linear-gradient(90deg,#0b0c0ef5 20%,#0b0c0e66),url(${conBase("/landing/cursos/barberia-3.jpg")})` }}>
