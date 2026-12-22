@@ -4,7 +4,7 @@ export interface GrupoAyuda { titulo: string; preguntas: Pregunta[] }
 export const PREGUNTAS: GrupoAyuda[] = [
   { titulo: "Pagos y devoluciones", preguntas: [
     { p: "¿Cómo pido que me devuelvan la plata?", r: "Entrá a [Pedir una devolución](/ayuda/pedir?tema=devolucion), elegí la compra y contanos qué pasó. Te respondemos en [Mis pedidos](/ayuda/pedidos)." },
-    { p: "¿Cuándo corresponde una devolución?", r: "Si te arrepentís dentro del plazo de la ley de tu país (en Uruguay son 5 días hábiles), si el curso no se puede usar por una falla nuestra, si no es lo que decía la ficha o si la academia lo cancela. Los otros casos los vemos uno por uno. Está todo en la [Política de reembolsos](/legales/reembolsos)." },
+    { p: "¿Cuándo corresponde una devolución?", r: "Los cursos online de pago único tienen garantía de 7 días: si no es para vos y completaste hasta el 20 % de los módulos, te devolvemos el total. También corresponde si te arrepentís dentro del plazo de la ley de tu país (en Uruguay son 5 días hábiles), si el curso no se puede usar por una falla nuestra, si no es lo que decía la ficha o si la academia lo cancela. Los otros casos los vemos uno por uno. Está todo en la [Política de reembolsos](/legales/reembolsos)." },
     { p: "¿Cómo me llega la plata?", r: "Por el mismo medio con el que pagaste. Lo que tarda en aparecer depende de ese medio y de tu banco. Al devolverla se cierra el acceso al curso." },
     { p: "Pagué y no veo el curso", r: "A veces el pago tarda unos minutos en confirmarse. Mirá en [Mi aprendizaje](/mi-aprendizaje). Si sigue sin aparecer, [escribinos](/ayuda/pedir?tema=pago) y no vuelvas a pagar." },
   ] },
@@ -29,7 +29,7 @@ export const PREGUNTAS: GrupoAyuda[] = [
   { titulo: "Si enseñás", preguntas: [
     { p: "¿Cómo creo un curso?", r: "En la [Guía para docentes](/guia-docente) está paso a paso, desde qué grabar hasta cómo publicarlo." },
     { p: "¿Cuándo cobro lo que vendo?", r: "Cada venta queda retenida unos días por si hay una devolución y después podés pedir el retiro. Las fechas y los montos están en [Ingresos](/panel/ingresos)." },
-    { p: "¿Qué pasa si un alumno pide una devolución?", r: "La revisamos con los datos de la compra. Si corresponde, se descuenta de tu saldo. Lo explica el [Mandato de cobranza](/legales/mandato)." },
+    { p: "¿Qué pasa si un alumno pide una devolución?", r: "La revisamos con los datos de la compra. Los cursos online tienen garantía de 7 días para quien completó hasta el 20 % de los módulos. Si corresponde devolver, se descuenta de tu saldo, que sigue retenido en esos días. Lo explica el [Mandato de cobranza](/legales/mandato)." },
   ] },
 ];
 

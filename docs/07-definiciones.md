@@ -21,6 +21,8 @@ Decididas por el dueño del proyecto. No volver a proponer alternativas descarta
 
 **Tienda (2026-12-22):** a los vendedores se les cobra comisión por venta, no cuota fija: si la compra se cierra afuera no hay forma de saber quién compró. Primero vidriera, con la compra cerrada por el vendedor y sin costo; la comisión empieza con la compra directa. Cada marca se aprueba a mano. Comisión: 10 %, confirmada por Agustín.
 
+**Garantía (2026-12-22, confirmada por Agustín):** 7 días en cursos online de pago único, para quien vio poco. Claude fijó el detalle: hasta el 20 % de los módulos, una vez por curso.
+
 **Mentoría uno a uno (2026-12-22):** paga la misma comisión que los cursos, según el plan del docente.
 
 ## Cómo quedó implementado

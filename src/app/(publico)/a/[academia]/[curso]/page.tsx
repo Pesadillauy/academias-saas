@@ -18,6 +18,7 @@ import { Promedio, type Valoracion } from "@/componentes/curso/Estrellas";
 import { Opiniones } from "@/componentes/curso/Opiniones";
 import { BotonLink, Etiqueta, MensajeError, Tarjeta } from "@/componentes/ui/basicos";
 import { accionDeAcceso, type ModeloAcceso } from "@/dominio/acceso/puede-acceder";
+import { DIAS_GARANTIA, modulosEnGarantia } from "@/dominio/garantia";
 import { enlaceConsulta, MODALIDADES, normalizarFicha, proximoInicio } from "@/dominio/ficha";
 import { TarjetaMentoria } from "@/componentes/mentoria/TarjetaMentoria";
 import "@/componentes/mentoria/mentoria.css";
@@ -84,6 +85,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
   const fechas = ([["Empieza", inicio], ["Horario", ficha.horario], ["Duración", ficha.duracion], ["Lugar", ficha.lugar]] as const).filter(([, v]) => v);
   const accion = accionDeAcceso(c.modelo_acceso as ModeloAcceso, { inscripto, tieneSuscripcion, logueado: Boolean(user) });
   const ruta = `/a/${academia}/${slug}`;
+  const sinPerder = modulosEnGarantia(modulos?.length ?? 0);
   const portada = c.portada_url || (c.rubros as unknown as { imagen_url?: string | null } | null)?.imagen_url;
   const reqPorModulo = new Map<string, string[]>();
   (requisitos ?? []).forEach((r) => reqPorModulo.set(r.modulo_id, [...(reqPorModulo.get(r.modulo_id) ?? []), r.tipo]));
@@ -119,6 +121,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
             {precio&&<div className="my-4 text-sm space-y-2">
               {cobrosDePrueba&&<p>Pago de prueba. No se realizará ningún cargo.</p>}<p>Incluye todas las clases del curso. Sin mensualidad ni cargos por clase.</p>
               {proveedorParaMoneda(precio.base.moneda) === "mercadopago" && <p>Pagá en hasta {CUOTAS_MAXIMAS} cuotas sin interés con tarjeta de crédito en Mercado Pago, según tu tarjeta.</p>}
+              {ficha.modalidad === "online" && <p><strong>Garantía de {DIAS_GARANTIA} días.</strong> {sinPerder === 0 ? "Si el curso no es para vos y todavía no completaste módulos, te devolvemos el total." : sinPerder === 1 ? "Si el curso no es para vos y completaste hasta 1 módulo, te devolvemos el total." : `Si el curso no es para vos y completaste hasta ${sinPerder} módulos, te devolvemos el total.`} <Link className="underline underline-offset-4" href="/legales/reembolsos">Ver condiciones</Link></p>}
               {c.beneficios_compra?.length>0&&<><strong>Extras incluidos con la compra</strong><ul>{c.beneficios_compra.map((b:string,i:number)=><li key={i} className="mt-1 break-words">✓ {b}</li>)}</ul></>}
             </div>}
             <div className="mt-4 space-y-2">
