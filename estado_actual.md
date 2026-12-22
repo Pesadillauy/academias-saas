@@ -45,12 +45,11 @@
 ## Publicación
 - Página: https://noxpory.com/academias. **Fusionar en `main` publica solo** desde el 2026-12-22: el servicio `academias` de Railway sigue la rama `main` de este repo. Antes tenía el repo sin rama y no se enteraba de los cambios. No usar `railway up`: publica por fuera de `main`.
 - Migraciones `0001` a `0015` aplicadas en producción y anotadas en `supabase_migrations.schema_migrations` (la `0011` no existe). Verificado el 2026-12-22.
-- `DATABASE_URL` tiene mal la contraseña: Railway publica igual, pero no aplica migraciones. Hasta corregirla, las nuevas se pegan a mano (`supabase/pegar/`).
+- `DATABASE_URL` tiene mal la contraseña: Railway publica igual, pero no aplica migraciones. Hasta corregirla, aplicar las nuevas con el conector de Supabase (o pegar el archivo de `supabase/pegar/`) y anotar su versión en `schema_migrations`.
 
 ## Pendiente
 **Ahora**
-- Corregir `DATABASE_URL` en Railway.
-- Dar rol de administrador a una cuenta: hoy no hay ninguna, así que nadie puede aprobar historias, verificar ni liquidar.
+- Corregir `DATABASE_URL` en Railway (opcional mientras las migraciones se apliquen con el conector de Supabase).
 - Probados en la página: ingreso, inscripción, quiz, publicar trabajo e historia (queda pendiente de revisión). Falta: entrega de práctica con foto y su corrección, videos, mensajes, verificación, compra, billetera, retiros, publicidad y vivos.
 
 **Más adelante**
