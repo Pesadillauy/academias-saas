@@ -6,7 +6,7 @@ import { Campo, Encabezado, Etiqueta, Input, Selector, Tarjeta, Vacio } from "@/
 import { formatearMonto } from "@/dominio/dinero";
 import { porcentajeComision } from "@/dominio/planes/limites";
 import { ESTADO_RETIRO, evaluarRetiro, NOMBRE_TIPO_CUENTA, TIPOS_CUENTA, type Impedimento, type Retiro } from "@/dominio/retiros";
-import { env } from "@/lib/env";
+import { cobrosDePrueba } from "@/lib/env";
 
 interface Saldo { moneda: string; retenido_centavos: number; disponible_centavos: number; liquidado_centavos: number }
 interface Fila extends Retiro { id: string; pagada_en: string | null; notas: string | null; referencia_externa: string | null; comprobante_ruta: string | null; destino: { banco?: string; numero_o_alias?: string } }
@@ -60,7 +60,7 @@ export default async function Billetera({ searchParams }: { searchParams: Promis
     <>
       <Encabezado titulo="Billetera" subtitulo={`Comisión de PulsoLook: ${porcentajeComision(academia.plan)} de la venta neta · retención de ${reglas.dias_retencion} días · un retiro cada ${reglas.dias_entre_retiros} días (plan ${academia.plan.nombre})`} />
       <Avisos sp={sp} />
-      {env.PROVEEDOR_PAGOS === "demo" && <p className="mb-4 rounded-lg border border-borde bg-tarjeta px-3 py-2 text-sm text-suave">Modo de prueba: las ventas son simuladas y este saldo no es dinero real.</p>}
+      {cobrosDePrueba && <p className="mb-4 rounded-lg border border-borde bg-tarjeta px-3 py-2 text-sm text-suave">Modo de prueba: las ventas son simuladas y este saldo no es dinero real.</p>}
 
       <div className="space-y-4">
         {saldos.length === 0 && <Vacio titulo="Sin saldo todavía" texto={`Cada venta queda retenida ${reglas.dias_retencion} días y después pasa a disponible.`} />}

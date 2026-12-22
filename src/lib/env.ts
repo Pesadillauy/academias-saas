@@ -6,6 +6,8 @@ const esquema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
   NEXT_PUBLIC_SITIO_URL: z.string().url().default("http://localhost:3000"),
   PROVEEDOR_PAGOS: z.enum(["demo", "mercadopago", "stripe"]).default("demo"),
+  /** "1" mientras la pasarela real use credenciales de prueba: la página avisa que no se mueve dinero. */
+  PAGOS_DE_PRUEBA: z.enum(["0", "1"]).default("0"),
   PROVEEDOR_VIDEO: z.enum(["demo", "mux"]).default("demo"),
   PROVEEDOR_VIVO: z.enum(["demo", "daily"]).default("demo"),
   MERCADOPAGO_ACCESS_TOKEN: z.string().optional(),
@@ -36,6 +38,7 @@ export const env = esquema.parse({
   SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || undefined,
   NEXT_PUBLIC_SITIO_URL: process.env.NEXT_PUBLIC_SITIO_URL || undefined,
   PROVEEDOR_PAGOS: process.env.PROVEEDOR_PAGOS || undefined,
+  PAGOS_DE_PRUEBA: process.env.PAGOS_DE_PRUEBA || undefined,
   PROVEEDOR_VIDEO: process.env.PROVEEDOR_VIDEO || undefined,
   PROVEEDOR_VIVO: process.env.PROVEEDOR_VIVO || undefined,
   MERCADOPAGO_ACCESS_TOKEN: process.env.MERCADOPAGO_ACCESS_TOKEN,
@@ -60,3 +63,6 @@ export const env = esquema.parse({
 });
 
 export const supabaseConfigurado = Boolean(env.NEXT_PUBLIC_SUPABASE_URL && env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+
+/** Ninguna venta mueve dinero real: pasarela simulada o credenciales de prueba. */
+export const cobrosDePrueba = env.PROVEEDOR_PAGOS === "demo" || env.PAGOS_DE_PRUEBA === "1";

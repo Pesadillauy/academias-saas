@@ -4,7 +4,7 @@ import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { Boton, Encabezado, Etiqueta, Input, Tarjeta, Vacio } from "@/componentes/ui/basicos";
 import { formatearMonto } from "@/dominio/dinero";
 import { ESTADO_RETIRO, NOMBRE_TIPO_CUENTA, retiroAbierto, type Retiro } from "@/dominio/retiros";
-import { env } from "@/lib/env";
+import { cobrosDePrueba } from "@/lib/env";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 interface DatosCuenta { banco: string; tipo_cuenta: keyof typeof NOMBRE_TIPO_CUENTA; numero_o_alias: string; titular: string; documento_fiscal: string }
@@ -70,7 +70,7 @@ export default async function RetirosAdmin({ searchParams }: PageProps<"/admin/l
     <>
       <Encabezado titulo="Retiros" subtitulo="Verificá cuentas, aprobá pedidos y registrá las transferencias. El saldo del docente baja al marcar el pago." />
       <Avisos sp={sp} />
-      {env.PROVEEDOR_PAGOS === "demo" && <p className="mb-6 rounded-lg border border-borde bg-tarjeta px-3 py-2 text-sm font-medium">Modo de prueba: las ventas son simuladas. No transfieras dinero por estos retiros.</p>}
+      {cobrosDePrueba && <p className="mb-6 rounded-lg border border-borde bg-tarjeta px-3 py-2 text-sm font-medium">Modo de prueba: las ventas son simuladas. No transfieras dinero por estos retiros.</p>}
 
       <h2 className="mb-3 font-semibold">1. Cuentas por verificar ({cuentas.length})</h2>
       <div className="space-y-3">
