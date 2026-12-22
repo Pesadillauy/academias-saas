@@ -15,6 +15,7 @@ export default async function Perfil({searchParams}:PageProps<"/perfil">){
    <Link className="panel-link" href="/agenda">Agenda para recibir turnos</Link>
    <Link className="panel-link" href="/recetario">Mi recetario</Link>
    <Link className="panel-link" href="/invitar">Invitar amigos y sumar puntos</Link>
+   <Link className="panel-link" href="/perfil/editar/curriculum">Tu currículum para buscar trabajo</Link>
    <Link className="panel-link" href="/?publicar=trabajo">Publicar una práctica</Link>
    <Link className="panel-link" href="/panel/vivos">Transmitir en vivo</Link>
    <Link className="panel-link" href="/panel">Panel docente</Link>
