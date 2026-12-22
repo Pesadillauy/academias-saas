@@ -1,4 +1,4 @@
--- Prueba de humo de 0025: crear un curso armado, quién lo puede hacer, quién ve el material y el tope del ayudante.
+-- Prueba de humo de 0026: crear un curso armado, quién lo puede hacer, quién ve el material y el tope del ayudante.
 \set ON_ERROR_STOP 1
 begin;
 insert into auth.users (id, email) values

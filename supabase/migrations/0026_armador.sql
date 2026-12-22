@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0025 · Armador de cursos
+-- 0026 · Armador de cursos
 --   material_modulo: lo que el docente contó de cada clase (pasos, errores, práctica, fotos).
 --     De ahí salen el guion y las láminas. Lo ve solo el equipo del curso.
 --     La forma la valida src/dominio/armador.ts.
