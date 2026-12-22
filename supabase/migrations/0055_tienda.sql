@@ -239,4 +239,10 @@ $$;
 revoke execute on function public.resultados_tienda(int) from public, anon;
 grant execute on function public.resultados_tienda(int) to authenticated;
 
+-- -----------------------------------------------------------------------------
+-- 4. Los productos de una receta se pueden enlazar a la tienda (trabajos.receta): entra un poco más de texto.
+-- -----------------------------------------------------------------------------
+alter table public.trabajos drop constraint if exists trabajos_receta_check;
+alter table public.trabajos add constraint trabajos_receta_check check (jsonb_typeof(receta) = 'object' and length(receta::text) <= 13500);
+
 notify pgrst, 'reload schema';

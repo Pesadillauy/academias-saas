@@ -24,7 +24,7 @@ async function Invitacion() {
     <div className="vista ancha tienda">
       <h1>Vendé tus productos a gente del oficio</h1>
       <p>Barberos, peluqueras, manicuras y maquilladoras ya están en PulsoLook para aprender y mostrar sus trabajos. Mostrales lo que necesitan para trabajar.</p>
-      <ol className="pasos">
+      <ol className="tienda-pasos">
         <li><strong>1. Creá tu tienda</strong>Cargá tu marca, tu logo y tu WhatsApp o tu página. Revisamos cada tienda antes de mostrarla.</li>
         <li><strong>2. Subí tus productos</strong>Con fotos, precio y para qué rubros sirven. Cada persona ve primero lo de su rubro.</li>
         <li><strong>3. Recibí consultas</strong>Te escriben con el producto que vieron, y en tu panel ves cuántas consultas generó cada uno.</li>

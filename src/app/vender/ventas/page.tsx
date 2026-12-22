@@ -14,7 +14,7 @@ export default async function Ventas() {
   return (
     <>
       <Encabezado titulo="Ventas" subtitulo="Acá vas a ver tus pedidos cuando se pueda pagar adentro de PulsoLook." accion={<Pronto />} />
-      <ol className="pasos mt-0!">
+      <ol className="tienda-pasos mt-0!">
         <li><strong>1. Te compran acá</strong>La persona arma su carrito y paga en PulsoLook. Te avisamos de cada pedido.</li>
         <li><strong>2. Vos entregás</strong>Preparás el pedido, lo enviás y hacés la factura. El stock y los cambios son tuyos.</li>
         <li><strong>3. Cobrás lo vendido</strong>Recibís el pago menos la comisión de PulsoLook y lo que cobre el medio de pago.</li>

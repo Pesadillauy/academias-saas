@@ -73,9 +73,9 @@
 .numeros{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .numeros div{padding:16px;border:1px solid var(--borde);border-radius:16px;background:var(--tarjeta);font-size:14px;color:var(--suave)}
 .numeros strong{display:block;font:800 28px/1.2 var(--font-jakarta),system-ui;color:var(--texto)}
-.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
-.pasos li{padding:18px;border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta);font-size:14px;line-height:1.5;color:var(--suave)}
-.pasos strong{display:block;margin-bottom:6px;font-size:16px;color:var(--texto)}
+.tienda-pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.tienda-pasos li{padding:18px;border:1px solid var(--borde);border-radius:18px;background:var(--tarjeta);font-size:14px;line-height:1.5;color:var(--suave)}
+.tienda-pasos strong{display:block;margin-bottom:6px;font-size:16px;color:var(--texto)}
 .venta-ejemplo{max-width:440px;padding:18px 20px;border:1px dashed #343b48;border-radius:18px}
 .venta-ejemplo dl{margin-top:10px}.venta-ejemplo dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--borde);font-size:14px}
 .venta-ejemplo dt{color:var(--suave)}.venta-ejemplo dd{font-weight:700}
@@ -91,6 +91,6 @@
   .ficha-datos h1{font-size:24px}
   .resumen{position:static}
   .numeros{grid-template-columns:repeat(2,1fr);gap:10px}
-  .pasos{grid-template-columns:minmax(0,1fr)}
+  .tienda-pasos{grid-template-columns:minmax(0,1fr)}
   .descubrir>.novedades{padding-inline:13px}
 }

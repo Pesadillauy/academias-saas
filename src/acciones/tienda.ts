@@ -5,7 +5,7 @@ import { z } from "zod";
 import { MAX_CARRITO, MAX_FOTOS_PRODUCTO, leerProducto, leerVendedor, type TipoConteo } from "@/dominio/tienda";
 import { slugificar } from "@/dominio/slug";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
-import { contextoConTienda, contextoVendedor, type ProductoTarjeta } from "@/lib/tienda";
+import { buscarProductos, contextoConTienda, contextoVendedor, type ProductoTarjeta } from "@/lib/tienda";
 import { subirImagen } from "@/servicios/imagenes";
 import { borrarFotos } from "@/servicios/perfil-publico";
 
@@ -115,6 +115,17 @@ export async function productosCarrito(ids: string[]): Promise<ProductoCarrito[]
   if (error) throw new Error("No pudimos cargar el carrito");
   return (data as unknown as (Omit<ProductoCarrito, "foto" | "vendedor"> & { fotos: string[]; vendedores: ProductoCarrito["vendedor"] })[])
     .map(({ fotos, vendedores: v, ...p }) => ({ ...p, precio_centavos: Number(p.precio_centavos), foto: fotos[0] ?? null, vendedor: { slug: v.slug, nombre: v.nombre, whatsapp: v.whatsapp, envios: v.envios } }));
+}
+
+/** Para elegir un producto de la tienda al escribir una receta. */
+export async function sugerirProductos(texto: string): Promise<{ id: string; nombre: string; marca: string | null }[]> {
+  if (typeof texto !== "string" || texto.trim().length < 3) return [];
+  return (await buscarProductos({ q: texto, limite: 3 })).map((p) => ({ id: p.id, nombre: p.nombre, marca: p.marca }));
+}
+
+/** De los productos enlazados en una receta, cuáles siguen a la venta. */
+export async function siguenEnTienda(ids: string[]): Promise<string[]> {
+  return (await productosCarrito(ids)).map((p) => p.id);
 }
 
 // ---------------------------------------------------------------------------
