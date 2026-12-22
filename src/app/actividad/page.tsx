@@ -5,6 +5,7 @@ import { BotonSeguir } from "@/componentes/trabajo/BotonSeguir";
 import { Leida } from "@/componentes/trabajo/Leida";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { agruparAvisos, quienes, tramo, type Aviso, type GrupoAvisos } from "@/dominio/actividad";
+import { PUNTOS_ACADEMIA, PUNTOS_PERSONA } from "@/dominio/invitaciones";
 import { haceCuanto } from "@/dominio/fecha";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
@@ -21,6 +22,8 @@ function frase(g: GrupoAvisos) {
     case "mencion": return <> te mencionó{texto || " en su trabajo."}</>;
     case "seguidor": return " empezó a seguirte.";
     case "reaccion": return <> reaccionó {g.texto} a tu historia.</>;
+    case "invitado": return ` llegó por tu invitación y ya está participando. Sumaste ${PUNTOS_PERSONA} puntos.`;
+    case "invitado_academia": return ` publicó el primer curso de su academia. Sumaste ${PUNTOS_ACADEMIA} puntos por tu invitación.`;
   }
 }
 
@@ -59,7 +62,7 @@ export default async function Actividad() {
               return (
                 <li key={g.id} data-nueva={!g.leido || undefined}>
                   <Link className="quien" href={"/perfil/" + g.actor} aria-label={"Perfil de " + g.nombre}><Avatar nombre={g.nombre} foto={g.foto} t={44} /></Link>
-                  <Link className="que" href={g.trabajo ? "/trabajo/" + g.trabajo : "/perfil/" + g.actor}><p><strong>{quienes(g)}</strong>{frase(g)} <time dateTime={g.creado}>{haceCuanto(g.creado, ahora)}</time></p></Link>
+                  <Link className="que" href={g.trabajo ? "/trabajo/" + g.trabajo : g.tipo.startsWith("invitado") ? "/invitar" : "/perfil/" + g.actor}><p><strong>{quienes(g)}</strong>{frase(g)} <time dateTime={g.creado}>{haceCuanto(g.creado, ahora)}</time></p></Link>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {foto ? <Link href={"/trabajo/" + g.trabajo} tabIndex={-1} aria-hidden><img src={foto} alt="" loading="lazy" /></Link>
                     : g.tipo === "seguidor" && <BotonSeguir destino={g.actor} sigo={seguidos.has(g.actor)} />}

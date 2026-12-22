@@ -1,4 +1,4 @@
--- Prueba de humo de 0040: alta, aprobación, visibilidad, conteo y permisos.
+-- Prueba de humo de 0055: alta, aprobación, visibilidad, conteo y permisos.
 \set ON_ERROR_STOP 1
 begin;
 insert into auth.users (id, email) values

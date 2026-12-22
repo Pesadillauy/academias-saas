@@ -12,7 +12,7 @@ export interface ProductoTarjeta extends Producto {
 }
 const SELECT = "*, vendedores!inner(slug, nombre, whatsapp, sitio, envios, ciudad, logo_url, descripcion, estado, perfil_id), productos_rubros(rubros(id, slug, nombre))";
 
-/** null si todavía no se aplicó la migración 0040. */
+/** null si todavía no se aplicó la migración 0055. */
 export const reglasTienda = cache(async (): Promise<{ recibe_vendedores: boolean; comision_bps: number | null } | null> => {
   const { data } = await (await crearClienteServidor()).rpc("reglas_tienda").maybeSingle();
   return data as { recibe_vendedores: boolean; comision_bps: number | null } | null;

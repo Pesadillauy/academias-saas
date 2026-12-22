@@ -35,7 +35,7 @@ export default async function TiendaAdmin({ searchParams }: PageProps<"/admin/ti
     db.from("vendedores").select("*, perfiles(nombre), productos(id, nombre, precio_centavos, moneda, publicado, oculto)").order("creado_en", { ascending: false }),
     resultadosTienda(),
   ]);
-  if (!reglas) return <><Encabezado titulo="Tienda" /><Vacio titulo="Falta aplicar la migración 0040 en Supabase" /></>;
+  if (!reglas) return <><Encabezado titulo="Tienda" /><Vacio titulo="Falta aplicar la migración 0055 en Supabase" /></>;
   const vendedores = ((data ?? []) as unknown as Fila[]).sort((a, b) => ORDEN[a.estado] - ORDEN[b.estado]);
   const total = sumarResultados(resultados.values()), ejemplo = repartoVenta(200000, reglas.comision_bps);
   return (

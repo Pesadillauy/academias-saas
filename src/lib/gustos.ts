@@ -2,6 +2,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { COOKIE_GUSTOS, leerGustos, rubrosDe } from "@/dominio/gustos";
+import { anotarInvitacion } from "@/lib/invitaciones";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 /** Slugs de los rubros que le interesan a quien mira, el más fuerte primero. Vacío = ve una mezcla. */
@@ -19,9 +20,10 @@ export async function faltaElegir(db: Awaited<ReturnType<typeof crearClienteServ
   return !!data && data.intereses_en === null;
 }
 
-/** Después de ingresar: si falta, primero elige sus intereses. No interrumpe a quien viene por un curso o a cambiar su clave. */
+/** Después de ingresar: anota quién invitó y, si falta, primero elige sus intereses. No interrumpe a quien viene por un curso o a cambiar su clave. */
 export async function trasIngresar(db: Awaited<ReturnType<typeof crearClienteServidor>>, siguiente: string): Promise<string> {
-  if (/^\/(a|aula|checkout|clave-nueva|intereses|panel|admin)(\/|\?|$)/.test(siguiente)) return siguiente;
   const { data: { user } } = await db.auth.getUser();
+  if (user) await anotarInvitacion(db, user);
+  if (/^\/(a|aula|checkout|clave-nueva|intereses|panel|admin)(\/|\?|$)/.test(siguiente)) return siguiente;
   return user && (await faltaElegir(db, user.id)) ? `/intereses?siguiente=${encodeURIComponent(siguiente)}` : siguiente;
 }

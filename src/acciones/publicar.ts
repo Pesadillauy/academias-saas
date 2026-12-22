@@ -1,6 +1,7 @@
 "use server";
 import sharp from "sharp";
 import { revalidatePath } from "next/cache";
+import { leerReceta } from "@/dominio/receta";
 import { rutasFotos } from "@/lib/trabajos";
 import { buscarPista } from "@/lib/pistas";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
@@ -71,10 +72,13 @@ export async function publicarTrabajo(f: FormData): Promise<Resultado> {
   const rubro = slug ? (await db.from("rubros").select("id").eq("slug", slug).maybeSingle()).data : null;
   const musica = buscarPista(f.get("musica"))?.archivo;
   const lugar = campo(f, "lugar", 100);
+  const receta = leerReceta(f.get("receta"));
+  const base = campo(f, "basado_en", 36);
   // Las columnas opcionales solo viajan con valor: así funciona aunque falte una migración.
   const { error } = await db.from("trabajos").insert({
     id, autor: uid, texto, fotos: cantidad,
     ...(rubro && { rubro_id: rubro.id }), ...(musica && { musica }), ...(lugar && { lugar }),
+    ...(receta && { receta }), ...(UUID.test(base) && { basado_en: base }),
   });
   if (error) {
     await fotos.remove([ruta]);

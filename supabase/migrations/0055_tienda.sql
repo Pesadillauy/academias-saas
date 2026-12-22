@@ -1,5 +1,5 @@
 -- =============================================================================
--- 0040 · Tienda de marcas y vendedores
+-- 0055 · Tienda de marcas y vendedores
 --   Etapa 1 (en uso): cada vendedor carga sus productos, administración lo aprueba una vez
 --     y la compra se cierra con el vendedor. PulsoLook cuenta vistas y consultas; no cobra.
 --   Etapa 2 (a la vista, sin habilitar): carrito y pago adentro, con comisión por venta.
