@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // El service worker de los avisos tiene que actualizarse apenas cambia; Cloudflare guarda los .js por horas.
+  headers: async () => [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] }],
   images: {
     remotePatterns: [{ protocol: "https", hostname: "**" }],
   },

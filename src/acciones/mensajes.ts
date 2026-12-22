@@ -1,6 +1,7 @@
 "use server";
 import { leerMensajes, type Mensaje } from "@/lib/mensajes";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { despacharAvisos } from "@/servicios/avisos";
 import type { Respuesta } from "./interactuar";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -19,7 +20,10 @@ export async function enviarMensaje(con: string, texto: string, extra: { trabajo
   const limpio = String(texto).trim();
   if ((!limpio && !extra.trabajo) || limpio.length > 500) return { error: "Escribí hasta 500 letras." };
   const { error } = await s.db.from("red_mensajes").insert({ receptor: con, texto: limpio, ...(extra.trabajo && { trabajo: extra.trabajo }), ...(extra.medio && { medio: extra.medio }) });
-  if (!error) return {};
+  if (!error) {
+    despacharAvisos();
+    return {};
+  }
   return { error: error.code === "42501" ? "Todavía no te dio permiso para escribirle." : error.code === "PL001" ? "Esperá un momento antes de enviar otro." : REINTENTAR };
 }
 

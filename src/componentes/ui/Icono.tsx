@@ -20,6 +20,7 @@ const TRAZOS = {
   atras: "M15 5l-7 7 7 7",
   enviar: "M21 3 10.5 13.5 M21 3l-6.5 18-4-7.5L3 9.5z",
   fijar: "M9 3h6l-1 7 4 4H6l4-4z M12 14v7",
+  campana: "M18 9a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 15 18 9 M10 20.5h4",
   varias: "M8 8h12v12H8z M4 16V4h12",
 } as const;
 export type NombreIcono = keyof typeof TRAZOS;
