@@ -1,7 +1,8 @@
 ﻿"use server";
 import { revalidatePath } from "next/cache";
 import {redirect} from "next/navigation";
-import sharp from "sharp";
+import {leerEstilo} from "@/dominio/estilo";
+import {subirImagen} from "@/servicios/imagenes";
 import {crearClienteServidor} from "@/lib/supabase/servidor";
 import {crearClienteAdmin} from "@/lib/supabase/admin";
 
@@ -22,18 +23,22 @@ export async function editarPerfil(f:FormData){
  for(const k of ["avatar_url","portada_perfil"]){
   const archivo=f.get(k);
   if(!(archivo instanceof File)||!archivo.size)continue;
-  if(archivo.size>5000000||!["image/jpeg","image/png","image/webp"].includes(archivo.type))redirect("/perfil/editar?error=foto");
-  const img=await sharp(Buffer.from(await archivo.arrayBuffer()),{limitInputPixels:35000000}).rotate().resize(k==="avatar_url"?360:1440,k==="avatar_url"?360:500).webp().toBuffer().catch(()=>null);
-  if(!img)redirect("/perfil/editar?error=foto");
-  const path=actor+"/"+k+"-"+crypto.randomUUID()+".webp";
-  const store=db.storage.from("publico");
-  if((await store.upload(path,img,{contentType:"image/webp"})).error)redirect("/perfil/editar?error=foto");
-  cambios[k]=store.getPublicUrl(path).data.publicUrl;
+  const url=await subirImagen(db,actor,k,archivo,k==="avatar_url"?{ancho:360,alto:360}:{ancho:1440,alto:500});
+  if(!url)redirect("/perfil/editar?error=foto");
+  cambios[k]=url;
  }
  const {error}=await db.from("perfiles").update(cambios).eq("id",actor).select("id").single();
  if(error)redirect("/perfil/editar?error="+(error.code==="23505"?"ocupado":"guardar"));
  revalidatePath("/","layout");
  redirect("/perfil/"+usuario)
+}
+export async function editarEstilo(f:FormData){
+ const {db,actor}=await cuenta();
+ const estilo=f.get("op")==="quitar"?null:leerEstilo(f);
+ const {data,error}=await db.from("perfiles").update({estilo}).eq("id",actor).select("usuario").single();
+ if(error)redirect("/perfil/editar/estilo?error=1");
+ revalidatePath("/","layout");
+ redirect("/perfil/"+(data.usuario||actor))
 }
 export async function relacion(f:FormData){
  const {db,actor}=await cuenta();

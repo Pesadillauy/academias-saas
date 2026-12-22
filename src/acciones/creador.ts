@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { adaptadorVivo } from "@/adaptadores/vivo";
+import { estiloDeRubro, leerEstilo } from "@/dominio/estilo";
+import { normalizarRedes } from "@/dominio/redes";
 import { TIPOS_CUENTA } from "@/dominio/retiros";
 import { capacidadSala } from "@/dominio/planes/limites";
 import { contextoConAcademia, contextoCreador } from "@/componentes/creador/contexto";
@@ -13,6 +15,7 @@ import { env } from "@/lib/env";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { avisar } from "@/servicios/correo";
+import { subirImagen } from "@/servicios/imagenes";
 
 // ---------------------------------------------------------------------------
 // Utilidades
@@ -26,7 +29,6 @@ const urlOpcional = z
   .optional()
   .transform((v) => (v ? v : null))
   .refine((v) => v === null || /^https?:\/\//.test(v), "La URL debe empezar con http:// o https://");
-const color = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Color inválido");
 
 function slugificar(s: string) {
   return s
@@ -80,14 +82,17 @@ export async function crearAcademia(fd: FormData) {
   const { data: plan } = await supabase.from("planes").select("id").eq("slug", "creador-gratis").single();
   if (!plan) fallar(ruta, "No está configurado el plan gratuito de creador");
 
+  const rubros = fd.getAll("rubros").filter((v): v is string => typeof v === "string" && v.length > 0);
+  // Arranca con el estilo de su primer rubro. Se cambia desde Marca.
+  const { data: rubro } = rubros.length ? await supabase.from("rubros").select("*").in("id", rubros).order("orden").limit(1).maybeSingle() : { data: null };
+
   const { data: academia, error } = await supabase
     .from("academias")
-    .insert({ nombre: d.nombre, slug, descripcion: d.descripcion, propietario_id: usuario.id, plan_id: plan.id })
+    .insert({ nombre: d.nombre, slug, descripcion: d.descripcion, propietario_id: usuario.id, plan_id: plan.id, tema: rubro ? estiloDeRubro(rubro) : {} })
     .select("id")
     .single();
   if (error || !academia) fallar(ruta, traducirError(error?.message ?? "No se pudo crear la academia"));
 
-  const rubros = fd.getAll("rubros").filter((v): v is string => typeof v === "string" && v.length > 0);
   if (rubros.length) {
     const { error: e2 } = await supabase.from("academias_rubros").insert(rubros.map((rubro_id) => ({ academia_id: academia.id, rubro_id })));
     if (e2) fallar(`/panel?academia=${academia.id}`, traducirError(e2.message));
@@ -114,33 +119,33 @@ export async function activarFounderPass(fd: FormData) {
   redirect(`${ruta}&ok=${encodeURIComponent("Founder Pass activado")}`);
 }
 
-const esquemaMarca = z.object({
-  academia_id: z.string().uuid(),
-  primario: color,
-  secundario: color,
-  acento: color,
-  logo_url: urlOpcional,
-  portada_url: urlOpcional,
-  descripcion: opcional(1000),
-});
-
 export async function guardarMarca(fd: FormData) {
-  const id = String(fd.get("academia_id") ?? "");
-  const ruta = `/panel/academia/${id}/marca`;
-  const d = validar(esquemaMarca, fd, ruta);
-  const supabase = await crearClienteServidor();
-  const { error } = await supabase
-    .from("academias")
-    .update({
-      tema: { primario: d.primario, secundario: d.secundario, acento: d.acento },
-      logo_url: d.logo_url,
-      portada_url: d.portada_url,
-      descripcion: d.descripcion,
-    })
-    .eq("id", d.academia_id);
+  const { supabase, academia } = await contextoConAcademia(String(fd.get("academia_id") ?? ""));
+  if (academia.id !== fd.get("academia_id")) redirect("/panel");
+  const ruta = `/panel/academia/${academia.id}/marca`;
+  if (academia.rol !== "propietario") fallar(ruta, "Solo quien es propietario de la academia puede cambiar su estilo");
+  const d = validar(z.object({ descripcion: opcional(1000) }), fd, ruta);
+  const tema = leerEstilo(fd);
+  if (!tema.primario) fallar(ruta, "Elegí un color principal");
+
+  const escritas = { instagram: String(fd.get("instagram") ?? "").trim(), whatsapp: String(fd.get("whatsapp") ?? "").trim(), sitio: String(fd.get("sitio") ?? "").trim() };
+  const redes = normalizarRedes(escritas);
+  if (escritas.instagram && !redes.instagram) fallar(ruta, "Revisá el usuario de Instagram");
+  if (escritas.whatsapp && !redes.whatsapp) fallar(ruta, "Escribí el WhatsApp con código de país. Ejemplo: +598 99 123 456");
+  if (escritas.sitio && !redes.sitio) fallar(ruta, "El sitio web debe comenzar con https://");
+
+  const fotos: { logo_url?: string; portada_url?: string } = {};
+  for (const [campo, columna, medida] of [["logo", "logo_url", { ancho: 480, alto: 480, entera: true }], ["portada", "portada_url", { ancho: 1600, alto: 640 }]] as const) {
+    const archivo = fd.get(campo);
+    if (!(archivo instanceof File) || !archivo.size) continue;
+    const url = await subirImagen(supabase, academia.id, campo, archivo, medida);
+    if (!url) fallar(ruta, "No pudimos guardar la foto. Usá JPG, PNG o WebP de hasta 5 MB.");
+    fotos[columna] = url;
+  }
+  const { error } = await supabase.from("academias").update({ tema, redes, descripcion: d.descripcion, ...fotos }).eq("id", academia.id).select("id").single();
   if (error) fallar(ruta, traducirError(error.message));
-  revalidatePath(ruta);
-  redirect(`${ruta}?ok=1`);
+  revalidatePath("/", "layout");
+  redirect(`${ruta}?ok=${encodeURIComponent("Estilo guardado. Ya se ve en tu vitrina.")}`);
 }
 
 // ---------------------------------------------------------------------------

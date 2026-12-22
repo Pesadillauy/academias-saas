@@ -1,17 +1,21 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
+import { cache, type ReactNode } from "react";
 import { metadatosPublicos } from "@/lib/seo";
 import { GrillaCursos } from "@/componentes/catalogo/TarjetaCurso";
-import { ProveedorTema, type Tema } from "@/componentes/tema/ProveedorTema";
+import { CabeceraPerfil } from "@/componentes/tema/CabeceraPerfil";
+import { ProveedorTema } from "@/componentes/tema/ProveedorTema";
 import { Vacio } from "@/componentes/ui/basicos";
+import { normalizarEstilo, SECCIONES_ACADEMIA, seccionesVisibles } from "@/dominio/estilo";
+import { enlacesRedes } from "@/dominio/redes";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { SELECT_TARJETA, type CursoTarjeta } from "@/lib/tipos";
 import { conBase } from "@/lib/rutas";
 
 const cargar = cache(async (slug: string) => {
   const supabase = await crearClienteServidor();
-  return (await supabase.from("academias").select("id, nombre, descripcion, logo_url, portada_url, tema, verificada, tipo, academias_rubros(rubros(*))").eq("slug", slug).maybeSingle()).data;
+  return (await supabase.from("academias").select("id, nombre, descripcion, logo_url, portada_url, tema, redes, verificada, tipo, academias_rubros(rubros(*))").eq("slug", slug).maybeSingle()).data;
 });
 
 export async function generateMetadata({ params }: PageProps<"/a/[academia]">): Promise<Metadata> {
@@ -21,40 +25,80 @@ export async function generateMetadata({ params }: PageProps<"/a/[academia]">): 
   return metadatosPublicos({ titulo: a.nombre, descripcion: a.descripcion || `Cursos y clases en vivo de ${a.nombre} en PulsoLook.`, ruta: `/a/${slug}`, imagen: a.portada_url });
 }
 
+interface Vivo { id: string; titulo: string; inicia_en: string; estado: string; cursos: { slug: string; titulo: string } }
+interface Miembro { rol: string; perfiles: { id: string; nombre: string; usuario: string | null; avatar_url: string | null } | null }
+
 export default async function Academia({ params }: PageProps<"/a/[academia]">) {
   const { academia: slug } = await params;
   const supabase = await crearClienteServidor();
   const a = await cargar(slug);
   if (!a) notFound();
-  const { data: cursos } = await supabase.from("cursos").select(SELECT_TARJETA).eq("academia_id", a.id).eq("estado", "publicado").order("publicado_en", { ascending: false });
-  const tema = (a.tema ?? {}) as Tema;
-  const listaRubros = ((a.academias_rubros ?? []) as unknown as { rubros: { nombre: string; imagen_url?: string | null } }[]).map((r) => r.rubros);
-  const rubros = listaRubros.map((r) => r.nombre);
-  const portada = a.portada_url || listaRubros.find((r) => r.imagen_url)?.imagen_url;
+  const estilo = normalizarEstilo(a.tema), secciones = seccionesVisibles(estilo, SECCIONES_ACADEMIA);
+  const [{ data: cursos }, { data: vivos }, { data: equipo }] = await Promise.all([
+    supabase.from("cursos").select(SELECT_TARJETA).eq("academia_id", a.id).eq("estado", "publicado").order("publicado_en", { ascending: false }),
+    supabase.from("sesiones_vivo").select("id, titulo, inicia_en, estado, cursos!inner(slug, titulo, estado)").eq("academia_id", a.id).eq("cursos.estado", "publicado")
+      .or(`estado.eq.en_curso,and(estado.eq.programada,inicia_en.gte.${new Date().toISOString()})`).order("inicia_en").limit(4).returns<Vivo[]>(),
+    supabase.from("academia_miembros").select("rol, perfiles(id, nombre, usuario, avatar_url)").eq("academia_id", a.id).order("creado_en").limit(12).returns<Miembro[]>(),
+  ]);
+  const rubros = ((a.academias_rubros ?? []) as unknown as { rubros: { nombre: string; imagen_url?: string | null } }[]).map((r) => r.rubros);
+  const personas = (equipo ?? []).filter((m) => m.perfiles), redes = enlacesRedes(a.redes);
+
+  const contenido: Record<keyof typeof SECCIONES_ACADEMIA, ReactNode> = {
+    cursos: cursos?.length ? <GrillaCursos cursos={cursos as unknown as CursoTarjeta[]} /> : <Vacio titulo="Esta academia todavía no publicó cursos" />,
+    vivos: vivos?.length ? (
+      <ul className="grid gap-3 sm:grid-cols-2">
+        {vivos.map((v) => (
+          <li key={v.id}>
+            <Link href={`/a/${slug}/${v.cursos.slug}`} className="block h-full border border-borde bg-tarjeta p-4">
+              <p className="text-sm font-semibold text-secundario">{v.estado === "en_curso" ? "En vivo ahora" : new Date(v.inicia_en).toLocaleString("es-UY", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Montevideo" })}</p>
+              <p className="mt-1 font-semibold">{v.titulo}</p>
+              <p className="text-sm text-suave">{v.cursos.titulo}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    ) : null,
+    equipo: personas.length ? (
+      <ul className="flex flex-wrap gap-3">
+        {personas.map(({ rol, perfiles: p }) => (
+          <li key={p!.id}>
+            <Link href={`/perfil/${p!.usuario || p!.id}`} className="flex items-center gap-3 border border-borde bg-tarjeta p-3 pr-5">
+              <span className="grid h-12 w-12 flex-none place-items-center overflow-hidden rounded-full bg-borde font-semibold">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {p!.avatar_url ? <img src={conBase(p!.avatar_url)} alt="" className="h-full w-full object-cover" /> : (p!.nombre || "M").slice(0, 1)}
+              </span>
+              <span><span className="block font-semibold">{p!.nombre || "Miembro"}</span><span className="block text-sm text-suave">{rol === "propietario" ? "Dirección" : "Docente"}</span></span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    ) : null,
+    contacto: redes.length ? (
+      <ul className="flex flex-wrap gap-3">
+        {redes.map((r) => (
+          <li key={r.nombre}><a href={r.href} target="_blank" rel="noopener noreferrer" className="block border border-borde bg-tarjeta px-5 py-3"><span className="block text-sm text-suave">{r.nombre}</span><span className="font-semibold text-secundario">{r.texto}</span></a></li>
+        ))}
+      </ul>
+    ) : null,
+  };
+
   return (
-    <ProveedorTema tema={tema}>
-      <section className="relative overflow-hidden bg-primario text-white">
-        {portada && (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={conBase(portada)} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(11_13_18/0.85),rgb(11_13_18/0.25))]" />
-          </>
-        )}
-        <div className="relative mx-auto flex min-h-72 max-w-6xl items-end gap-5 px-4 py-14 md:min-h-96">
-          {a.logo_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={conBase(a.logo_url)} alt="" className="h-20 w-20 rounded-2xl border-4 border-white/80 object-cover" />
-          )}
-          <div>
-            <p className="text-sm opacity-80">{rubros.join(" · ")}</p>
-            <h1 className="font-display text-4xl font-semibold">{a.nombre} {a.verificada && <span className="align-middle text-lg" title="Verificada">✓</span>}</h1>
-            {a.descripcion && <p className="mt-2 max-w-2xl opacity-90">{a.descripcion}</p>}
-          </div>
-        </div>
-      </section>
-      <div className="mx-auto max-w-6xl px-4 py-10">
-        {cursos?.length ? <GrillaCursos cursos={cursos as unknown as CursoTarjeta[]} /> : <Vacio titulo="Esta academia todavía no publicó cursos" />}
+    <ProveedorTema tema={estilo}>
+      <div className="mx-auto max-w-6xl px-4 pb-14 pt-4">
+        <CabeceraPerfil
+          estilo={estilo}
+          nombre={a.nombre}
+          detalle={[...rubros.map((r) => r.nombre), ...(a.verificada ? ["✓ Verificada"] : [])].join(" · ")}
+          logo={a.logo_url}
+          portada={a.portada_url || rubros.find((r) => r.imagen_url)?.imagen_url}
+        />
+        {a.descripcion && <p className="mt-5 max-w-3xl whitespace-pre-line px-3 leading-relaxed sm:px-6">{a.descripcion}</p>}
+        {secciones.map((s) => contenido[s] && (
+          <section key={s} className="mt-10">
+            <h2 className="mb-4 font-display text-xl font-semibold">{SECCIONES_ACADEMIA[s]}</h2>
+            {contenido[s]}
+          </section>
+        ))}
       </div>
     </ProveedorTema>
   );

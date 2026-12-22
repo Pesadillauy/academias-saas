@@ -15,6 +15,11 @@
 ## Marca
 - PulsoLook aplicada en toda la app (logo, paleta, splash, carga, cierre de vivo, promo de portada). Ver `docs/05-marca.md`.
 
+## Estilo propio
+- Academias y personas editan colores, letra, esquinas, portada y secciones, con un punto de partida por rubro y los colores de su logo. Ver `docs/05-marca.md`.
+- Requiere `0013_perfiles_estilo.sql`. Sin ella las academias pueden editar su estilo, pero los perfiles personales no, y cada rubro parte solo de su color.
+- Prueba SQL: `supabase/tests/perfiles_estilo.sql`.
+
 ## Red social
 - Historias (24 h desde su aprobación) y tomas con editor, mensajes con permiso previo y verificación profesional. Necesitan `0009_publicaciones.sql`; sin esa migración el inicio y el muro siguen funcionando, pero `/historias` y `/mensajes` no.
 - Prueba SQL: `supabase/tests/flujo_red.sql`. Sin validar todavía con cuentas reales.

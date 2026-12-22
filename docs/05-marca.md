@@ -22,4 +22,10 @@ Prohibido: ondas de electrocardiograma, brillos exagerados y pinceles de pintura
 - `CierreVivo`: sala del alumno cuando la clase termina. Si la clase se graba, muestra el procesamiento y después "Ver replay"; si no se graba, solo la salida.
 - `Presentacion`: promo de la portada para quien no ingresó. El video (`public/marca/promo.mp4`) omite las escenas con academias y cifras de ejemplo.
 
-Las animaciones respetan `prefers-reduced-motion`. El tema propio de cada academia sigue aplicándose con `ProveedorTema`.
+Las animaciones respetan `prefers-reduced-motion`. 
+
+## Estilo propio de academias y perfiles
+La marca PulsoLook (barra, pie, portada) no cambia. Dentro de su vitrina o perfil, cada quien elige logo, portada, colores, letra, esquinas y secciones.
+- `src/dominio/estilo.ts`: valida el estilo y calcula la paleta. Los colores se aclaran lo necesario para que los textos lleguen a 4,5:1 y los botones a 3:1; hay una prueba que recorre toda la gama.
+- `ProveedorTema` lo aplica, `CabeceraPerfil` lo muestra y `EditorEstilo` lo edita (`/panel/academia/[id]/marca` y `/perfil/editar/estilo`).
+- Se guarda en `academias.tema` y `perfiles.estilo`. El punto de partida de cada rubro es un dato: `rubros.estilo` (`0013_perfiles_estilo.sql`).

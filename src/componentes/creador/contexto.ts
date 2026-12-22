@@ -12,13 +12,14 @@ export interface AcademiaPanel {
   logo_url: string | null;
   portada_url: string | null;
   tema: Tema;
+  redes: unknown;
   verificada: boolean;
   tipo: "personal" | "estudio";
   plan: PlanCreador;
 }
 
 const SELECT_ACADEMIA =
-  "id, slug, nombre, descripcion, logo_url, portada_url, tema, verificada, tipo, planes(slug, nombre, max_cursos_publicados, max_instructores, max_participantes_vivo, grabacion_vivos, marca_personalizada, destacado_catalogo, comision_bps)";
+  "id, slug, nombre, descripcion, logo_url, portada_url, tema, redes, verificada, tipo, planes(slug, nombre, max_cursos_publicados, max_instructores, max_participantes_vivo, grabacion_vivos, marca_personalizada, destacado_catalogo, comision_bps)";
 
 interface FilaAcademia extends Omit<AcademiaPanel, "plan"> {
   planes: PlanCreador | null;

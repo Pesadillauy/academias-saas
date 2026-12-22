@@ -1,23 +1,24 @@
 import type { CSSProperties, ReactNode } from "react";
+import { normalizarEstilo, paletaDe, type Estilo } from "@/dominio/estilo";
+import { FUENTES } from "./fuentes";
+import "./perfiles.css";
 
-export interface Tema { primario?: string; secundario?: string; acento?: string; fondo?: string; texto?: string }
+export type Tema = Estilo;
+const RADIOS = { redondo: ["22px", "999px"], suave: ["12px", "12px"], recto: ["3px", "3px"] };
 
-const hex = (v?: string) => (v && /^#[0-9a-fA-F]{6}$/.test(v) ? v : undefined);
-
-/** Texto oscuro o blanco según la luminancia del fondo, para que siempre se lea. */
-const sobre = (c: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-  return r * 0.299 + g * 0.587 + b * 0.114 > 140 ? "#0b0c0e" : "#ffffff";
-};
-
-/** Aplica el tema de una academia como variables CSS (nada hardcodeado por rubro). */
-export function ProveedorTema({ tema, children, className }: { tema?: Tema | null; children: ReactNode; className?: string }) {
+/** Aplica el estilo de una academia o perfil como variables CSS. Los colores salen ajustados para que siempre se lean. */
+export function ProveedorTema({ tema, children, className = "", vistaPrevia = false }: { tema?: unknown; children: ReactNode; className?: string; vistaPrevia?: boolean }) {
+  const e = normalizarEstilo(tema), p = paletaDe(e);
+  if (!p) return <div className={className}>{children}</div>;
+  const letra = e.letra ?? "moderna", [radio, radioBoton] = RADIOS[e.bordes ?? "redondo"];
   const estilo = {
-    ...(hex(tema?.primario) && { "--color-primario": tema!.primario, "--sobre-primario": sobre(tema!.primario!) }),
-    ...(hex(tema?.secundario) && { "--color-secundario": tema!.secundario }),
-    ...(hex(tema?.acento) && { "--color-acento": tema!.acento, "--sobre-acento": sobre(tema!.acento!) }),
-    ...(hex(tema?.fondo) && { "--fondo": tema!.fondo }),
-    ...(hex(tema?.texto) && { "--texto": tema!.texto }),
+    "--color-primario": p.boton, "--sobre-primario": p.sobreBoton,
+    "--color-secundario": p.detalle, "--lima": p.detalle,
+    "--color-acento": p.acento, "--sobre-acento": p.sobreAcento,
+    "--fondo": p.fondo, "--tarjeta": p.tarjeta, "--borde": p.borde, "--suave": p.suave,
+    "--banda": p.banda, "--sobre-banda": p.sobreBanda,
+    "--radio": radio, "--radio-boton": radioBoton,
+    ...(letra !== "moderna" && { "--font-jakarta": `var(--font-${letra})` }),
   } as CSSProperties;
-  return <div style={estilo} className={className}>{children}</div>;
+  return <div style={estilo} data-letra={letra} className={`tema-propio ${vistaPrevia ? "" : "tema-pagina"} ${FUENTES[letra]} ${className}`}>{children}</div>;
 }
