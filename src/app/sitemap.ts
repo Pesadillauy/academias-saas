@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = (ruta: string) => urlSitio(ruta, env.NEXT_PUBLIC_SITIO_URL);
-  const fijas = ["", "/explorar", "/planes", "/muro", ...(env.FOUNDER_PASS === "1" ? ["/fundadores"] : []), ...Object.keys(LEGALES).map((k) => `/legales/${k}`)].map((r) => ({ url: url(r) }));
+  const fijas = ["", "/explorar", "/planes", "/muro", "/instalar", ...(env.FOUNDER_PASS === "1" ? ["/fundadores"] : []), ...Object.keys(LEGALES).map((k) => `/legales/${k}`)].map((r) => ({ url: url(r) }));
   if (!supabaseConfigurado) return fijas;
   const supabase = await crearClienteServidor();
   const [{ data: academias }, { data: cursos }] = await Promise.all([
