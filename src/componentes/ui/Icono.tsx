@@ -1,0 +1,26 @@
+const TRAZOS = {
+  foto: "M4 7h3l2-3h6l2 3h3v13H4z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
+  video: "M3 6h12v12H3z M15 10l6-3v10l-6-3",
+  historia: "M12 8v8m-4-4h8 M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18",
+  musica: "M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+  lugar: "M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12 M14.5 9a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0",
+  enlace: "M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1 M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1",
+  corazon: "M12 20S3.5 15 3.5 9A4.5 4.5 0 0 1 12 6.8 4.5 4.5 0 0 1 20.5 9C20.5 15 12 20 12 20z",
+  comentario: "M4 4h16v12H10l-5 4v-4H4z",
+  guardar: "M6 3h12v18l-6-5-6 5z",
+  mas: "M12 5v14M5 12h14",
+  cerrar: "M6 6l12 12M18 6L6 18",
+  play: "M8 5l11 7-11 7z",
+  pausa: "M8 5v14M16 5v14",
+  opciones: "M5 12h.01M12 12h.01M19 12h.01",
+  flecha: "M9 5l7 7-7 7",
+} as const;
+export type NombreIcono = keyof typeof TRAZOS;
+
+export function Icono({ n, t = 20, lleno = false }: { n: NombreIcono; t?: number; lleno?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width={t} height={t} fill={lleno ? "currentColor" : "none"} stroke="currentColor" strokeWidth={n === "opciones" ? 3 : 1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d={TRAZOS[n]} />
+    </svg>
+  );
+}

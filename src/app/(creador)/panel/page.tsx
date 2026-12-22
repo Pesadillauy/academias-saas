@@ -57,7 +57,7 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
         subtitulo={academia.verificada ? "Academia verificada" : "Tus cursos pasan por revisión antes de publicarse"}
         accion={
           <div className="flex flex-wrap gap-2">
-            <BotonLink href={`/panel/vivos?academia=${academia.id}`}>Transmitir en vivo</BotonLink>
+            <BotonLink variante="secundario" href={`/panel/vivos?academia=${academia.id}`}>Transmitir en vivo</BotonLink>
             <BotonLink variante="secundario" href={`/a/${academia.slug}`}>Ver vitrina</BotonLink>
             <BotonLink href={`/panel/cursos/nuevo?academia=${academia.id}`}>Nuevo curso</BotonLink>
           </div>
@@ -91,15 +91,15 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
         </Tarjeta>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-4">
         {[
           ["Cursos", idsCursos.length, "/panel/cursos"],
           ["Alumnos inscriptos", alumnos ?? 0, "/panel/cursos"],
           ["Entregas por revisar", pendientes ?? 0, "/panel/entregas"],
         ].map(([t, n, href]) => (
           <Link key={t as string} href={href as string}>
-            <Tarjeta className="p-5 transition hover:border-stone-400">
-              <p className="text-sm text-suave">{t}</p>
+            <Tarjeta className="h-full p-3 transition hover:border-stone-400 sm:p-5">
+              <p className="text-xs text-suave sm:text-sm">{t}</p>
               <p className="mt-1 text-3xl font-semibold">{n}</p>
             </Tarjeta>
           </Link>

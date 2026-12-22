@@ -7,7 +7,7 @@ import { Boton } from "@/componentes/ui/basicos";
 export function BotonEnvio({ children, textoCargando = "Guardando…", ...p }: ComponentProps<typeof Boton> & { textoCargando?: string }) {
   const { pending } = useFormStatus();
   return (
-    <Boton type="submit" disabled={pending || p.disabled} {...p}>
+    <Boton type="submit" {...p} disabled={pending || p.disabled}>
       {pending ? textoCargando : children}
     </Boton>
   );

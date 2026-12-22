@@ -21,6 +21,11 @@
 - Prueba SQL: `supabase/tests/perfiles_estilo.sql`.
 
 ## Red social
+- Inicio con cuenta: círculos de historias, un solo editor (`componentes/red/Publicar.tsx`, se abre con `/?publicar=trabajo|historia|toma`), muro y "Tu día" según el rol (`componentes/inicio/TuDia.tsx`). Sin cuenta: `componentes/inicio/Bienvenida.tsx`.
+- Explorar es `/descubrir` (cuadrícula, tomas y búsqueda); cada publicación tiene su página en `/trabajo/[id]`. `/explorar` sigue siendo el catálogo de cursos.
+- Las fotos se achican en el navegador antes de subir. Los videos suben directo a Storage con URL firmada; el máximo es el del bucket `red-medios` (5 MB, 50 MB con `0014_publicar.sql`).
+- `0014_publicar.sql` suma además música y lugar a los trabajos. Sin ella el editor oculta esas dos opciones.
+- Las historias de quien administra se publican sin revisión previa.
 - Historias (24 h desde su aprobación) y tomas con editor, mensajes con permiso previo y verificación profesional. Necesitan `0009_publicaciones.sql`; sin esa migración el inicio y el muro siguen funcionando, pero `/historias` y `/mensajes` no.
 - Prueba SQL: `supabase/tests/flujo_red.sql`. Sin validar todavía con cuentas reales.
 
@@ -39,7 +44,7 @@
 
 ## Publicación
 - Página: https://noxpory.com/academias. **Fusionar en `main` no publica**: el servicio `academias` de Railway se despliega con su CLI, `railway up` desde un clon actualizado de `main`, vinculado a ese servicio y a producción.
-- Al 2026-12-22 está publicado `1234d81` (PR 9). Falta publicar lo posterior: PR 10 (lanzamiento), PR 11 (estilo propio), PR 12 (publicidad) y lo que se sume a `main`. Comprobación: `/academias/fundadores` tiene que abrir.
+- Al 2026-12-22 está publicado `1234d81` (PR 9). Falta publicar lo posterior: PR 10 (lanzamiento), PR 11 (estilo propio), PR 12 (publicidad), PR 13 (inicio nuevo) y lo que se sume a `main`. Comprobación: `/academias/fundadores` tiene que abrir.
 - Railway no logra conectarse a la base: `DATABASE_URL` tiene mal la contraseña. El despliegue sigue igual, pero las migraciones se pegan a mano en Supabase (`supabase/pegar/`).
 
 | Migración | En producción al 2026-12-22 |
@@ -51,7 +56,7 @@
 | `0011` | No existe: el número quedó sin usar |
 | `0012` | Aplicada |
 | `0013` | Aplicada, sin anotar en `schema_migrations` |
-| `0014` | Reservada para el inicio nuevo |
+| `0014` | Sin aplicar: música y lugar en los trabajos, videos de hasta 50 MB |
 | `0015` | Sin confirmar |
 
 Antes de corregir `DATABASE_URL`, comprobar que todas las aplicadas figuren en `supabase_migrations.schema_migrations`. Si falta una, `scripts/migrar.mjs` la repite, puede fallar y frena la publicación. Los archivos de `supabase/pegar/` las anotan sin volver a aplicarlas.

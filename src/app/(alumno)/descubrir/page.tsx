@@ -1,0 +1,55 @@
+import Link from "next/link";
+import { Suspense } from "react";
+import { FiltroRubros } from "@/componentes/comun/FiltroRubros";
+import { Reintentar } from "@/componentes/comun/Reintentar";
+import { Historias } from "@/componentes/red/Historias";
+import { Destacados } from "@/componentes/publicidad/Destacados";
+import { listarRubros } from "@/lib/catalogo";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
+
+export const metadata = { title: "Explorar" };
+const POR_PAGINA = 24;
+
+/** Cuadrícula de trabajos y tomas para descubrir gente del oficio. */
+export default async function Descubrir({ searchParams }: PageProps<"/descubrir">) {
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 60) : "";
+  const pagina = Math.max(1, Math.min(1000, parseInt(String(sp.p), 10) || 1));
+  const db = await crearClienteServidor();
+  const [rubros, { data: { user } }] = await Promise.all([listarRubros(), db.auth.getUser()]);
+  const rubro = rubros.find((r) => r.slug === sp.rubro);
+  const texto = q.replace(/[%_\\]/g, "\\$&");
+  let consulta = db.from("trabajos").select("id,autor,texto,perfiles!trabajos_autor_fkey(nombre)").order("creado", { ascending: false }).range((pagina - 1) * POR_PAGINA, pagina * POR_PAGINA);
+  if (rubro) consulta = consulta.eq("rubro_id", rubro.id);
+  if (q) consulta = consulta.ilike("texto", `%${texto}%`);
+  const [{ data, error }, { data: personas }] = await Promise.all([
+    consulta,
+    q ? db.from("perfiles").select("id,nombre,oficio").ilike("nombre", `%${texto}%`).limit(6) : Promise.resolve({ data: null }),
+  ]);
+  const lista = (data ?? []).slice(0, POR_PAGINA) as unknown as { id: string; autor: string; texto: string; perfiles: { nombre: string } | null }[];
+  const { data: fotos } = lista.length ? await db.storage.from("trabajos").createSignedUrls(lista.map((t) => `${t.autor}/${t.id}.webp`), 3600) : { data: [] };
+  const enlace = (r: string, p = 1) => "/descubrir?" + new URLSearchParams({ ...(q && { q }), ...(r && { rubro: r }), ...(p > 1 && { p: String(p) }) });
+  return (
+    <div className="vista ancha descubrir">
+      <h1 className="sr-only">Explorar</h1>
+      <form action="" role="search"><input type="search" name="q" defaultValue={q} placeholder="Buscar técnicas o personas" aria-label="Buscar técnicas o personas" />{rubro && <input type="hidden" name="rubro" value={rubro.slug} />}</form>
+      <FiltroRubros rubros={rubros} actual={rubro?.slug} enlace={(r) => enlace(r)} />
+      {!!personas?.length && <nav className="personas" aria-label="Personas">{personas.map((p) => <Link key={p.id} href={"/perfil/" + p.id}><strong>{p.nombre || "Miembro"}</strong>{p.oficio && <small>{p.oficio}</small>}</Link>)}</nav>}
+      {!q && !rubro && pagina === 1 && user && <Historias uid={user.id} modo="tomas" />}
+      {!q && pagina === 1 && <Suspense fallback={null}><Destacados rubro={rubro?.slug} /></Suspense>}
+      {error ? <div className="feed-aviso" role="alert"><h2>No pudimos cargar los trabajos</h2><p>Puede ser tu conexión o algo pasajero de nuestro lado.</p><Reintentar /></div>
+        : lista.length ? (
+          <div className="cuadricula">
+            {lista.map((t, i) => (
+              <Link key={t.id} href={"/trabajo/" + t.id}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {fotos?.[i]?.signedUrl && <img src={fotos[i].signedUrl} alt={t.texto.slice(0, 120)} loading={i > 8 ? "lazy" : undefined} />}
+                <span>{t.perfiles?.nombre || "Miembro"}</span>
+              </Link>
+            ))}
+          </div>
+        ) : !personas?.length && <div className="feed-aviso"><h2>{q ? `Nada con "${q}"` : rubro ? "Todavía no hay trabajos de " + rubro.nombre.toLowerCase() : "Todavía no hay trabajos"}</h2><p>{q ? "Probá con otra palabra o mirá todos los rubros." : "Publicá el primero y abrí el camino."}</p><Link className="primary-link" scroll={false} href={q ? "/descubrir" : "/?publicar=trabajo"}>{q ? "Ver todo" : "Publicar un trabajo"}</Link></div>}
+      {(pagina > 1 || (data?.length ?? 0) > POR_PAGINA) && <nav className="flex justify-between py-6 text-primario">{pagina > 1 && <Link href={enlace(rubro?.slug ?? "", pagina - 1)}>Anteriores</Link>}{(data?.length ?? 0) > POR_PAGINA && <Link className="ml-auto" href={enlace(rubro?.slug ?? "", pagina + 1)}>Ver más</Link>}</nav>}
+    </div>
+  );
+}

@@ -3,23 +3,21 @@ import {crearClienteServidor} from "@/lib/supabase/servidor";
 import {moderarMedio,verificar} from "@/acciones/social";
 import {relacion} from "@/acciones/red";
 import {conBase} from "@/lib/rutas";
-import pistas from "@/app/laboratorio/temas.json";
-export async function Medios({revision=false,video=false,inicio=false}:{revision?:boolean;video?:boolean;inicio?:boolean}){
+import {pistas} from "@/lib/pistas";
+export async function Medios({revision=false,video=false}:{revision?:boolean;video?:boolean}){
  const db=await crearClienteServidor(),{data:{user}}=await db.auth.getUser();
  if(!user)return null;
  let consulta=db.from("red_medios").select("id,autor,titulo,tipo,archivo,estado,visible_desde,musica,lugar,enlace,etiqueta,perfiles(nombre)").order("creado",{ascending:false});
  if(revision)consulta=consulta.eq("estado","pendiente");
  else{
-  if(inicio)consulta=consulta.eq("estado","visible");
-  else consulta=consulta.eq("tipo",video?"toma":"historia");
+  consulta=consulta.eq("tipo",video?"toma":"historia");
   consulta=consulta.or("estado.eq.visible,autor.eq."+user.id)
  }
- const {data,error}=await consulta.limit(inicio?15:50);
- if(error)return inicio?null:<p>No se pudo abrir la bandeja.</p>;
+ const {data,error}=await consulta.limit(50);
+ if(error)return <p>No se pudo abrir la bandeja.</p>;
  const lista=(data??[]).filter(m=>revision||m.tipo==="toma"||m.estado!=="visible"||Date.parse(m.visible_desde)>new Date().getTime()-86400000);
- if(inicio)return lista.length?<nav className="redTabs">{lista.map(m=><Link href={"/historias?tipo="+m.tipo+"#medio-"+m.id} key={m.id}>{m.tipo==="toma"?"▶":"◉"} {(m.perfiles as unknown as {nombre:string})?.nombre||"Miembro"}</Link>)}</nav>:null;
  const {data:urls}=lista.length?await db.storage.from("red-medios").createSignedUrls(lista.map(m=>m.archivo),240):{data:[]};
- return <div>{!lista.length&&<p>{revision?"Sin publicaciones pendientes.":"Todavía no hay publicaciones visibles."}</p>}{lista.map((m,i)=>{
+ return <div className={lista.length?"medios":undefined}>{!lista.length&&<p>{revision?"No hay historias ni tomas por revisar.":"Todavía no hay publicaciones visibles."}</p>}{lista.map((m,i)=>{
  const url=urls?.[i]?.signedUrl,pista=pistas.find(p=>p.archivo===m.musica);
  return <article className="postRed" id={"medio-"+m.id} key={m.id}>
  <Link href={"/perfil/"+m.autor}>{(m.perfiles as unknown as {nombre:string})?.nombre||"Miembro"} · {m.tipo}</Link>
@@ -30,7 +28,7 @@ export async function Medios({revision=false,video=false,inicio=false}:{revision
  <div className="redTabs">{m.lugar&&<a href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(m.lugar)} target="_blank" rel="noopener noreferrer">⌖ {m.lugar}</a>}
  {m.enlace&&<a href={m.enlace} target="_blank" rel="noopener noreferrer">{m.etiqueta||"Ver enlace"} · {new URL(m.enlace).hostname}</a>}</div>
  <form action={moderarMedio} className="redTabs"><input type="hidden" name="id" value={m.id}/>
- {user.id===m.autor?<button name="op" value="borrar">Eliminar</button>:revision&&<><button name="op" value="aprobar">Aprobar</button><button name="op" value="rechazar">Rechazar</button></>}</form>
+ {revision&&<><button name="op" value="aprobar">Aprobar</button><button name="op" value="rechazar">Rechazar</button></>}{user.id===m.autor&&<button name="op" value="borrar">Eliminar</button>}</form>
  {user.id!==m.autor&&!revision&&<form action={relacion}><input type="hidden" name="destino" value={m.autor}/><input type="hidden" name="motivo" value={"Revisar "+m.tipo+" "+m.id}/><button name="accion" value="denunciar">Denunciar</button></form>}
  </article>
  })}</div>
