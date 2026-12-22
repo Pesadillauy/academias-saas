@@ -10,14 +10,10 @@ export interface Lugar { posicion: number; peso: number; pagada: boolean; academ
 /** curso_id null = se promociona la academia. */
 export interface Objetivo { academia_id: string; curso_id: string | null }
 
-const esDe = (l: Lugar, o: Objetivo) => l.academia_id === o.academia_id && l.curso_id === o.curso_id;
+/** Cuántos anuncios se muestran por visita. Cuáles y en qué orden lo sortea la base: ver 0027_publicidad_algoritmo.sql. */
+export const ANUNCIOS_POR_VISITA = 6;
 
-/** Puesto que ocuparía con ese monto diario. Lo que ya tiene el mismo curso se suma; a igual monto va primero quien estaba antes. */
-export function puestoEstimado(lugares: Lugar[], objetivo: Objetivo, diarioCentavos: number): number {
-  const propio = lugares.find((l) => esDe(l, objetivo));
-  const total = diarioCentavos + (propio?.peso ?? 0);
-  return 1 + lugares.filter((l) => l !== propio && l.peso >= total).length;
-}
+const esDe = (l: Lugar, o: Objetivo) => l.academia_id === o.academia_id && l.curso_id === o.curso_id;
 
 export const quedanLugares = (lugares: Lugar[], reglas: Pick<ReglasPublicidad, "lugares">, objetivo: Objetivo) =>
   lugares.filter((l) => l.pagada).length < reglas.lugares || lugares.some((l) => l.pagada && esDe(l, objetivo));
