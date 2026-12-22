@@ -1,8 +1,9 @@
-import Link from "next/link";
+import type { FaseVivo } from "@/dominio/vivo/fase";
+import { SalidasVivo } from "@/componentes/vivo/SalidasVivo";
 import { BARRA, LETRAS } from "./trazos";
 
-/** Cierre de una clase en vivo: el anillo de señal se apaga y aparecen las salidas. */
-export function CierreVivo({ titulo, curso }: { titulo: string; curso: string }) {
+/** Pantalla de vivo terminado: el anillo de señal se apaga y aparecen el estado del replay y las salidas. */
+export function CierreVivo({ titulo, curso, sesion, fase }: { titulo: string; curso: string; sesion: string; fase?: FaseVivo }) {
   return (
     <section className="pl-cierre">
       <div className="estado"><span className="fuera" role="status">Vivo finalizado</span><span className="aire" aria-hidden="true"><b />EN VIVO</span></div>
@@ -16,7 +17,7 @@ export function CierreVivo({ titulo, curso }: { titulo: string; curso: string })
       </div>
       <h1>El vivo terminó</h1>
       <p>{titulo}</p>
-      <nav><Link className="pri" href={"/aula/" + curso}>Volver al curso</Link><Link className="sec" href="/">Volver al inicio</Link></nav>
+      <SalidasVivo sesion={sesion} curso={curso} fase={fase} />
     </section>
   );
 }

@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { comentar, guardarNota } from "@/acciones/aula";
+import { comentar, completarModulo, guardarNota } from "@/acciones/aula";
 import { adaptadorVideo, type Reproduccion } from "@/adaptadores/video";
 import { Reproductor } from "@/componentes/aula/Reproductor";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { QuizRunner, type PreguntaQuiz } from "@/componentes/meritos/QuizRunner";
 import { SubirEntrega } from "@/componentes/meritos/SubirEntrega";
-import { AreaTexto, BotonLink, Etiqueta, Tarjeta } from "@/componentes/ui/basicos";
+import { AreaTexto, BotonLink, Etiqueta, MensajeError, Tarjeta } from "@/componentes/ui/basicos";
 import { estadoRequisito } from "@/dominio/meritos/motor";
+import { faseVivo, type EstadoVideo, type SesionVivo } from "@/dominio/vivo/fase";
 import { cargarAula } from "@/lib/aula";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 
@@ -30,7 +31,6 @@ export default async function PaginaModulo({ params, searchParams }: PageProps<"
     const anterior = modulos[idx - 1];
     return (
       <Tarjeta className="p-10 text-center">
-        <p className="text-4xl">🔒</p>
         <h2 className="mt-3 font-display text-2xl font-semibold">{mod.titulo}</h2>
         <p className="mt-2 text-suave">Se desbloquea cuando completes los requisitos del módulo anterior.</p>
         {anterior && <BotonLink href={`/aula/${cursoId}/${anterior.id}`} className="mt-5">Ir a “{anterior.titulo}”</BotonLink>}
@@ -41,25 +41,31 @@ export default async function PaginaModulo({ params, searchParams }: PageProps<"
   const { data: detalle } = await supabase.from("modulos").select("descripcion, contenido_md, recursos, video_asset_id").eq("id", moduloId).single();
   // video_assets solo es legible por el staff: el acceso del alumno ya se validó arriba (estado del módulo).
   const asset = detalle?.video_asset_id
-    ? ((await crearClienteAdmin().from("video_assets").select("playback_id, id_externo, estado").eq("id", detalle.video_asset_id).single()).data as { playback_id: string | null; id_externo: string | null; estado: string } | null)
+    ? ((await crearClienteAdmin().from("video_assets").select("proveedor, playback_id, id_externo, estado").eq("id", detalle.video_asset_id).single()).data as { proveedor: string; playback_id: string | null; id_externo: string | null; estado: string } | null)
     : null;
   let repro: Reproduccion | null = null;
-  if (asset?.estado === "listo") repro = await adaptadorVideo().reproduccion(asset).catch(() => null);
+  if (asset?.estado === "listo") repro = await adaptadorVideo(asset.proveedor).reproduccion(asset).catch(() => null);
 
   const quizIds = mod.requisitos.filter((r) => r.tipo === "quiz").map((r) => r.id);
   const entregaIds = mod.requisitos.filter((r) => r.tipo === "entrega_multimedia").map((r) => r.id);
   const [{ data: preguntas }, { data: historial }, { data: vivos }, comentarios, nota] = await Promise.all([
     quizIds.length ? supabase.from("quiz_preguntas").select("id, requisito_id, enunciado, tipo, opciones, imagen_url").in("requisito_id", quizIds).order("orden") : Promise.resolve({ data: [] }),
     entregaIds.length ? supabase.from("entregas").select("id, requisito_id, intento, estado, feedback, calificacion, creado_en").in("requisito_id", entregaIds).eq("perfil_id", uid).order("intento", { ascending: false }) : Promise.resolve({ data: [] }),
-    supabase.from("sesiones_vivo").select("id, titulo, inicia_en, duracion_min, estado, proveedor, modulo_id, grabacion_asset_id").eq("curso_id", cursoId).neq("estado", "cancelada").order("inicia_en"),
+    supabase.from("sesiones_vivo").select("id, titulo, inicia_en, duracion_min, estado, proveedor, modulo_id, grabar, video_id:grabacion_asset_id").eq("curso_id", cursoId).neq("estado", "cancelada").order("inicia_en"),
     tab === "comentarios" ? supabase.from("comentarios_modulo").select("id, contenido, creado_en, perfiles(nombre)").eq("modulo_id", moduloId).order("creado_en", { ascending: false }).limit(50) : Promise.resolve({ data: null }),
     tab === "notas" ? supabase.from("notas_modulo").select("contenido").eq("modulo_id", moduloId).eq("perfil_id", uid).maybeSingle() : Promise.resolve({ data: null }),
   ]);
-  const vivosModulo = (vivos ?? []).filter((v) => (!v.modulo_id || v.modulo_id === moduloId) && (v.proveedor !== "directo" || (v.estado === "en_curso" && Date.parse(v.inicia_en)+3600000>new Date().getTime())));
+  const videosVivo = (vivos ?? []).flatMap((v) => (v.video_id ? [v.video_id as string] : []));
+  const estadoVideo = new Map(videosVivo.length ? ((await crearClienteAdmin().from("video_assets").select("id, estado").in("id", videosVivo)).data ?? []).map((v) => [v.id as string, v.estado as EstadoVideo]) : []);
+  const vivosModulo = (vivos ?? [])
+    .filter((v) => !v.modulo_id || v.modulo_id === moduloId)
+    .map((v) => ({ ...v, fase: faseVivo(v as unknown as SesionVivo, estadoVideo.get(v.video_id) ?? null) }))
+    // Un vivo directo sin replay ya no tiene nada para mostrar.
+    .filter((v) => v.proveedor !== "directo" || v.fase !== "sin_replay");
 
   return (
     <div className="space-y-6">
-      <Reproductor r={repro} />
+      <Reproductor r={repro} vacio={asset && asset.estado !== "listo" && asset.estado !== "error" ? "El video de este módulo se está procesando. Volvé en unos minutos." : asset ? "No pudimos cargar el video de este módulo." : undefined} />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-2xl font-semibold">{mod.orden}. {mod.titulo}</h2>
@@ -72,14 +78,23 @@ export default async function PaginaModulo({ params, searchParams }: PageProps<"
       <div className="flex gap-1 overflow-x-auto border-b border-borde">
         {TABS.map(([k, t]) => (
           <Link key={k} href={`${ruta}?tab=${k}`} className={`whitespace-nowrap border-b-2 px-4 py-2 text-sm ${tab === k ? "border-primario font-medium" : "border-transparent text-suave hover:text-texto"}`}>
-            {t}{k === "vivo" && vivosModulo.some((v) => v.estado === "en_curso") && <span className="ml-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-red-500" />}
+            {t}{k === "vivo" && vivosModulo.some((v) => v.fase === "en_vivo") && <span className="ml-1.5 inline-block h-2 w-2 animate-pulse rounded-full bg-electrico" />}
           </Link>
         ))}
       </div>
 
       {tab === "requisitos" && (
         <div className="space-y-4">
-          {mod.requisitos.length === 0 && <p className="text-sm text-suave">Este módulo no tiene requisitos: el docente lo marca como completado.</p>}
+          {typeof sp.error === "string" && <MensajeError mensaje={sp.error} />}
+          {!mod.requisitos.some((r) => r.obligatorio) && estado === "disponible" && (
+            <Tarjeta className="flex flex-wrap items-center justify-between gap-3 p-5">
+              <p className="text-sm text-suave">Este módulo no tiene requisitos obligatorios. Marcalo como completado cuando termines{siguiente ? " y se abre el siguiente" : ""}.</p>
+              <form action={completarModulo}>
+                <input type="hidden" name="modulo_id" value={moduloId} /><input type="hidden" name="ruta" value={ruta} />
+                <BotonEnvio textoCargando="Guardando…">Completar módulo</BotonEnvio>
+              </form>
+            </Tarjeta>
+          )}
           {mod.requisitos.map((r) => {
             const er = estadoRequisito(r, progreso);
             return (
@@ -156,10 +171,13 @@ export default async function PaginaModulo({ params, searchParams }: PageProps<"
           {vivosModulo.map((v) => (
             <Tarjeta key={v.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
-                <p className="font-medium">{v.titulo} {v.estado === "en_curso" && <Etiqueta color="rojo">En vivo ahora</Etiqueta>}</p>
+                <p className="font-medium">{v.titulo} {v.fase === "en_vivo" && <span className="ml-1 rounded-full bg-electrico px-2.5 py-0.5 text-xs font-semibold text-tinta">EN VIVO</span>}</p>
                 <p className="text-sm text-suave">{new Date(v.inicia_en).toLocaleString("es-UY", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Montevideo" })} · {v.duracion_min} min</p>
               </div>
-              {v.estado !== "finalizada" ? <BotonLink href={`/aula/${cursoId}/vivo/${v.id}`}>Entrar a la sala</BotonLink> : v.grabacion_asset_id ? <Etiqueta>Grabación disponible</Etiqueta> : <Etiqueta>Finalizada</Etiqueta>}
+              {(v.fase === "en_vivo" || v.fase === "programado") && <BotonLink href={`/aula/${cursoId}/vivo/${v.id}`}>Entrar a la sala</BotonLink>}
+              {v.fase === "replay" && <BotonLink variante="secundario" href={`/aula/${cursoId}/vivo/${v.id}/replay`}>Ver replay</BotonLink>}
+              {v.fase === "procesando" && <Etiqueta color="ambar">Preparando replay</Etiqueta>}
+              {v.fase === "sin_replay" && <Etiqueta>Finalizada</Etiqueta>}
             </Tarjeta>
           ))}
         </div>

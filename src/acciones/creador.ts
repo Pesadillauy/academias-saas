@@ -3,12 +3,16 @@
 import { beneficios,unidades } from "@/dominio/paquete";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { z } from "zod";
 import { adaptadorVivo } from "@/adaptadores/vivo";
 import { TIPOS_CUENTA } from "@/dominio/retiros";
 import { capacidadSala } from "@/dominio/planes/limites";
 import { contextoConAcademia, contextoCreador } from "@/componentes/creador/contexto";
+import { env } from "@/lib/env";
+import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { avisar } from "@/servicios/correo";
 
 // ---------------------------------------------------------------------------
 // Utilidades
@@ -71,6 +75,7 @@ export async function crearAcademia(fd: FormData) {
   const { supabase, usuario } = await contextoCreador();
   const slug = slugificar(d.slug || d.nombre);
   if (!slug) fallar(ruta, "El identificador no es válido");
+  if (fd.get("acepta_mandato") !== "on") fallar(ruta, "Para vender tenés que aceptar el mandato de cobranza");
 
   const { data: plan } = await supabase.from("planes").select("id").eq("slug", "creador-gratis").single();
   if (!plan) fallar(ruta, "No está configurado el plan gratuito de creador");
@@ -87,8 +92,26 @@ export async function crearAcademia(fd: FormData) {
     const { error: e2 } = await supabase.from("academias_rubros").insert(rubros.map((rubro_id) => ({ academia_id: academia.id, rubro_id })));
     if (e2) fallar(`/panel?academia=${academia.id}`, traducirError(e2.message));
   }
+  // Si la base todavía no tiene el Founder Pass, la academia se crea igual y se puede activar desde el panel.
+  const pase = env.FOUNDER_PASS === "1" && (await activarPase(supabase, academia.id, d.nombre, usuario.id));
   revalidatePath("/panel");
-  redirect(`/panel?academia=${academia.id}`);
+  redirect(`/panel?academia=${academia.id}${pase ? `&ok=${encodeURIComponent("Academia creada con Founder Pass")}` : ""}`);
+}
+
+async function activarPase(supabase: Awaited<ReturnType<typeof crearClienteServidor>>, academiaId: string, nombre: string, usuarioId: string) {
+  const { data: fin, error } = await supabase.rpc("activar_pase_fundador", { p_academia: academiaId });
+  if (error || !fin) return false;
+  const hasta = new Date(fin as string).toLocaleDateString("es-UY", { dateStyle: "long", timeZone: "America/Montevideo" });
+  after(() => avisar(usuarioId, `fundador-${academiaId}`, { tipo: "fundador", academia: nombre, hasta, ruta: `/panel?academia=${academiaId}` }));
+  return true;
+}
+
+export async function activarFounderPass(fd: FormData) {
+  const { supabase, usuario, academia } = await contextoConAcademia(String(fd.get("academia_id") ?? ""));
+  const ruta = `/panel?academia=${academia.id}`;
+  if (env.FOUNDER_PASS !== "1" || !(await activarPase(supabase, academia.id, academia.nombre, usuario.id))) fallar(ruta, "No pudimos activar el Founder Pass. Probá de nuevo en unos minutos.");
+  revalidatePath("/panel");
+  redirect(`${ruta}&ok=${encodeURIComponent("Founder Pass activado")}`);
 }
 
 const esquemaMarca = z.object({
@@ -232,6 +255,43 @@ const esquemaModulo = z.object({
   es_vista_previa: z.string().optional().transform((v) => v === "on"),
 });
 
+async function videoDesdeUrl(supabase: Awaited<ReturnType<typeof crearClienteServidor>>, academiaId: string, url: string, ruta: string) {
+  const { data, error } = await supabase
+    .from("video_assets")
+    .insert({ academia_id: academiaId, proveedor: "demo", playback_id: url, estado: "listo" })
+    .select("id")
+    .single();
+  if (error || !data) fallar(ruta, traducirError(error?.message ?? "No se pudo guardar el video"));
+  return data.id as string;
+}
+
+export async function actualizarModulo(fd: FormData) {
+  const cursoId = String(fd.get("curso_id") ?? "");
+  const moduloId = String(fd.get("modulo_id") ?? "");
+  const ruta = `/panel/cursos/${cursoId}`;
+  const { video_url, titulo, descripcion, contenido_md, es_vista_previa } = validar(esquemaModulo, fd, ruta);
+  const supabase = await crearClienteServidor();
+  const { data: curso } = await supabase.from("cursos").select("academia_id").eq("id", cursoId).single();
+  if (!curso) fallar(ruta, "Curso no encontrado");
+  const video = video_url ? { video_asset_id: await videoDesdeUrl(supabase, curso.academia_id, video_url, ruta) } : {};
+  const { data, error } = await supabase.from("modulos").update({ titulo, descripcion, contenido_md, es_vista_previa, ...video }).eq("id", moduloId).eq("curso_id", cursoId).select("id").maybeSingle();
+  if (error || !data) fallar(ruta, traducirError(error?.message ?? "No se pudo guardar el módulo"));
+  revalidatePath(ruta);
+  redirect(`${ruta}?ok=${encodeURIComponent("Módulo guardado")}#modulo-${moduloId}`);
+}
+
+/** Intercambia el orden con el módulo vecino en una sola sentencia (la unicidad de orden se verifica al final). */
+export async function moverModulo(fd: FormData) {
+  const cursoId = String(fd.get("curso_id") ?? "");
+  const moduloId = String(fd.get("modulo_id") ?? "");
+  const ruta = `/panel/cursos/${cursoId}`;
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.rpc("mover_modulo", { p_modulo: moduloId, p_subir: fd.get("hacia") === "arriba" });
+  if (error) fallar(ruta, traducirError(error.message));
+  revalidatePath(ruta);
+  redirect(`${ruta}#modulo-${moduloId}`);
+}
+
 export async function crearModulo(fd: FormData) {
   const cursoId = String(fd.get("curso_id") ?? "");
   const ruta = `/panel/cursos/${cursoId}`;
@@ -244,16 +304,7 @@ export async function crearModulo(fd: FormData) {
   const { data: ultimo } = await supabase.from("modulos").select("orden").eq("curso_id", d.curso_id).order("orden", { ascending: false }).limit(1).maybeSingle();
   const orden = (ultimo?.orden ?? 0) + 1;
 
-  let video_asset_id: string | null = null;
-  if (d.video_url) {
-    const { data: video, error: ev } = await supabase
-      .from("video_assets")
-      .insert({ academia_id: curso.academia_id, proveedor: "demo", playback_id: d.video_url, estado: "listo" })
-      .select("id")
-      .single();
-    if (ev || !video) fallar(ruta, traducirError(ev?.message ?? "No se pudo guardar el video"));
-    video_asset_id = video.id;
-  }
+  const video_asset_id = d.video_url ? await videoDesdeUrl(supabase, curso.academia_id, d.video_url, ruta) : null;
 
   const { error } = await supabase.from("modulos").insert({
     curso_id: d.curso_id,
@@ -396,10 +447,28 @@ export async function revisarEntrega(fd: FormData) {
     p_calificacion: d.calificacion,
   });
   if (error) fallar(ruta, traducirError(error.message));
+  after(() => avisarRevision(d.entrega_id));
   revalidatePath("/panel/entregas");
   revalidatePath("/panel");
   const sep = ruta.includes("?") ? "&" : "?";
   redirect(`${ruta}${sep}ok=${encodeURIComponent(d.estado === "aprobado" ? "Entrega aprobada" : "Se pidió rehacer la entrega")}`);
+}
+
+async function avisarRevision(entregaId: string) {
+  const { data: e } = await crearClienteAdmin().from("entregas").select("perfil_id, estado, feedback, requisitos_modulo(titulo, modulo_id, modulos(curso_id))").eq("id", entregaId).single();
+  if (!e) return;
+  const r = e.requisitos_modulo as unknown as { titulo: string; modulo_id: string; modulos: { curso_id: string } };
+  await avisar(e.perfil_id, `entrega-${entregaId}`, { tipo: "entrega", aprobada: e.estado === "aprobado", practica: r.titulo, feedback: e.feedback, ruta: `/aula/${r.modulos.curso_id}/${r.modulo_id}` });
+}
+
+/** Requisito "revisión docente": se cumple sin archivo, después de ver la práctica en clase o en vivo. */
+export async function marcarRevision(fd: FormData) {
+  const ruta = `/panel/entregas?academia=${String(fd.get("academia_id") ?? "")}`;
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.rpc("marcar_revision_docente", { p_requisito: String(fd.get("requisito_id") ?? ""), p_alumno: String(fd.get("alumno_id") ?? "") });
+  if (error) fallar(ruta, traducirError(error.message));
+  revalidatePath("/panel/entregas");
+  redirect(`${ruta}&ok=${encodeURIComponent("Requisito cumplido")}`);
 }
 
 // ---------------------------------------------------------------------------
@@ -460,6 +529,17 @@ export async function programarVivo(fd: FormData) {
   }
   revalidatePath("/panel/vivos");
   redirect(`${ruta}&ok=${encodeURIComponent("Sesión programada")}`);
+}
+
+/** Cierra una clase programada: los alumnos pasan a la pantalla de vivo terminado. */
+export async function finalizarVivo(fd: FormData) {
+  const academiaId = String(fd.get("academia_id") ?? "");
+  const ruta = `/panel/vivos?academia=${academiaId}`;
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("sesiones_vivo").update({ estado: "finalizada" }).eq("id", String(fd.get("sesion_id") ?? "")).in("estado", ["programada", "en_curso"]);
+  if (error) fallar(ruta, traducirError(error.message));
+  revalidatePath("/panel/vivos");
+  redirect(`${ruta}&ok=${encodeURIComponent("Clase finalizada")}`);
 }
 
 export async function cancelarVivo(fd: FormData) {

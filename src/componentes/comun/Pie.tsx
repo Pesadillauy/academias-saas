@@ -1,0 +1,20 @@
+import Link from "next/link";
+import { Logo } from "@/componentes/marca/Logo";
+import { env } from "@/lib/env";
+
+const ENLACES = [
+  ["Términos", "/legales/terminos"], ["Privacidad", "/legales/privacidad"], ["Reembolsos", "/legales/reembolsos"],
+  ["Cobros a docentes", "/legales/mandato"], ["Derechos de autor", "/legales/derechos"],
+] as const;
+
+export function Pie() {
+  return (
+    <footer className="pie">
+      <div><Logo /><p>El ritmo detrás de cada look.</p></div>
+      <nav aria-label="Información">
+        {env.FOUNDER_PASS === "1" && <Link href="/fundadores">Enseñar en PulsoLook</Link>}
+        {ENLACES.map(([t, h]) => <Link key={h} href={h}>{t}</Link>)}
+      </nav>
+    </footer>
+  );
+}

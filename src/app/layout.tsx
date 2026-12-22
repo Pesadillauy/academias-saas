@@ -3,6 +3,8 @@ import type { Metadata, Viewport } from "next";
 import { Splash } from "@/componentes/marca/Splash";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { Cabecera } from "@/componentes/comun/Cabecera";
+import { IMAGEN_COMPARTIR } from "@/lib/seo";
+import { Pie } from "@/componentes/comun/Pie";
 import { env, supabaseConfigurado } from "@/lib/env";
 import { urlSitio } from "@/lib/rutas";
 import "./globals.css";
@@ -18,6 +20,8 @@ export const metadata: Metadata = {
   title: { default: "PulsoLook · El ritmo detrás de cada look", template: "%s · PulsoLook" },
   description: "Cursos de barbería, uñas, peluquería, colorimetría y estética con módulos que se desbloquean por mérito y clases en vivo.",
   applicationName: "PulsoLook",
+  openGraph: { type: "website", siteName: "PulsoLook", locale: "es_UY", title: "PulsoLook · El ritmo detrás de cada look", description: "Cursos, academias y comunidad de barbería, peluquería, colorimetría, uñas y estética.", images: [{ url: urlSitio(IMAGEN_COMPARTIR, env.NEXT_PUBLIC_SITIO_URL), width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#0B0C0E", colorScheme: "dark" };
 
@@ -30,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <>
             <Region /><Cabecera />
             <main className="flex-1">{children}</main>
+            <Pie />
           </>
         ) : (
           <main className="mx-auto max-w-xl flex-1 p-10">

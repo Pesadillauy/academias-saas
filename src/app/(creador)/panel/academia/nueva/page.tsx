@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { env } from "@/lib/env";
 import { crearAcademia } from "@/acciones/creador";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
@@ -11,7 +13,7 @@ export default async function NuevaAcademia({ searchParams }: { searchParams: Pr
 
   return (
     <div className="max-w-2xl">
-      <Encabezado titulo="Creá tu academia" subtitulo="Empezás con el plan Creador Inicial. Podés mejorarlo cuando quieras." />
+      <Encabezado titulo="Creá tu academia" subtitulo={env.FOUNDER_PASS === "1" ? "Se activa tu Founder Pass: 3 meses sin costo fijo desde hoy." : "Empezás con el plan Creador Inicial. Podés mejorarlo cuando quieras."} />
       <Avisos sp={sp} />
       <Tarjeta className="p-6">
         <form action={crearAcademia} className="space-y-5">
@@ -34,6 +36,7 @@ export default async function NuevaAcademia({ searchParams }: { searchParams: Pr
               ))}
             </div>
           </fieldset>
+          <label className="flex items-start gap-2 text-sm leading-relaxed"><input type="checkbox" name="acepta_mandato" required className="mt-1" /><span>Acepto el <Link className="underline" href="/legales/mandato" target="_blank">Mandato de cobranza y liquidaciones</Link> y las reglas sobre <Link className="underline" href="/legales/derechos" target="_blank">derechos de autor</Link>.</span></label>
           <BotonEnvio textoCargando="Creando…">Crear academia</BotonEnvio>
         </form>
       </Tarjeta>

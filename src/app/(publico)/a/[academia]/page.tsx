@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
+import { metadatosPublicos } from "@/lib/seo";
 import { GrillaCursos } from "@/componentes/catalogo/TarjetaCurso";
 import { ProveedorTema, type Tema } from "@/componentes/tema/ProveedorTema";
 import { Vacio } from "@/componentes/ui/basicos";
@@ -6,14 +9,22 @@ import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { SELECT_TARJETA, type CursoTarjeta } from "@/lib/tipos";
 import { conBase } from "@/lib/rutas";
 
+const cargar = cache(async (slug: string) => {
+  const supabase = await crearClienteServidor();
+  return (await supabase.from("academias").select("id, nombre, descripcion, logo_url, portada_url, tema, verificada, tipo, academias_rubros(rubros(*))").eq("slug", slug).maybeSingle()).data;
+});
+
+export async function generateMetadata({ params }: PageProps<"/a/[academia]">): Promise<Metadata> {
+  const { academia: slug } = await params;
+  const a = await cargar(slug);
+  if (!a) return {};
+  return metadatosPublicos({ titulo: a.nombre, descripcion: a.descripcion || `Cursos y clases en vivo de ${a.nombre} en PulsoLook.`, ruta: `/a/${slug}`, imagen: a.portada_url });
+}
+
 export default async function Academia({ params }: PageProps<"/a/[academia]">) {
   const { academia: slug } = await params;
   const supabase = await crearClienteServidor();
-  const { data: a } = await supabase
-    .from("academias")
-    .select("id, nombre, descripcion, logo_url, portada_url, tema, verificada, tipo, academias_rubros(rubros(*))")
-    .eq("slug", slug)
-    .maybeSingle();
+  const a = await cargar(slug);
   if (!a) notFound();
   const { data: cursos } = await supabase.from("cursos").select(SELECT_TARJETA).eq("academia_id", a.id).eq("estado", "publicado").order("publicado_en", { ascending: false });
   const tema = (a.tema ?? {}) as Tema;

@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { activarFounderPass } from "@/acciones/creador";
+import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
+import { env } from "@/lib/env";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { contextoCreador, primerValor } from "@/componentes/creador/contexto";
 import { BotonLink, Encabezado, Etiqueta, Tarjeta, Vacio } from "@/componentes/ui/basicos";
@@ -35,6 +38,8 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
     supabase.from("saldos_academia").select("moneda, retenido_centavos, disponible_centavos, liquidado_centavos").eq("academia_id", academia.id),
   ]);
 
+  const { data: pase, error: sinPases } = await supabase.from("pases_fundador").select("termina_en").eq("academia_id", academia.id).maybeSingle();
+  const ofrecerPase = !pase && !sinPases && env.FOUNDER_PASS === "1" && academia.rol === "propietario";
   const plan = academia.plan;
   const limites = [
     ["Cursos publicados", `${publicados} / ${plan.max_cursos_publicados ?? "∞"}`],
@@ -68,6 +73,22 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
             </Link>
           ))}
         </div>
+      )}
+
+      {(pase || ofrecerPase) && (
+        <Tarjeta className="mb-6 flex flex-wrap items-center justify-between gap-4 p-5">
+          <div>
+            <p className="font-semibold text-oro">Founder Pass</p>
+            <p className="mt-1 text-sm text-suave">
+              {!pase ? "Activá 3 meses sin costo fijo para tu academia."
+                : Date.parse(pase.termina_en) > new Date().getTime() ? `Sin costo fijo hasta el ${new Date(pase.termina_en).toLocaleDateString("es-UY", { dateStyle: "long", timeZone: "America/Montevideo" })}.`
+                : "Tu período sin costo fijo terminó. No se cobra nada automáticamente: elegí un plan para seguir."}
+            </p>
+          </div>
+          {ofrecerPase
+            ? <form action={activarFounderPass}><input type="hidden" name="academia_id" value={academia.id} /><BotonEnvio textoCargando="Activando…">Activar Founder Pass</BotonEnvio></form>
+            : <BotonLink variante="secundario" href="/planes">Comparar planes</BotonLink>}
+        </Tarjeta>
       )}
 
       <div className="grid gap-4 sm:grid-cols-3">

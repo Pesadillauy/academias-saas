@@ -40,7 +40,7 @@ export function Alumno({sesion,titulo,curso}:{sesion:string;titulo:string;curso:
    }
   }catch(e){if(e instanceof ClaseTerminada)cerrar(true);if(!c.signal.aborted){c.abort();activo.current=null;cambiar(false);set(e instanceof Error?e.message:"Volvé a intentar.")}}
  }
- if(termino)return <CierreVivo titulo={titulo} curso={curso}/>;
+ if(termino)return <CierreVivo titulo={titulo} curso={curso} sesion={sesion}/>;
  return <div className="liveForm">
   <video ref={video} autoPlay playsInline controls className="w-full rounded-xl bg-black" style={{display:conectando?"block":"none",maxHeight:"60dvh"}}/>
   {conectando&&<Chat sesion={sesion}/>}<strong role="status">{estado}</strong>

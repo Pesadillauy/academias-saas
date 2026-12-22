@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
+import { jsonLd, metadatosPublicos } from "@/lib/seo";
 import { comprarCurso, inscribirme } from "@/acciones/inscripciones";
 import {env} from "@/lib/env";
 import {precioCurso} from "@/lib/precios";
@@ -14,16 +17,29 @@ import { conBase } from "@/lib/rutas";
 
 const ETIQUETA_REQ: Record<string, string> = { quiz: "Quiz", entrega_multimedia: "Entrega de práctica", asistencia_vivo: "Clase en vivo", revision_docente: "Revisión docente" };
 
-export default async function FichaCurso({ params, searchParams }: PageProps<"/a/[academia]/[curso]">) {
-  const { academia, curso: slug } = await params;
-  const sp = await searchParams;
+const cargar = cache(async (academia: string, slug: string) => {
   const supabase = await crearClienteServidor();
-  const { data: c } = await supabase
+  return (await supabase
     .from("cursos")
     .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, emite_certificado, estado, academias!inner(slug, nombre, tema, verificada), rubros(*), perfiles:instructor_id(nombre, avatar_url, puntos_reputacion)")
     .eq("slug", slug)
     .eq("academias.slug", academia)
-    .maybeSingle();
+    .maybeSingle()).data;
+});
+
+export async function generateMetadata({ params }: PageProps<"/a/[academia]/[curso]">): Promise<Metadata> {
+  const { academia, curso } = await params;
+  const c = await cargar(academia, curso);
+  if (!c) return {};
+  const nombre = (c.academias as unknown as { nombre: string }).nombre;
+  return { ...metadatosPublicos({ titulo: `${c.titulo}, con ${nombre}`, descripcion: c.subtitulo || c.descripcion || `Curso de ${nombre} en PulsoLook.`, ruta: `/a/${academia}/${curso}`, imagen: c.portada_url }), ...(c.estado !== "publicado" ? { robots: { index: false } } : {}) };
+}
+
+export default async function FichaCurso({ params, searchParams }: PageProps<"/a/[academia]/[curso]">) {
+  const { academia, curso: slug } = await params;
+  const sp = await searchParams;
+  const supabase = await crearClienteServidor();
+  const c = await cargar(academia, slug);
   if (!c) notFound();
 
   const [{ data: auth }, { data: modulos }, { data: requisitos }, { data: vivos }] = await Promise.all([
@@ -56,6 +72,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
 
   return (
     <ProveedorTema tema={ac.tema}>
+      {c.estado === "publicado" && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "Course", name: c.titulo, description: (c.subtitulo || c.descripcion || c.titulo).slice(0, 500), inLanguage: "es", provider: { "@type": "Organization", name: ac.nombre } }) }} />}
       <section className="relative overflow-hidden bg-primario text-white">
         {portada && (
           <>

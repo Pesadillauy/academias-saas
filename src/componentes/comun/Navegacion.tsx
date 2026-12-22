@@ -18,7 +18,7 @@ export function Navegacion({sesion}:{sesion:boolean}) {
     ["Inicio","/"],["Cursos","/explorar"],["Aprender",sesion?"/mi-aprendizaje":"/aprender"],
     ["Comunidad",sesion?"/comunidad":"/muro"],["Mi perfil","/perfil"]
   ];
-  const activo=path==="/"?0:/^\/(explorar|a\/|rubros|planes)/.test(path)?1:/^\/(aprender|aula|mi-aprendizaje|certificados)/.test(path)?2:/^\/(comunidad|muro|taller)/.test(path)?3:4;
+  const activo=path==="/"?0:/^\/(explorar|a\/|rubros|planes)/.test(path)?1:/^\/(aprender|aula|mi-aprendizaje|certificados)/.test(path)?2:/^\/(comunidad|muro|taller)/.test(path)?3:/^\/(fundadores|legales|registro|ingresar|recuperar|clave-nueva)/.test(path)?-1:4;
   useEffect(()=>{
     const recordar=()=>{try{sessionStorage.setItem("academias:scroll:"+path,String(window.scrollY))}catch{}};
     const volver=()=>{

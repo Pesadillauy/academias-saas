@@ -4,9 +4,11 @@ import { precioCurso, precioPlan } from "@/lib/precios";
 import { firmaPrecio } from "@/dominio/local";
 import { adaptadorPagos, proveedorParaMoneda, type EventoPago, type ProveedorPago } from "@/adaptadores/pagos";
 import { calcularComision } from "@/dominio/comisiones/calcular";
+import { formatearMonto } from "@/dominio/dinero";
 import { env } from "@/lib/env";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
+import { avisar } from "@/servicios/correo";
 import { procesarUnaVez, type RegistroEventos } from "@/servicios/idempotencia";
 
 interface Orden { id: string; tipo: "curso" | "suscripcion"; academia_id: string | null; moneda: string; monto_centavos: number; plan_id: string | null; curso_id: string | null }
@@ -103,6 +105,13 @@ export async function procesarWebhookPagos(proveedor: ProveedorPago, req: Reques
   return procesarUnaVez(registroEventos(proveedor, evento), () => aplicarEvento(proveedor, evento));
 }
 
+async function avisarCompra(ordenId: string) {
+  const { data: o } = await crearClienteAdmin().from("ordenes").select("comprador_id, curso_id, moneda, monto_centavos, cursos(titulo)").eq("id", ordenId).single();
+  if (!o) return;
+  const curso = (o.cursos as unknown as { titulo: string } | null)?.titulo ?? "tu curso";
+  await avisar(o.comprador_id, `compra-${ordenId}`, { tipo: "compra", curso, monto: formatearMonto({ centavos: o.monto_centavos, moneda: o.moneda }), ruta: `/aula/${o.curso_id}` });
+}
+
 async function aplicarEvento(proveedor: ProveedorPago, ev: EventoPago) {
   const db = crearClienteAdmin();
   if (ev.tipo === "pago_aprobado" && ev.ordenId) {
@@ -126,6 +135,7 @@ async function aplicarEvento(proveedor: ProveedorPago, ev: EventoPago) {
       p_periodo_fin: ev.periodoFin ?? null, p_payload: ev.crudo as object,
     });
     if (error) throw new Error(error.message);
+    if (orden.tipo === "curso") await avisarCompra(orden.id);
   } else if ((ev.tipo === "reembolso" || ev.tipo === "contracargo") && ev.idPagoExterno) {
     const { error } = await db.rpc("aplicar_reembolso", { p_proveedor: proveedor, p_id_pago: ev.idPagoExterno, p_payload: ev.crudo as object, p_tipo: ev.tipo });
     if (error) throw new Error(error.message);

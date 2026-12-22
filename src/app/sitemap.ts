@@ -1,0 +1,24 @@
+import type { MetadataRoute } from "next";
+import { LEGALES } from "@/contenido/legales";
+import { env, supabaseConfigurado } from "@/lib/env";
+import { urlSitio } from "@/lib/rutas";
+import { crearClienteServidor } from "@/lib/supabase/servidor";
+
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const url = (ruta: string) => urlSitio(ruta, env.NEXT_PUBLIC_SITIO_URL);
+  const fijas = ["", "/explorar", "/planes", "/muro", ...(env.FOUNDER_PASS === "1" ? ["/fundadores"] : []), ...Object.keys(LEGALES).map((k) => `/legales/${k}`)].map((r) => ({ url: url(r) }));
+  if (!supabaseConfigurado) return fijas;
+  const supabase = await crearClienteServidor();
+  const [{ data: academias }, { data: cursos }] = await Promise.all([
+    supabase.from("academias").select("slug").eq("estado", "activa").limit(5000),
+    supabase.from("cursos").select("slug, actualizado_en, academias!inner(slug, estado)").eq("estado", "publicado").eq("academias.estado", "activa").limit(20000),
+  ]);
+  const conCursos = new Set((cursos ?? []).map((c) => (c.academias as unknown as { slug: string }).slug));
+  return [
+    ...fijas,
+    ...(academias ?? []).filter((a) => conCursos.has(a.slug)).map((a) => ({ url: url(`/a/${a.slug}`) })),
+    ...(cursos ?? []).map((c) => ({ url: url(`/a/${(c.academias as unknown as { slug: string }).slug}/${c.slug}`), lastModified: c.actualizado_en })),
+  ];
+}

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   actualizarCurso, crearModulo, crearPregunta, crearRequisito, despublicarCurso, eliminarModulo, eliminarRequisito, publicarCurso,
-} from "@/acciones/creador";
+actualizarModulo, moverModulo } from "@/acciones/creador";
+import { adaptadorVideo } from "@/adaptadores/video";
+import { SubirVideo } from "@/componentes/creador/SubirVideo";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
 import { CamposCurso, SELECT_RUBROS, type RubroConCategorias, type ValoresCurso } from "@/componentes/creador/FormularioCurso";
@@ -22,7 +24,7 @@ interface Requisito {
   config: Record<string, unknown>; quiz_preguntas: Pregunta[];
 }
 interface Modulo {
-  id: string; orden: number; titulo: string; descripcion: string | null; es_vista_previa: boolean; video_asset_id: string | null;
+  id: string; orden: number; titulo: string; descripcion: string | null; contenido_md: string | null; es_vista_previa: boolean; video_asset_id: string | null; video_assets: { estado: string } | null;
   requisitos_modulo: Requisito[];
 }
 interface Curso extends ValoresCurso {
@@ -51,7 +53,7 @@ export default async function EditarCurso({
     supabase
       .from("cursos")
       .select(
-        "id, titulo, slug, subtitulo, descripcion, rubro_id, categoria_id, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, portada_url, estado, academias(id, slug, nombre, verificada), modulos(id, orden, titulo, descripcion, es_vista_previa, video_asset_id, requisitos_modulo(id, tipo, titulo, obligatorio, puntos, orden, config, quiz_preguntas(id, enunciado, opciones, orden)))",
+        "id, titulo, slug, subtitulo, descripcion, rubro_id, categoria_id, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, portada_url, estado, academias(id, slug, nombre, verificada), modulos(id, orden, titulo, descripcion, contenido_md, es_vista_previa, video_asset_id, video_assets(estado), requisitos_modulo(id, tipo, titulo, obligatorio, puntos, orden, config, quiz_preguntas(id, enunciado, opciones, orden)))",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -60,6 +62,7 @@ export default async function EditarCurso({
   if (!data) notFound();
   const curso = data as unknown as Curso;
   const modulos = [...curso.modulos].sort((a, b) => a.orden - b.orden);
+  const subidas = adaptadorVideo().admiteSubidas;
   const estado = { borrador: ["Borrador", "stone"], en_revision: ["En revisión", "azul"], publicado: ["Publicado", "verde"], archivado: ["Archivado", "rojo"] } as const;
 
   return (
@@ -104,7 +107,7 @@ export default async function EditarCurso({
         <section id="modulos" className="space-y-4">
           <h2 className="text-lg font-semibold">Módulos</h2>
           {modulos.length === 0 && <Vacio titulo="Sin módulos" texto="Agregá el primero abajo. Cada módulo se desbloquea al cumplir los requisitos del anterior." />}
-          {modulos.map((m) => (
+          {modulos.map((m, i) => (
             <Tarjeta key={m.id} id={`modulo-${m.id}`} className="p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -114,19 +117,41 @@ export default async function EditarCurso({
                   </p>
                   <div className="mt-1 flex flex-wrap gap-2">
                     {m.es_vista_previa && <Etiqueta color="azul">Vista previa gratis</Etiqueta>}
-                    {m.video_asset_id ? <Etiqueta>Con video</Etiqueta> : <Etiqueta color="ambar">Sin video</Etiqueta>}
+                    {m.video_assets && m.video_assets.estado !== "listo" ? <Etiqueta color={m.video_assets.estado === "error" ? "rojo" : "ambar"}>{m.video_assets.estado === "error" ? "Falló el video" : "Procesando video"}</Etiqueta> : m.video_asset_id ? <Etiqueta>Con video</Etiqueta> : <Etiqueta color="ambar">Sin video</Etiqueta>}
                   </div>
                 </div>
-                <form action={eliminarModulo}>
+                <div className="flex flex-wrap items-center gap-1">
+                  <form action={moverModulo} className="flex gap-1">
+                    <input type="hidden" name="curso_id" value={curso.id} />
+                    <input type="hidden" name="modulo_id" value={m.id} />
+                    <Boton variante="fantasma" name="hacia" value="arriba" disabled={i === 0} aria-label={`Subir ${m.titulo}`}>↑</Boton>
+                    <Boton variante="fantasma" name="hacia" value="abajo" disabled={i === modulos.length - 1} aria-label={`Bajar ${m.titulo}`}>↓</Boton>
+                  </form>
+                  <form action={eliminarModulo}>
+                    <input type="hidden" name="curso_id" value={curso.id} />
+                    <input type="hidden" name="modulo_id" value={m.id} />
+                    <Boton variante="fantasma" className="text-red-700">Eliminar</Boton>
+                  </form>
+                </div>
+              </div>
+              {subidas && <SubirVideo modulo={m.id} tiene={Boolean(m.video_asset_id)} />}
+              <details className="mt-3">
+                <summary className="cursor-pointer text-sm font-medium underline">Editar módulo</summary>
+                <form action={actualizarModulo} className="mt-3 space-y-4">
                   <input type="hidden" name="curso_id" value={curso.id} />
                   <input type="hidden" name="modulo_id" value={m.id} />
-                  <Boton variante="fantasma" className="text-red-700">Eliminar</Boton>
+                  <Campo etiqueta="Título"><Input name="titulo" required maxLength={120} defaultValue={m.titulo} /></Campo>
+                  <Campo etiqueta="Descripción"><Input name="descripcion" maxLength={2000} defaultValue={m.descripcion ?? ""} /></Campo>
+                  <Campo etiqueta="Contenido"><AreaTexto name="contenido_md" defaultValue={m.contenido_md ?? ""} /></Campo>
+                  <Campo etiqueta="URL de un video nuevo (opcional)" ayuda="Si lo dejás vacío, se mantiene el video actual."><Input name="video_url" type="url" placeholder="https://…/clase-1.mp4" /></Campo>
+                  <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="es_vista_previa" defaultChecked={m.es_vista_previa} /> Vista previa gratis (se ve sin comprar)</label>
+                  <BotonEnvio>Guardar módulo</BotonEnvio>
                 </form>
-              </div>
+              </details>
 
               <div className="mt-4 space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-widest text-suave">Requisitos para desbloquear el siguiente</p>
-                {m.requisitos_modulo.length === 0 && <p className="text-sm text-suave">Sin requisitos: el módulo se completa al verlo.</p>}
+                {m.requisitos_modulo.length === 0 && <p className="text-sm text-suave">Sin requisitos: el alumno lo marca como completado.</p>}
                 {[...m.requisitos_modulo].sort((a, b) => a.orden - b.orden).map((r) => (
                   <div key={r.id} id={`req-${r.id}`} className="rounded-lg border border-borde p-3">
                     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -216,7 +241,7 @@ export default async function EditarCurso({
               <Campo etiqueta="Descripción">
                 <Input name="descripcion" maxLength={2000} />
               </Campo>
-              <Campo etiqueta="URL del video" ayuda="Por ahora pegá un link a un .mp4. Con Mux configurado vas a poder subir el archivo directo.">
+              <Campo etiqueta="URL del video" ayuda={subidas ? "Pegá un link a un .mp4 o dejalo vacío: después de agregar el módulo podés subir el archivo." : "Pegá un link a un .mp4."}>
                 <Input name="video_url" type="url" placeholder="https://…/clase-1.mp4" />
               </Campo>
               <Campo etiqueta="Contenido (Markdown)">

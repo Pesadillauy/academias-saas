@@ -2,9 +2,10 @@
 import {Chat} from "./Chat";
 import {useEffect,useRef,useState} from "react";
 import {conexion,descripcion,enviar,type Participante} from "./conexion";
+import {Grabador} from "@/componentes/video/grabador";
 
-interface Props{academia?:string;cursos?:{id:string;titulo:string}[];cupos?:number}
-export function Estudio({academia,cursos=[],cupos=0}:Props){
+interface Props{academia?:string;cursos?:{id:string;titulo:string}[];cupos?:number;grabacion?:boolean}
+export function Estudio({academia,cursos=[],cupos=0,grabacion=false}:Props){
  const [restante,reloj]=useState(3600);
  const video=useRef<HTMLVideoElement>(null),medio=useRef<MediaStream|null>(null),contador=useRef(0);
  const sala=useRef(""),pares=useRef(new Map<string,RTCPeerConnection>()),control=useRef<AbortController|null>(null);
@@ -14,11 +15,28 @@ export function Estudio({academia,cursos=[],cupos=0}:Props){
  const [enVivo,emitir]=useState(false),[audio,sonido]=useState(true),[viendo,total]=useState(0);
  const [camaras,dispositivos]=useState<MediaDeviceInfo[]>([]),[fuente,elegir]=useState(""),[frontal,esFrontal]=useState(false);
  const [fin,finalizada]=useState(false),[confirmar,preguntar]=useState(false);
+ const grabador=useRef<Grabador|null>(null),[quiereGrabar,elegirGrabar]=useState(false),[grabando,marcarGrabando]=useState(false);
+ const [replay,avisarReplay]=useState<""|"subiendo"|"listo"|"error">("");
  const medidor=useRef<HTMLMeterElement>(null);
  useEffect(()=>{
-   function salir(){
+  if(replay!=="subiendo")return;
+  const avisar=(e:BeforeUnloadEvent)=>e.preventDefault();
+  window.addEventListener("beforeunload",avisar);
+  return ()=>window.removeEventListener("beforeunload",avisar);
+ },[replay]);
+ function cerrarGrabacion(){
+  const g=grabador.current;grabador.current=null;marcarGrabando(false);
+  if(!g)return;
+  avisarReplay("subiendo");
+  void g.terminar().then(()=>avisarReplay("listo"),()=>avisarReplay("error"));
+ }
+ useEffect(()=>{
+   function salir(e?:Event){
     contador.current++;
     control.current?.abort();control.current=null;
+    const g=grabador.current;grabador.current=null;
+    // Al cambiar de pantalla dentro de la app la subida sigue; al cerrar la pestaña se pierde.
+    if(e)g?.abandonar();else void g?.terminar().catch(()=>{});
     medio.current?.getTracks().forEach(t=>t.stop());medio.current=null;
     pares.current.forEach(pc=>pc.close());pares.current.clear();
     if(sala.current){void enviar({op:"fin",sesion:sala.current}).catch(()=>{});sala.current=""}
@@ -38,6 +56,7 @@ export function Estudio({academia,cursos=[],cupos=0}:Props){
  function cerrar(){
   contador.current++;control.current?.abort();control.current=null;
   const sesion=sala.current;sala.current="";
+  cerrarGrabacion();
   medio.current?.getTracks().forEach(t=>t.stop());medio.current=null;
   if(video.current)video.current.srcObject=null;
   pares.current.forEach(pc=>pc.close());pares.current.clear();
@@ -45,7 +64,7 @@ export function Estudio({academia,cursos=[],cupos=0}:Props){
   if(sesion)void enviar({op:"fin",sesion}).catch(()=>setError("Tu cámara se apagó. La sala se cerrará al vencer la conexión."));
  }
  async function camara(id?:string){
-  if(ocupado)return;
+  if(ocupado||grabando)return;
   const turno=++contador.current;
   busy(true);setError("");finalizada(false);
   const previo=medio.current;
@@ -113,7 +132,13 @@ export function Estudio({academia,cursos=[],cupos=0}:Props){
   try{
     const {sesion}=await enviar({op:"iniciar",curso,academia,titulo:titulo.trim()||"Clase en vivo"});
     if(turno!==contador.current){await enviar({op:"fin",sesion});return}
-    guardarSala(sesion);estaSala=sesion;sala.current=sesion;reloj(3600);emitir(true);busy(false);
+    guardarSala(sesion);estaSala=sesion;sala.current=sesion;reloj(3600);emitir(true);busy(false);avisarReplay("");
+    if(quiereGrabar&&medio.current){
+      marcarGrabando(true);
+      void Grabador.iniciar(sesion,medio.current).then(
+        g=>{if(sala.current===sesion)grabador.current=g;else g.abandonar()},
+        ()=>{if(sala.current===sesion){marcarGrabando(false);setError("La clase está en vivo, pero no pudimos empezar a grabarla. No va a tener replay.")}});
+    }
     const c=new AbortController();control.current=c;
     while(!c.signal.aborted){
       const {lista}=await enviar({op:"esperar",sesion},c.signal);
@@ -129,21 +154,25 @@ export function Estudio({academia,cursos=[],cupos=0}:Props){
    <span className={enVivo?"on":""}>{enVivo?"● EN VIVO · "+viendo+" en sala · "+Math.floor(restante/60)+":"+String(restante%60).padStart(2,"0"):"Vista privada"}</span>
    {!listo&&<div className="liveOpen"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="M16 10l6-4v12l-6-4z"/></svg><button type="button" disabled={ocupado} onClick={()=>camara()}>{ocupado?"Preparando…":"Activar cámara y micrófono"}</button></div>}
    {listo&&<div className="liveButtons"><button type="button" aria-pressed={!audio} onClick={()=>{medio.current?.getAudioTracks().forEach(t=>t.enabled=!audio);sonido(!audio)}}>{audio?"Silenciar":"Activar audio"}</button>
-     {camaras.length>1&&<button disabled={ocupado} type="button" onClick={()=>camara(camaras[(camaras.findIndex(d=>d.deviceId===fuente)+1)%camaras.length].deviceId)}>Girar cámara</button>}</div>}
+     {camaras.length>1&&!grabando&&<button disabled={ocupado} type="button" onClick={()=>camara(camaras[(camaras.findIndex(d=>d.deviceId===fuente)+1)%camaras.length].deviceId)}>Girar cámara</button>}</div>}
   </div>
   <div className="liveForm">
    {listo&&<label>{audio?"Micrófono":"Micrófono apagado"} <meter min="0" max="1" ref={medidor} aria-label="Nivel de sonido"/></label>}
    {error&&<p role="alert">{error}</p>}
    {fin&&<p role="status">Tu transmisión se detuvo.</p>}
+   {replay==="subiendo"&&<p role="status">Guardando el replay… No cierres esta pantalla.</p>}
+   {replay==="listo"&&<p role="status">El replay se está procesando. Va a aparecer solo en el curso.</p>}
+   {replay==="error"&&<p role="alert">No pudimos guardar el replay de esta clase.</p>}
    {!academia&&<p>Esta prueba queda en tu dispositivo. Nadie puede verte ni escucharte.</p>}
    {academia&&!enVivo&&<><label>Curso<select value={curso} onChange={e=>setCurso(e.target.value)}>{cursos.map(c=><option key={c.id} value={c.id}>{c.titulo}</option>)}</select></label>
    <label>Tema de hoy<input maxLength={90} placeholder="Ej. Degradado paso a paso" value={titulo} onChange={e=>setTitulo(e.target.value)}/></label>
-   <p>Hasta {cupos} alumnos del curso · 60 min · Sin grabación. La conexión directa puede mostrar tu dirección IP a los asistentes. Usá una red estable y pedí permiso antes de mostrar a otra persona.</p>
+   {grabacion&&<label className="grabar"><input type="checkbox" checked={quiereGrabar} onChange={e=>elegirGrabar(e.target.checked&&Grabador.disponible())}/> Grabar la clase y dejar el replay en el curso</label>}
+   <p>Hasta {cupos} alumnos del curso · 60 min · {quiereGrabar?"Se graba tu cámara y tu micrófono, no el chat ni a los alumnos. Vas a usar más datos y no vas a poder cambiar de cámara durante la clase. ":"Sin grabación. "}La conexión directa puede mostrar tu dirección IP a los asistentes. Usá una red estable y pedí permiso antes de mostrar a otra persona.</p>
    <button className="goLive" onClick={iniciar} disabled={ocupado||!listo||!curso||!!titulo.trim()&&titulo.trim().length<3}>{ocupado?"Preparando…":"Empezar clase en vivo"}</button></>}
-   {enVivo&&<><strong>{titulo||"Clase en vivo"}</strong><p>Los alumnos entran desde Aprender. El reloj indica cuánto tiempo queda. Dejá abierta esta pantalla y evitá bloquear el celular.</p>
+   {enVivo&&<><strong>{titulo||"Clase en vivo"}{grabando&&" · Grabando"}</strong><p>Los alumnos entran desde Aprender. El reloj indica cuánto tiempo queda. Dejá abierta esta pantalla y evitá bloquear el celular.</p>
    <Chat sesion={idSala} docente/>{confirmar?<><button className="endLive" onClick={cerrar}>Sí, finalizar para todos</button><button onClick={()=>preguntar(false)}>Seguir transmitiendo</button></>:<button className="endLive" onClick={()=>preguntar(true)}>Finalizar clase</button>}</>}
    {listo&&!enVivo&&<button onClick={cerrar}>Apagar cámara y micrófono</button>}
-   {listo&&camaras.length>0&&<label>Cámara o fuente de video<select value={fuente} disabled={ocupado} onChange={e=>camara(e.target.value)}>{camaras.map((c,i)=><option key={c.deviceId} value={c.deviceId}>{c.label||"Cámara "+(i+1)}</option>)}</select></label>}
+   {listo&&camaras.length>0&&<label>Cámara o fuente de video<select value={fuente} disabled={ocupado||grabando} onChange={e=>camara(e.target.value)}>{camaras.map((c,i)=><option key={c.deviceId} value={c.deviceId}>{c.label||"Cámara "+(i+1)}</option>)}</select></label>}
    <details><summary>Usar OBS desde la computadora</summary><p>En OBS, iniciá la cámara virtual antes de activar la vista previa. Elegí OBS Virtual Camera como fuente y verificá el sonido. El audio viene del micrófono del navegador.</p></details>
   </div>
  </div>

@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
+import { metadatosPublicos } from "@/lib/seo";
 import { Filtros } from "@/componentes/catalogo/Filtros";
 import { GrillaCursos } from "@/componentes/catalogo/TarjetaCurso";
 import { Encabezado, Vacio } from "@/componentes/ui/basicos";
 import { buscarCursos, listarRubros } from "@/lib/catalogo";
 
-export const metadata = { title: "Explorar cursos" };
+export async function generateMetadata({ searchParams }: PageProps<"/explorar">): Promise<Metadata> {
+  const { rubro } = await searchParams;
+  const r = (await listarRubros()).find((x) => x.slug === rubro);
+  // Los demás filtros son variantes de la misma página.
+  return metadatosPublicos({ titulo: r ? `Cursos de ${r.nombre.toLowerCase()}` : "Explorar cursos", descripcion: `Cursos ${r ? `de ${r.nombre.toLowerCase()} ` : "de barbería, peluquería, color, uñas y estética "}con práctica corregida por docentes y clases en vivo.`, ruta: r ? `/explorar?rubro=${r.slug}` : "/explorar" });
+}
 
 export default async function Explorar({ searchParams }: PageProps<"/explorar">) {
   const raw = await searchParams;
