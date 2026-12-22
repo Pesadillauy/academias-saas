@@ -1,6 +1,6 @@
 export type ProveedorPago = "demo" | "mercadopago" | "stripe";
 
-/** Tope de cuotas para compras únicas con Mercado Pago. Cuáles aparecen depende de la tarjeta; si tienen interés, lo paga quien compra. */
+/** Tope de cuotas para compras únicas con Mercado Pago. En Uruguay solo aparecen si la cuenta que cobra ofrece "cuotas sin interés" (el costo es de quien vende). */
 export const CUOTAS_MAXIMAS = 12;
 
 export interface ItemCheckout {

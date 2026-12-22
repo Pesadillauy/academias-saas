@@ -44,7 +44,7 @@ La app envía: compra confirmada, práctica aprobada o a rehacer, y Founder Pass
 4. Mientras la clave sea de prueba, `PAGOS_DE_PRUEBA=1`: mantiene los avisos de "no se cobra dinero real". Al cargar la clave real hay que quitarla en el mismo deploy.
 5. Los cursos que se cobren con esta cuenta van en pesos uruguayos: en dólares, Mercado Pago muestra el total convertido a pesos.
 
-Las compras únicas admiten hasta 12 cuotas (`CUOTAS_MAXIMAS`). Mercado Pago muestra las que permite cada tarjeta. El interés, si hay, lo paga quien compra y no toca lo que cobra el docente. Ofrecer cuotas sin interés se activa en la cuenta de Mercado Pago y ese costo sí se descuenta de la venta. Los planes se cobran todos los meses, sin cuotas.
+Las compras únicas admiten hasta 12 cuotas (`CUOTAS_MAXIMAS`). En Uruguay Mercado Pago solo las muestra si la cuenta que cobra tiene activado "Ofrecer cuotas sin interés" (Comisiones y cuotas, Checkout); si no, el cobro es siempre al contado. Está activado desde el 2026-12-22. El costo es de quien vende: 2,49 % que se suma al 4,99 % por cobro, y se descuenta de la venta. Quien compra no paga interés. Los planes se cobran todos los meses, sin cuotas.
 
 ## 8. Legales
 Textos en `src/contenido/legales.ts`. Son un borrador: los tiene que revisar un abogado antes de vender. `LEGAL_TITULAR`, `LEGAL_IDENTIFICACION`, `LEGAL_DOMICILIO` y `LEGAL_CORREO` completan los datos; mientras falte alguno, las páginas muestran "Versión preliminar". Al cambiar un texto, actualizar `VERSION_LEGAL`.
