@@ -17,7 +17,10 @@ import { Opiniones } from "@/componentes/curso/Opiniones";
 import { BotonLink, Etiqueta, MensajeError, Tarjeta } from "@/componentes/ui/basicos";
 import { accionDeAcceso, type ModeloAcceso } from "@/dominio/acceso/puede-acceder";
 import { enlaceConsulta, MODALIDADES, normalizarFicha, proximoInicio } from "@/dominio/ficha";
+import { TarjetaMentoria } from "@/componentes/mentoria/TarjetaMentoria";
+import "@/componentes/mentoria/mentoria.css";
 import { normalizarRedes } from "@/dominio/redes";
+import { ofertasMentoria } from "@/lib/mentorias";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { NIVELES } from "@/lib/tipos";
 import { conBase } from "@/lib/rutas";
@@ -71,6 +74,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
     inscripto = Boolean(ins)&&(!porPlan||Boolean(sus));
     tieneSuscripcion = Boolean(sus);
   }
+  const [mentoria] = c.perfiles ? await ofertasMentoria(supabase, { docente: (c.perfiles as unknown as Docente).id }) : [];
   const ac = c.academias as unknown as { slug: string; nombre: string; tema: Tema; verificada: boolean; redes: unknown };
   const instructor = c.perfiles as unknown as Docente | null;
   const ficha = normalizarFicha(c.ficha), inicio = proximoInicio(ficha, new Date().toLocaleDateString("en-CA", { timeZone: "America/Montevideo" }));
@@ -168,6 +172,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
             </Seccion>
             <AntesDeEmpezar ficha={ficha} />
             {instructor && <QuienEnsena docente={instructor} />}
+            {mentoria && instructor?.id !== user?.id && <TarjetaMentoria oferta={mentoria} compacta />}
             <Opiniones curso={c.id} ruta={ruta} usuario={user?.id} valoracion={valoracion} error={uno(sp.error_opinion)} ok={uno(sp.ok_opinion)} />
           </div>
           {(vivos?.length ?? 0) > 0 && (

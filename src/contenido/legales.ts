@@ -64,6 +64,7 @@ export const LEGALES: Record<string, DocumentoLegal> = {
       { titulo: "3. Otros casos", parrafos: [`Los pedidos hechos dentro de los ${d.retencion} días de la compra por otros motivos se revisan caso por caso con la academia, según cuánto del curso usaste.`] },
       { titulo: "4. Cómo se devuelve", parrafos: ["El dinero vuelve por el mismo medio de pago. El plazo de acreditación depende del proveedor y de tu banco. Al reembolsar se cierra el acceso al curso."] },
       { titulo: "5. Suscripciones", parrafos: ["Podés cancelar cuando quieras. El acceso sigue hasta el final del período pagado."] },
+      { titulo: "6. Mentorías uno a uno", lista: ["Podés cambiar el horario o cancelar con devolución total hasta 24 horas antes de la videollamada.", "Si el docente cancela, elegís otro horario o te devolvemos el dinero.", "Si el docente no entra, podés pedir la devolución desde los 15 minutos de la hora acordada y durante los 7 días siguientes.", "Si no entrás vos, la mentoría no se devuelve."] },
     ],
   },
   mandato: {
