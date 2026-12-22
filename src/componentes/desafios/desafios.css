@@ -1,0 +1,31 @@
+/* Páginas del desafío. Lo que se ve en el inicio, el muro y el perfil está en trabajo.css. */
+.desafios section{margin-top:32px}.desafios section>h2{font-size:20px;margin-bottom:14px}
+.desafios-abiertos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:22px}
+.desafios-abiertos a{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:280px;padding:22px;border-radius:20px;background:var(--tarjeta) center/cover}
+.desafios-abiertos a:hover{outline:2px solid var(--oro);outline-offset:2px}
+.desafios-abiertos strong{font:800 26px/1.15 var(--font-jakarta),system-ui;letter-spacing:-.03em}.desafios-abiertos span{font-size:14px;color:#d5d8dd}
+.desafios-abiertos small,.desafio-cabeza small{font-size:14px;font-weight:600;color:var(--oro)}
+.desafios-lista li{border-top:1px solid var(--borde)}.desafios-lista a{display:flex;align-items:center;gap:14px;min-height:68px;padding:10px 0;font-size:15px}
+.desafios-lista span{flex:1;min-width:0}.desafios-lista strong,.desafios-lista small{display:block}.desafios-lista small{margin-top:2px;font-size:13px;color:var(--suave)}
+.desafios-lista img{width:52px;height:52px;border-radius:10px;object-fit:cover}.desafios-lista svg{color:var(--suave)}
+.desafio-cabeza{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:10px;min-height:340px;margin-bottom:20px;padding:clamp(20px,4vw,36px);border-radius:22px;background:var(--tarjeta) center/cover}
+.desafio-cabeza h1{font-size:clamp(28px,4.4vw,42px);line-height:1.08;text-wrap:balance}.desafio-cabeza p{max-width:60ch;font-size:15px;line-height:1.5;color:#d5d8dd}.desafio-cabeza p strong{color:var(--texto)}
+.participar{border:1px solid var(--borde);background:var(--tarjeta);border-radius:18px;padding:20px}
+.participar form{margin-top:20px;display:grid;gap:14px;justify-items:start}.participar fieldset{width:100%;min-width:0}.participar legend{font-size:14px;font-weight:600;margin-bottom:10px}
+.participar fieldset div{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.participar label{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#0f1216;cursor:pointer;font-size:12px}.participar label input{position:absolute;opacity:0}
+.participar label img{width:100%;height:100%;object-fit:cover}.participar label span{display:block;padding:8px}
+.participar label:hover{outline:2px solid #3b4352}.participar label:has(:checked){outline:3px solid var(--electrico);outline-offset:2px}.participar label:has(:focus-visible){outline:3px solid var(--texto);outline-offset:2px}
+.mi-participacion{border:1px solid var(--oro);border-radius:18px;padding:16px 20px;font-size:15px}.mi-participacion a{color:var(--electrico);font-weight:600}
+.mi-participacion summary{display:inline-flex;align-items:center;min-height:40px;cursor:pointer;font-size:14px;color:var(--suave)}.mi-participacion form{display:grid;gap:10px;justify-items:start;font-size:14px;color:var(--suave)}
+.votos-quedan{position:sticky;z-index:4;top:calc(var(--alto) + 8px);width:fit-content;max-width:100%;margin:0 auto 14px;padding:9px 18px;border-radius:20px;background:#2a303b;font-size:14px;font-weight:600;text-align:center}
+.presentados{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px}
+.presentado-foto{display:block;aspect-ratio:4/5;border-radius:14px;overflow:hidden;background:var(--tarjeta)}.presentado-foto img{width:100%;height:100%;object-fit:cover}.presentado-foto span{display:block;padding:16px;font-size:14px;color:var(--suave)}
+.presentados li>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;min-height:52px;font-size:14px}.presentados strong{overflow-wrap:anywhere}.presentados small{color:var(--suave);font-size:13px}
+.presentados button{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:0 18px;border-radius:20px;background:var(--electrico);color:var(--tinta);font-weight:700}
+.presentados button[aria-pressed=true]{background:#2a303b;color:var(--texto)}.presentados button:disabled{opacity:.7}
+.presentados [data-puesto="1"] small{color:var(--oro)}
+.ganador{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;border:1px solid var(--oro);border-radius:22px;padding:18px}
+.ganador img{width:100%;max-height:520px;border-radius:14px;object-fit:cover}.ganador svg{color:var(--oro)}.ganador h2{font-size:clamp(24px,3.4vw,34px);margin:10px 0}.ganador p{font-size:15px;line-height:1.5;color:#c8cbd0;overflow-wrap:anywhere}.ganador h2+p{font-weight:700;color:var(--oro);margin-bottom:10px}
+.desafio-reglas{margin-top:36px;border-top:1px solid var(--borde);padding-top:8px;font-size:14px}.desafio-reglas summary{display:flex;align-items:center;min-height:46px;cursor:pointer;font-weight:600}.desafio-reglas ul{display:grid;gap:8px;padding:0 0 10px 18px;list-style:disc;line-height:1.5;color:#c8cbd0}
+@media(max-width:830px){.presentados li>div{flex-direction:column;align-items:stretch;padding-top:8px}.presentados button{justify-content:center}.presentados{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}.ganador{grid-template-columns:minmax(0,1fr);gap:16px}.desafio-cabeza{min-height:300px}}

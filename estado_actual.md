@@ -50,6 +50,13 @@
 - La verificación profesional se pide en `/perfil/editar/verificacion`.
 - Prueba SQL: `supabase/tests/flujo_red.sql`.
 
+## Desafío de la semana
+- `/desafios` y `/desafios/[id]`: administración propone una consigna para un rubro o para todos, la gente presenta un trabajo (nuevo o ya publicado) y vota. Puede haber varios a la vez. El inicio muestra el que más le interesa a cada persona.
+- Votos: 3 por persona, en trabajos distintos, nunca en el propio, con cuenta de al menos un día. Los números no se ven hasta el final y los trabajos salen en un orden distinto para cada persona. Todo lo valida la base (`desafio_votar`).
+- Cierre: el servidor lo revisa cada 5 minutos (`servicios/desafios.ts`) y publica solo. Si los votos dudosos cambiarían al ganador, o hay una denuncia sin resolver sobre su trabajo, espera en `/admin/desafios`, donde se anulan votos, se deja fuera un trabajo y se publica. Empate: gana quien se presentó primero.
+- Premio: una semana en el inicio, marca en el trabajo, reconocimiento en el perfil y aviso. Un premio con plata o descuentos lo decide Agustín.
+- La migración deja seis desafíos cargados hasta el 24/1/2027; después hay que programar más. Requiere `0033_desafios.sql`, prueba `supabase/tests/desafios.sql`.
+
 ## Invitar amigos
 - `/invitar`: enlace propio, premios, insignias y quién llegó. `/invitacion/<código>` es la página que abre el enlace. Se entra desde Mi perfil y desde el panel docente.
 - Suma cuando la persona invitada publica un trabajo o termina un módulo (50 puntos), y cuando su academia publica un curso (200 más). Da insignias en el perfil (`badges` con criterio `invitaciones` o `invitaciones_academia`, los mínimos son datos) y 30 días en "Hacen crecer la comunidad", en Explorar. No mueve dinero ni comisiones; un premio con descuento queda a decidir por Agustín.

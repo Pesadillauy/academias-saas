@@ -59,6 +59,13 @@
 .actividad img{width:46px;height:46px;border-radius:9px;object-fit:cover}
 .boton-seguir{flex:none;min-height:36px;padding:0 16px;border-radius:18px;background:var(--electrico);color:var(--tinta);font-size:13px;font-weight:700}.boton-seguir[aria-pressed=true]{background:#2a303b;color:var(--texto)}
 
+/* Desafío de la semana fuera de su página */
+.en-desafio{display:flex;align-items:center;gap:7px;min-height:40px;padding:0 16px;border-top:1px solid var(--borde);font-size:13px;font-weight:600;color:#c8cbd0}.en-desafio svg{flex:none;color:var(--oro)}.en-desafio[data-gano]{color:var(--oro)}
+.ganador-inicio{display:flex;align-items:center;gap:12px;border:1px solid var(--borde);background:var(--tarjeta);border-radius:18px;padding:12px 14px}.ganador-inicio:hover{border-color:var(--oro)}
+.ganador-inicio img{width:60px;height:60px;border-radius:12px;object-fit:cover}.ganador-inicio>span{flex:1;min-width:0;font-size:14px;color:#c8cbd0}.ganador-inicio small{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;color:var(--oro)}.ganador-inicio strong{display:block;color:var(--texto);font-size:15px}.ganador-inicio>svg{color:var(--suave)}
+.desafios-ganados{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:10px}.desafios-ganados a{display:inline-flex;align-items:center;gap:7px;min-height:34px;font-size:14px;font-weight:600;color:var(--oro)}
+.premio{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#2a303b;color:var(--oro)}
+
 /* Receta del look */
 .receta{margin:2px 16px 14px;border:1px solid var(--borde);border-radius:14px;background:#0f1216}
 .receta summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;cursor:pointer;list-style:none}.receta summary::-webkit-details-marker{display:none}

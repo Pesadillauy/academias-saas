@@ -19,8 +19,8 @@ type Destino = [keyof typeof trazos, string, string, RegExp];
 const INICIO: Destino = ["inicio", "Inicio", "/", /^\/$/];
 const CURSOS: Destino = ["cursos", "Cursos", "/explorar", /^\/(explorar|a\/|rubros|guias|planes)/];
 const PERFIL: Destino = ["perfil", "Mi perfil", "/perfil", /^\/(perfil|mensajes|actividad|turnos|agenda)/];
-const VISITA: Destino[] = [INICIO, CURSOS, ["aprender", "Aprender", "/aprender", /^\/(aprender|certificados)/], ["comunidad", "Comunidad", "/muro", /^\/(muro|taller)/], PERFIL];
-const CUENTA: Destino[] = [INICIO, ["descubrir", "Explorar", "/descubrir", /^\/(descubrir|comunidad|historias|trabajo|recetario)/], CURSOS, ["aprender", "Aprender", "/mi-aprendizaje", /^\/(aula|mi-aprendizaje|certificados)/], PERFIL];
+const VISITA: Destino[] = [INICIO, CURSOS, ["aprender", "Aprender", "/aprender", /^\/(aprender|certificados)/], ["comunidad", "Comunidad", "/muro", /^\/(muro|taller|desafios)/], PERFIL];
+const CUENTA: Destino[] = [INICIO, ["descubrir", "Explorar", "/descubrir", /^\/(descubrir|comunidad|historias|trabajo|recetario|desafios)/], CURSOS, ["aprender", "Aprender", "/mi-aprendizaje", /^\/(aula|mi-aprendizaje|certificados)/], PERFIL];
 
 export function Navegacion({cuenta}:{cuenta?:{nombre:string;foto:string|null;admin:boolean;docente:boolean}}) {
   const sesion=!!cuenta;
