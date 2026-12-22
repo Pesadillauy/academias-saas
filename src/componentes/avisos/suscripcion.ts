@@ -1,5 +1,6 @@
 "use client";
 import { activarCelular, claveAvisos, desactivarCelular } from "@/acciones/avisos";
+import { telefonoDe } from "@/dominio/instalacion";
 import { conBase } from "@/lib/rutas";
 
 const MARCA = "pulsolook:celular";
@@ -11,8 +12,8 @@ const recordada = () => { try { return localStorage.getItem(MARCA); } catch { re
 
 export async function estadoAvisos(): Promise<EstadoAvisos> {
   if (!("serviceWorker" in navigator && "PushManager" in window && "Notification" in window)) {
-    // iPhone y iPad (que se presenta como Mac con pantalla táctil) los habilitan recién con PulsoLook en la pantalla de inicio.
-    const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    // En iPhone y iPad se habilitan recién con PulsoLook en la pantalla de inicio.
+    const apple = telefonoDe(navigator.userAgent, navigator.maxTouchPoints) === "iphone";
     return apple && !matchMedia("(display-mode: standalone)").matches ? "instalar" : "sin-soporte";
   }
   if (Notification.permission === "denied") return "bloqueado";

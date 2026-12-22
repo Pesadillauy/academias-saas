@@ -112,7 +112,7 @@ export default async function FichaCurso({ params, searchParams }: PageProps<"/a
             {precio&&<p className="mb-2 text-sm font-semibold">Curso completo · Pago único</p>}<p className="text-2xl font-semibold">{precio?.texto??precioTexto(c)}</p>{precio?.cambio&&<a className="block mt-2 text-xs underline" target="_blank" rel="noreferrer" href="https://www.exchangerate-api.com">Cambio de referencia · ExchangeRate-API</a>}
             {precio&&<div className="my-4 text-sm space-y-2">
               {cobrosDePrueba&&<p>Pago de prueba. No se realizará ningún cargo.</p>}<p>Incluye todas las clases del curso. Sin mensualidad ni cargos por clase.</p>
-              {proveedorParaMoneda(precio.base.moneda) === "mercadopago" && <p>Pagá en hasta {CUOTAS_MAXIMAS} cuotas con tarjeta de crédito en Mercado Pago. Si tienen interés, ves el total antes de confirmar.</p>}
+              {proveedorParaMoneda(precio.base.moneda) === "mercadopago" && <p>Pagá en hasta {CUOTAS_MAXIMAS} cuotas sin interés con tarjeta de crédito en Mercado Pago, según tu tarjeta.</p>}
               {c.beneficios_compra?.length>0&&<><strong>Extras incluidos con la compra</strong><ul>{c.beneficios_compra.map((b:string,i:number)=><li key={i} className="mt-1 break-words">✓ {b}</li>)}</ul></>}
             </div>}
             <div className="mt-4 space-y-2">

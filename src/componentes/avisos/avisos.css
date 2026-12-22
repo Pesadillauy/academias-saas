@@ -5,7 +5,7 @@
 .activar-avisos p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--suave)}
 .activar-avisos [role=status]:empty{display:none}
 .activar-avisos [data-mal]{color:#ff9d9d}
-.activar-avisos .boton-seguir{margin:12px 16px 0 0}
+.activar-avisos .boton-seguir{display:inline-flex;align-items:center;margin:12px 16px 0 0}
 .activar-avisos .apagar{min-height:44px;font-size:14px;font-weight:600;color:var(--suave);text-decoration:underline;text-underline-offset:3px}
 .activar-avisos .cerrar{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-10px -10px 0 0;color:var(--suave)}
 .elegir-avisos{margin-top:28px}

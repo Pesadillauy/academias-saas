@@ -1,10 +1,16 @@
-# Ingreso con Google y Apple
+# Ingreso con otras cuentas
 
-El código ya está listo: `/registro` e `/ingresar` muestran "Continuar con Google". Apple está descartado por ahora (costo de Apple Developer); el código lo soporta y se activa descomentando su línea en `src/componentes/comun/BotonesSociales.tsx`.
-Un mismo botón crea la cuenta si no existe o ingresa si ya existe. El perfil se crea solo (trigger `crear_perfil_nuevo_usuario`, toma `full_name` y `avatar_url`).
-Si un proveedor no está activado en Supabase, el botón muestra un aviso en vez de una página de error.
+`/registro` e `/ingresar` muestran un botón por cada proveedor activado en Supabase (`src/lib/proveedores.ts`). Al activar uno, su botón aparece solo en un minuto; no hay que tocar código.
+Un mismo botón crea la cuenta si no existe o ingresa si ya existe. Si el correo ya tenía cuenta, Supabase une las dos. El perfil se crea solo (trigger `crear_perfil_nuevo_usuario`, toma `full_name` y `avatar_url`).
 
-URL de callback de Supabase (la que piden Google y Apple):
+| Cuenta | Estado |
+|---|---|
+| Google | En uso |
+| Facebook | Código listo, falta crear la app en Meta (sección 3) |
+| Apple | Descartado por costo; el código lo soporta |
+| Instagram | No se puede: Meta solo permite cuentas profesionales y Supabase no lo ofrece |
+
+URL de callback de Supabase (la que piden todos):
 `https://rntsexchqyfiswytsevq.supabase.co/auth/v1/callback`
 
 ## 1. Supabase › Authentication › URL Configuration
@@ -20,7 +26,22 @@ URL de callback de Supabase (la que piden Google y Apple):
    - URI de redireccionamiento: `https://rntsexchqyfiswytsevq.supabase.co/auth/v1/callback`
 4. Copiar Client ID y Client Secret › Supabase › Authentication › Sign In / Providers › Google › activar y pegar.
 
-## 3. Apple (descartado por ahora; requiere Apple Developer Program, USD 99/año)
+## 3. Facebook (gratis)
+1. https://developers.facebook.com/apps › Crear app › caso de uso "Autenticar y solicitar datos a usuarios con el inicio de sesión con Facebook". Nombre: PulsoLook.
+2. Casos de uso › Personalizar: `public_profile` y `email` tienen que estar agregados. Sin `email` el ingreso falla.
+3. Inicio de sesión con Facebook › Configuración › URI de redireccionamiento de OAuth válidos: `https://rntsexchqyfiswytsevq.supabase.co/auth/v1/callback`
+4. Configuración › Básica:
+   - Dominio: `noxpory.com`
+   - Política de privacidad: `https://noxpory.com/academias/legales/privacidad`
+   - Condiciones: `https://noxpory.com/academias/legales/terminos`
+   - Eliminación de datos: `https://noxpory.com/academias/legales/eliminar-datos`
+   - Ícono de 1024 × 1024 y categoría Educación.
+5. Copiar identificador y clave secreta › Supabase › Authentication › Sign In / Providers › Facebook › activar y pegar. Nunca guardarlos en el repo.
+6. Publicar la app. Mientras esté en desarrollo solo entran quienes tengan un rol en ella, así que conviene activar Supabase recién al publicarla.
+
+`email` y `public_profile` no pasan por la revisión de Meta. Quien tenga Facebook solo con teléfono no comparte correo: la página le pide registrarse con email.
+
+## 4. Apple (descartado por ahora; requiere Apple Developer Program, USD 99/año)
 1. https://developer.apple.com/account › Certificates, IDs & Profiles.
 2. Identifiers › App IDs › nuevo, activar "Sign In with Apple".
 3. Identifiers › Services IDs › nuevo (ej. `com.noxpory.academias.web`) › activar Sign In with Apple › Configure:

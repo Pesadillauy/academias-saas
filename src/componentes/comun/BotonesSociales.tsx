@@ -1,5 +1,7 @@
+import type { ReactNode } from "react";
 import { entrarConProveedor } from "@/acciones/auth";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
+import { PROVEEDORES, proveedoresActivos, type ProveedorSocial } from "@/lib/proveedores";
 
 function LogoGoogle() {
   return (
@@ -12,7 +14,15 @@ function LogoGoogle() {
   );
 }
 
-export function LogoApple() {
+function LogoFacebook() {
+  return (
+    <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
+      <path fill="#fff" d="M24 12a12 12 0 1 0-13.88 11.85v-8.38H7.08V12h3.04V9.36c0-3.01 1.8-4.67 4.54-4.67 1.31 0 2.68.24 2.68.24v2.95h-1.51c-1.49 0-1.95.93-1.95 1.87V12h3.32l-.53 3.47h-2.79v8.38A12 12 0 0 0 24 12z" />
+    </svg>
+  );
+}
+
+function LogoApple() {
   return (
     <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true" fill="currentColor">
       <path d="M16.37 12.73c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.23 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.38.81 1.4-.02 2.28-1.27 3.13-2.52.99-1.45 1.39-2.85 1.42-2.92-.03-.01-2.72-1.04-2.75-4.14zM13.8 5.1c.71-.87 1.2-2.07 1.06-3.27-1.03.04-2.28.69-3.02 1.55-.66.76-1.24 1.99-1.09 3.17 1.15.09 2.33-.58 3.05-1.45z" />
@@ -20,26 +30,34 @@ export function LogoApple() {
   );
 }
 
-/** "Continuar con Google": crea la cuenta si no existe, o ingresa si ya existe. */
-export function BotonesSociales({ origen, siguiente }: { origen: "ingresar" | "registro"; siguiente?: string }) {
-  const proveedores = [
-    { id: "google", texto: "Continuar con Google", logo: <LogoGoogle />, clase: "border border-borde bg-white text-stone-900 hover:bg-stone-50" },
-    // Apple queda para más adelante (requiere Apple Developer Program). Para activarlo, sumar:
-    // { id: "apple", texto: "Continuar con Apple", logo: <LogoApple />, clase: "bg-black text-white hover:bg-stone-800" },
-  ];
+const ESTILOS: Record<ProveedorSocial, { logo: ReactNode; clase: string }> = {
+  google: { logo: <LogoGoogle />, clase: "border border-borde bg-white text-stone-900 hover:bg-stone-50" },
+  facebook: { logo: <LogoFacebook />, clase: "bg-[#0866ff] text-white hover:bg-[#0757db]" },
+  apple: { logo: <LogoApple />, clase: "bg-black text-white hover:bg-stone-800" },
+};
+
+/** Un botón por cada cuenta activada en Supabase: crea la cuenta si no existe, o ingresa si ya existe. */
+export async function BotonesSociales({ origen, siguiente }: { origen: "ingresar" | "registro"; siguiente?: string }) {
+  const activos = await proveedoresActivos();
+  if (!activos.length) return null;
   return (
-    <div className="space-y-3">
-      {proveedores.map((p) => (
-        <form key={p.id} action={entrarConProveedor}>
-          <input type="hidden" name="proveedor" value={p.id} />
-          <input type="hidden" name="origen" value={origen} />
-          <input type="hidden" name="siguiente" value={siguiente ?? ""} />
-          <BotonEnvio variante="fantasma" className={`w-full py-2.5 ${p.clase}`} textoCargando="Conectando…">
-            {p.logo}
-            {p.texto}
-          </BotonEnvio>
-        </form>
-      ))}
-    </div>
+    <>
+      <div className="space-y-3">
+        {activos.map((p) => (
+          <form key={p} action={entrarConProveedor}>
+            <input type="hidden" name="proveedor" value={p} />
+            <input type="hidden" name="origen" value={origen} />
+            <input type="hidden" name="siguiente" value={siguiente ?? ""} />
+            <BotonEnvio variante="fantasma" className={`w-full py-2.5 ${ESTILOS[p].clase}`} textoCargando="Conectando…">
+              {ESTILOS[p].logo}
+              Continuar con {PROVEEDORES[p]}
+            </BotonEnvio>
+          </form>
+        ))}
+      </div>
+      <div className="my-5 flex items-center gap-3 text-xs text-suave">
+        <span className="h-px flex-1 bg-borde" />o con tu email<span className="h-px flex-1 bg-borde" />
+      </div>
+    </>
   );
 }

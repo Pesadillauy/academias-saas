@@ -5,7 +5,7 @@ import { env } from "@/lib/env";
 import { urlSitio } from "@/lib/rutas";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
-/** Vuelta de Supabase Auth: confirmación de email y OAuth (Google / Apple). */
+/** Vuelta de Supabase Auth: confirmación de email y OAuth (Google, Facebook). */
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
   const code = url.searchParams.get("code");
@@ -17,7 +17,10 @@ export async function GET(request: NextRequest) {
 
   const errorProveedor = url.searchParams.get("error_description") ?? url.searchParams.get("error");
   if (errorProveedor || !code) {
-    return a(`/ingresar?error=${encodeURIComponent("No se completó el ingreso. Probá de nuevo.")}&siguiente=${encodeURIComponent(siguiente)}`);
+    // Facebook permite cuentas creadas solo con teléfono, y sin correo no podemos crear la cuenta.
+    const sinCorreo = /user email/i.test(errorProveedor ?? "");
+    const aviso = sinCorreo ? "Esa cuenta no nos compartió un correo. Registrate con tu email o usá otra cuenta." : "No se completó el ingreso. Probá de nuevo.";
+    return a(`/ingresar?error=${encodeURIComponent(aviso)}&siguiente=${encodeURIComponent(siguiente)}`);
   }
   const supabase = await crearClienteServidor();
   const { error } = await supabase.auth.exchangeCodeForSession(code);

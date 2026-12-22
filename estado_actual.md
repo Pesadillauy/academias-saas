@@ -13,6 +13,9 @@
 ## Modo demo
 `PROVEEDOR_PAGOS=demo`, `PROVEEDOR_VIDEO=demo`, `PROVEEDOR_VIVO=demo`: pasarela simulada en `/checkout/demo`, video de muestra y salas Jitsi públicas. Las cuentas `@demo.com` tienen una clave al azar desde el 2026-12-22. Para entrar con ellas, cargar `DEMO_CLAVE` en Railway y publicar; nunca escribirla en el repo.
 
+## Ingreso con otras cuentas
+- Google en uso. Facebook está listo en el código y aparece solo al activarlo en Supabase; falta la app de Meta. Ver `docs/04-login-social.md`.
+
 ## Marca
 - PulsoLook aplicada en toda la app (logo, paleta, splash, carga, cierre de vivo, promo de portada). Ver `docs/05-marca.md`.
 
@@ -34,6 +37,7 @@
 - Todas las personas tienen `usuario`: se arma del nombre al registrarse. Requiere `0019_interaccion.sql`, prueba `supabase/tests/interaccion.sql`.
 - Mensajes (`/mensajes`): bandeja y conversación con lo que falta leer, "Visto" y trabajos compartidos. Sigue haciendo falta que acepten la solicitud; al aceptar, pueden escribirse los dos. La conversación consulta cada 6 segundos.
 - Historias: aro apagado si ya se vio, reacciones, respuesta por mensaje, mantener apretado para frenar y lista de quién la miró (solo la ve quien publicó). Las destacadas se arman en `/perfil/editar/destacadas` y quedan en el perfil. Requiere `0020_mensajes_historias.sql`, prueba `supabase/tests/mensajes_historias.sql`.
+- Avisos en el celular con la página cerrada: se activan en `/perfil/editar/avisos` (invitan `/actividad` y `/mensajes`). La base llena `avisos_cola` y el servidor la vacía después de cada acción (`servicios/avisos.ts`, adaptador Web Push). Las claves de firma se crean solas la primera vez en `avisos_claves`: no borrarlas, dejaría a todos sin avisos. `public/sw.js` no guarda páginas. En iPhone hacen falta la instalación y iOS 16.4 o más. Requiere `0022_avisos_celular.sql`, prueba `supabase/tests/avisos_celular.sql`. Falta probarlo en un celular real.
 - La verificación profesional se pide en `/perfil/editar/verificacion`.
 - Prueba SQL: `supabase/tests/flujo_red.sql`.
 
@@ -65,6 +69,11 @@
 - Sin cuenta: mezcla que se ajusta con una cookie propia de 90 días.
 - Las historias no tienen rubro propio: se usa el rubro principal de quien publica (`rubro_de_personas`).
 - Requiere `0017_gustos.sql`; sin ella todo se ve por fecha, como antes. Prueba SQL: `supabase/tests/gustos.sql`.
+
+## Instalar en el celular
+- La página se instala como app desde el navegador, sin tienda. `src/app/manifest.ts` define nombre, íconos (`public/app/`) y alcance: solo `/academias`, porque el dominio lo comparten otros proyectos. No cambiar su `id` ni mudar de dominio sin avisar: quien ya la instaló tendría que instalarla de nuevo.
+- La franja del inicio (`componentes/app/InvitarInstalar.tsx`) sale solo en el celular; si la cierran, vuelve a los 30 días. Android instala con un toque; iPhone no lo permite y lleva a `/instalar`, con los pasos. También hay enlaces en el pie y en Mi perfil.
+- Probada con Chrome y con un iPhone simulado; falta un iPhone y un Android reales, incluido ingresar con Google desde la app instalada.
 
 ## Publicación
 - Página: https://noxpory.com/academias. **Fusionar en `main` publica solo** desde el 2026-12-22: el servicio `academias` de Railway sigue la rama `main` de este repo. Necesita la rama guardada en el servicio y acceso de la app de GitHub de Railway a este repo. Si un cambio no aparece en Deployments, publicar el último commit de `main` desde Railway y revisar esas dos cosas. No usar `railway up`: publica por fuera de `main`.
