@@ -139,7 +139,7 @@
 - Los horarios son los de la agenda de turnos (`/agenda/ajustes`): un turno tapa una mentoría y al revés. El lugar se guarda 30 minutos mientras se paga; si el pago entra tarde y ya no hay lugar, el alumno elige otro horario.
 - El alumno sube hasta 5 fotos o videos (bucket privado `mentorias`, solo los ven los dos) y el docente deja la corrección escrita en `/mentorias/[reserva]`.
 - Reglas: el alumno cambia o cancela con devolución total hasta 24 h antes. Si el docente cancela, el alumno elige otro horario o pide el dinero. Si el docente no entra en 15 minutos, puede pedir la devolución durante 7 días.
-- Comisión: la del plan, igual que en los cursos (a confirmar). La retención cuenta desde el día de la llamada.
+- Comisión: la del plan, igual que en los cursos (confirmado 2026-12-22). La retención cuenta desde el día de la llamada.
 - Devoluciones: quedan en `/admin/mentorias`; se hacen a mano en Mercado Pago y se cierran solas con el webhook.
 - Sala: video directo entre los dos dispositivos, sin grabar, abre 10 minutos antes y cierra 15 después. La señalización vive en memoria: funciona con una sola instancia del servidor. En redes muy cerradas puede no conectar; con `PROVEEDOR_VIVO=daily` usa Daily.
 - Requiere `0031_turnos.sql` y `0035_mentoria.sql`, prueba `supabase/tests/mentoria.sql`. Falta probarla con dos celulares reales y con un pago real de Mercado Pago.
