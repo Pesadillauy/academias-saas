@@ -15,8 +15,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await crearClienteServidor();
   const [{ data: rubros }, { data: academias }, { data: cursos }] = await Promise.all([
     supabase.from("rubros").select("slug").eq("activo", true).order("orden"),
-    supabase.from("academias").select("slug").eq("estado", "activa").limit(5000),
-    supabase.from("cursos").select("slug, actualizado_en, academias!inner(slug, estado)").eq("estado", "publicado").eq("academias.estado", "activa").limit(20000),
+    supabase.from("academias").select("slug").eq("estado", "activa").eq("ejemplo", false).limit(5000),
+    supabase.from("cursos").select("slug, actualizado_en, academias!inner(slug, estado)").eq("estado", "publicado").eq("academias.estado", "activa").eq("academias.ejemplo", false).limit(20000),
   ]);
   const conCursos = new Set((cursos ?? []).map((c) => (c.academias as unknown as { slug: string }).slug));
   return [

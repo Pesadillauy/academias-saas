@@ -81,6 +81,7 @@
 ## Que Google nos encuentre
 - `/rubros/<slug>` es la página de entrada de cada rubro (cursos, temas y guías). Su texto es `rubros.descripcion` (`0023`). `/explorar?rubro=` queda para filtrar y le indica a Google que la principal es `/rubros`.
 - `/guias`: notas de técnica y de trabajo, en `src/contenido/guias.ts`. Sumar una es agregar un objeto: entra sola en el listado, en su rubro y en `sitemap.xml`. Las 10 primeras las escribió Claude; conviene que las lea alguien de cada oficio.
+- Las academias de ejemplo (`academias.ejemplo`, `0025`) se ven en la página pero quedan fuera del mapa del sitio y de Google. Requiere `0025_academias_ejemplo.sql`: sin ella no abren las vitrinas ni las fichas de curso.
 - Search Console: la propiedad `https://noxpory.com/academias/` está en la cuenta de Google de Agustín y se verifica con `public/google058f7351d30f9455.html` (no borrarlo). Al pasar a `pulsolook.com` hay que dar de alta el dominio nuevo; `GOOGLE_VERIFICACION` agrega la etiqueta HTML si hace falta.
 - `robots.txt` se lee solo en la raíz del dominio: las reglas de `/academias` están también en `public/robots.txt` del repo Noxpory.
 
