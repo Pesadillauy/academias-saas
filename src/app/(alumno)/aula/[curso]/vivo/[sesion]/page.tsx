@@ -2,6 +2,7 @@ import { CierreVivo } from "@/componentes/marca/CierreVivo";
 import { Alumno } from "@/componentes/vivo/Alumno";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { hayReparto } from "@/adaptadores/reparto";
 import { adaptadorVivo } from "@/adaptadores/vivo";
 import { cierreDeSala } from "@/dominio/vivo/fase";
 import { env } from "@/lib/env";
@@ -19,7 +20,7 @@ export default async function SalaVivo({ params }: PageProps<"/aula/[curso]/vivo
   if (fase !== "programado" && fase !== "en_vivo") return <CierreVivo titulo={s.titulo} curso={cursoId} sesion={s.id} fase={fase} />;
   if(s.proveedor==="directo")return <div className="space-y-4">
     <h2 className="text-xl font-semibold">{s.titulo}</h2>
-    <Alumno sesion={s.id} titulo={s.titulo} curso={cursoId} empieza={fase==="programado"?s.inicia_en:undefined}/>
+    <Alumno reparto={hayReparto} sesion={s.id} titulo={s.titulo} curso={cursoId} empieza={fase==="programado"?s.inicia_en:undefined}/>
     <Link className="panel-link" href="/mi-aprendizaje">Volver a mis clases</Link>
   </div>;
   if(!s.sala_id_externo)notFound();

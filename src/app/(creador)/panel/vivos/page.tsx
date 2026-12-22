@@ -2,7 +2,8 @@ import { Estudio } from "@/componentes/vivo/Estudio";
 import Link from "next/link";
 import { adaptadorVideo } from "@/adaptadores/video";
 import { cancelarVivo, finalizarVivo, programarVivo } from "@/acciones/creador";
-import { CAPACIDAD_DIRECTO } from "@/dominio/planes/limites";
+import { capacidadVivo } from "@/dominio/planes/limites";
+import { hayReparto } from "@/adaptadores/reparto";
 import { hayProveedorVivo } from "@/adaptadores/vivo";
 import { faseVivo, type EstadoVideo } from "@/dominio/vivo/fase";
 import { Avisos } from "@/componentes/creador/Avisos";
@@ -40,7 +41,7 @@ export default async function VivosPanel({ searchParams }: { searchParams: Promi
       <Encabezado titulo="Clases en vivo" subtitulo="Prepará tu cámara y elegí un curso para empezar ahora." />
       <Avisos sp={sp} />
       {plan.max_participantes_vivo>1&&["propietario","instructor"].includes(academia.rol)&&publicados.length>0?
-        <Estudio key={usuario.id+academia.id+(elegida?.id??"")} programada={elegida&&{id:elegida.id,titulo:elegida.titulo,curso:elegida.curso_id,grabar:elegida.grabar}} academia={academia.id} cursos={publicados} cupos={Math.min(CAPACIDAD_DIRECTO,plan.max_participantes_vivo)-1} grabacion={plan.grabacion_vivos&&adaptadorVideo().admiteSubidas}/>:
+        <Estudio reparto={hayReparto} key={usuario.id+academia.id+(elegida?.id??"")} programada={elegida&&{id:elegida.id,titulo:elegida.titulo,curso:elegida.curso_id,grabar:elegida.grabar}} academia={academia.id} cursos={publicados} cupos={capacidadVivo(plan,hayReparto)-1} grabacion={plan.grabacion_vivos&&adaptadorVideo().admiteSubidas}/>:
         <p className="mb-5 text-suave">Para transmitir necesitás un curso publicado, permiso de docente y un plan con capacidad para alumnos.</p>}
 
       {plan.max_participantes_vivo > 0 && listaCursos.length > 0 && (
@@ -76,7 +77,7 @@ export default async function VivosPanel({ searchParams }: { searchParams: Promi
             </Campo>
             <Campo etiqueta="Capacidad" ayuda={`Máximo de tu plan: ${plan.max_participantes_vivo}`}>
               <Input name="capacidad" type="number" min={1} max={plan.max_participantes_vivo} defaultValue={Math.min(25, plan.max_participantes_vivo)} />
-            </Campo></> : <p className="text-sm text-suave md:col-span-2">Hasta {Math.min(CAPACIDAD_DIRECTO, plan.max_participantes_vivo) - 1} alumnos a la vez, durante 60 minutos. El día de la clase la empezás desde esta página.</p>}
+            </Campo></> : <p className="text-sm text-suave md:col-span-2">Hasta {capacidadVivo(plan, hayReparto) - 1} alumnos a la vez, durante 60 minutos. El día de la clase la empezás desde esta página.</p>}
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="grabar" disabled={!plan.grabacion_vivos} />
               Grabar y dejar el replay en el módulo {!plan.grabacion_vivos && <span className="text-suave">(plan Pro o superior)</span>}

@@ -5,13 +5,14 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
+import { hayReparto } from "@/adaptadores/reparto";
 import { adaptadorVivo, hayProveedorVivo } from "@/adaptadores/vivo";
 import { estiloDeRubro, leerEstilo } from "@/dominio/estilo";
 import { leerFicha } from "@/dominio/ficha";
 import { TIPOS_CUENTA } from "@/dominio/retiros";
 import { slugificar } from "@/dominio/slug";
 import { normalizarVendedor } from "@/dominio/vendedor";
-import { CAPACIDAD_DIRECTO, capacidadSala } from "@/dominio/planes/limites";
+import { capacidadSala, capacidadVivo } from "@/dominio/planes/limites";
 import { contextoConAcademia, contextoCreador } from "@/componentes/creador/contexto";
 import { env } from "@/lib/env";
 import { crearClienteAdmin } from "@/lib/supabase/admin";
@@ -530,7 +531,7 @@ export async function programarVivo(fd: FormData) {
   if (Number.isNaN(inicio.getTime())) fallar(ruta, "Fecha inválida");
   inicio.setMinutes(inicio.getMinutes() + (Number.isFinite(desfase) ? desfase : 0));
 
-  const capacidad = capacidadSala(academia.plan, hayProveedorVivo ? d.capacidad : CAPACIDAD_DIRECTO);
+  const capacidad = hayProveedorVivo ? capacidadSala(academia.plan, d.capacidad) : capacidadVivo(academia.plan, hayReparto);
   const grabar = d.grabar && academia.plan.grabacion_vivos;
 
   const { data: sesion, error } = await supabase

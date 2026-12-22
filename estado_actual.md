@@ -106,7 +106,7 @@
 ## Lanzamiento
 - `/fundadores` (Founder Pass, 3 meses sin costo fijo), pie con legales en `/legales/*`, muro con filtro por rubro.
 - Cursos: requisitos por módulo, orden, subida de video y revisión docente. Los módulos sin requisitos obligatorios se completan a mano.
-- Vivos directos, con o sin fecha, para hasta 4 alumnos a la vez. Se reconectan solos y siguen aunque el servidor se reinicie. Cómo probarlos, límites y costos: `docs/13-vivos.md`. Requiere `0061_vivos_directos.sql`.
+- Vivos directos, con o sin fecha, para hasta 4 alumnos a la vez; con las claves de Cloudflare, hasta el tope del plan. Se reconectan solos y siguen aunque el servidor se reinicie. Cómo probarlos, límites y costos: `docs/13-vivos.md`. Requiere `0061_vivos_directos.sql`.
 - Vivos: cierre, procesamiento y replay. La grabación necesita `PROVEEDOR_VIDEO=mux` y un plan con `grabacion_vivos`.
 - Correos de compra, corrección y Founder Pass; recuperar contraseña; SEO (sitemap, robots, Open Graph, JSON-LD).
 - Prueba SQL: `supabase/tests/lanzamiento.sql`.

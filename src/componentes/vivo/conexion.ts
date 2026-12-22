@@ -13,7 +13,7 @@ export function dormir(ms:number,signal?:AbortSignal){
   if(signal?.aborted)listo();
  });
 }
-export async function enviar(datos:Record<string,string|boolean>,signal?:AbortSignal){
+export async function enviar(datos:Record<string,unknown>&{op:string},signal?:AbortSignal){
  const limitar=new AbortController();
  const cancelar=()=>limitar.abort();
  if(signal?.aborted)cancelar();
@@ -24,12 +24,18 @@ export async function enviar(datos:Record<string,string|boolean>,signal?:AbortSi
  if(!r.headers.get("content-type")?.includes("application/json"))throw new Error("Verificá tu sesión y tu conexión.");
  const data=await r.json();
  if(!r.ok)throw data.fin?new ClaseTerminada(data.mensaje):[403,409].includes(r.status)?new Rechazada(data.mensaje):new Error(data.mensaje||"No se pudo conectar.");
- return data as {sesion:string;lista:Participante[];mensajes?:{id:string;nombre:string;texto:string;fijada:boolean}[];respuesta?:string};
+ return data as {sesion:string;lista:Participante[];mensajes?:{id:string;nombre:string;texto:string;fijada:boolean}[];respuesta?:string;oferta?:string;emision?:string;viendo?:number};
  }catch(e){if(e instanceof TypeError||limitar.signal.aborted)throw new Error("Se interrumpió la conexión.");throw e}
  finally{clearTimeout(timeout);signal?.removeEventListener("abort",cancelar)}
 }
-export function conexion(){
- return new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+let servidores:{lista:RTCIceServer[];hasta:number}|undefined;
+export async function conexion(){
+ if(!servidores||servidores.hasta<Date.now()){
+  const lista=await fetch(conBase("/api/vivo/conexion"),{signal:AbortSignal.timeout(4000)}).then(async r=>r.ok?(await r.json()).servidores as RTCIceServer[]:null).catch(()=>null);
+  // Sin respuesta se conecta igual, en directo, y se vuelve a pedir la próxima vez.
+  if(lista)servidores={lista,hasta:Date.now()+3600000};
+ }
+ return new RTCPeerConnection({iceServers:servidores?.lista.length?servidores.lista:[{urls:"stun:stun.l.google.com:19302"}]});
 }
 export async function descripcion(pc:RTCPeerConnection,desc:RTCSessionDescriptionInit){
  await pc.setLocalDescription(desc);

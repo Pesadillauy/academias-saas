@@ -7,7 +7,7 @@ import {CierreVivo} from "@/componentes/marca/CierreVivo";
 
 const RECONECTANDO=()=>"Se cortó la señal. Reconectando…";
 
-export function Alumno({sesion,titulo,curso,empieza}:{sesion:string;titulo:string;curso:string;empieza?:string}){
+export function Alumno({sesion,titulo,curso,empieza,reparto=false}:{reparto?:boolean;sesion:string;titulo:string;curso:string;empieza?:string}){
  const video=useRef<HTMLVideoElement>(null),activo=useRef<AbortController|null>(null);
  const [estado,set]=useState(""),[conectando,cambiar]=useState(false),[termino,cerrar]=useState(false),[falta,esperar]=useState(!!empieza);
  // Clase con fecha: la página se entera sola cuando el docente empieza.
@@ -27,10 +27,11 @@ export function Alumno({sesion,titulo,curso,empieza}:{sesion:string;titulo:strin
  },[]);
  /** Una conexión con el docente. Vuelve cuando se cortó y hay que armar otra. */
  async function conectar(c:AbortController,alConectar:()=>void):Promise<string>{
-  const cliente=crypto.randomUUID(),pc=conexion(),corte=new AbortController();
+  const cliente=crypto.randomUUID(),corte=new AbortController();
   const cortar=()=>corte.abort();
   c.signal.addEventListener("abort",cortar,{once:true});
-  let espera=setTimeout(cortar,20000),motivo="";
+  let espera=setTimeout(cortar,20000),motivo="",emision:string|undefined,vigia:ReturnType<typeof setInterval>|undefined;
+  const pc=await conexion();
   try{
    pc.onconnectionstatechange=()=>{
     if(corte.signal.aborted)return;
@@ -39,14 +40,37 @@ export function Alumno({sesion,titulo,curso,empieza}:{sesion:string;titulo:strin
     if(pc.connectionState==="disconnected"){set(RECONECTANDO());clearTimeout(espera);espera=setTimeout(cortar,5000)}
     if(pc.connectionState==="failed")cortar();
    };
+   // Conectado pero mudo: a los 10 segundos sin recibir nada, o sin la primera imagen, se arma otra conexión.
+   let recibido=-1,desde=Date.now();
+   vigia=setInterval(async()=>{
+    if(pc.connectionState!=="connected"||document.hidden){desde=Date.now();return}
+    let total=0;
+    (await pc.getStats()).forEach(x=>{if(x.type==="inbound-rtp")total+=x.packetsReceived??0});
+    if(total>recibido&&(video.current?.videoWidth||recibido<0)){recibido=total;desde=Date.now()}
+    else if(Date.now()-desde>10000)cortar();
+   },2000);
    const stream=new MediaStream();
    pc.ontrack=({track})=>{stream.addTrack(track);if(video.current&&!corte.signal.aborted){video.current.srcObject=stream;void video.current.play().catch(()=>set("Tocá reproducir para escuchar la clase."))}};
-   for(const k of ["video","audio"])pc.addTransceiver(k,{direction:"recvonly"});
-   let oferta=await descripcion(pc,await pc.createOffer()),fallas=0;
+   let oferta="",fallas=0;
+   if(!reparto){
+    for(const k of ["video","audio"])pc.addTransceiver(k,{direction:"recvonly"});
+    oferta=await descripcion(pc,await pc.createOffer());
+   }
    while(!corte.signal.aborted){
     try{
-     const {respuesta}=await enviar({op:"ver",sesion,cliente,...(oferta?{oferta}:{conectado:pc.connectionState==="connected"})},corte.signal);
+     if(reparto&&!emision){
+      const r=await enviar({op:"recibir",sesion,cliente},corte.signal);
+      fallas=0;
+      // El docente todavía no transmite: se sigue esperando, no es una falla de esta conexión.
+      if(!r.oferta){clearTimeout(espera);espera=setTimeout(cortar,20000);await dormir(300,corte.signal);continue}
+      await pc.setRemoteDescription({type:"offer",sdp:r.oferta});
+      await enviar({op:"aceptar",sesion,cliente,respuesta:await descripcion(pc,await pc.createAnswer())},corte.signal);
+      emision=r.emision;
+     }
+     const {respuesta,emision:actual}=await enviar({op:"ver",sesion,cliente,...(oferta?{oferta}:{conectado:pc.connectionState==="connected"})},corte.signal);
      fallas=0;
+     // El docente volvió con otra conexión: la que tenemos quedó muda.
+     if(emision&&actual&&actual!==emision){cortar();break}
      if(respuesta&&oferta&&!corte.signal.aborted){await pc.setRemoteDescription({type:"answer",sdp:respuesta});oferta=""}
     }catch(e){
      if(corte.signal.aborted)break;
@@ -54,11 +78,12 @@ export function Alumno({sesion,titulo,curso,empieza}:{sesion:string;titulo:strin
      motivo=e instanceof Error?e.message:"";
      // El video va directo: si sigue llegando, un corte con el servidor no se nota.
      await dormir(Math.min(1000*++fallas,4000),corte.signal);
+     if(reparto&&!emision)break;
     }
    }
    return motivo;
   }finally{
-   clearTimeout(espera);c.signal.removeEventListener("abort",cortar);pc.close();
+   clearTimeout(espera);clearInterval(vigia);c.signal.removeEventListener("abort",cortar);pc.close();
    void enviar({op:"salir",sesion,cliente}).catch(()=>{});
   }
  }
@@ -84,6 +109,6 @@ export function Alumno({sesion,titulo,curso,empieza}:{sesion:string;titulo:strin
  return <div className="liveForm">
   <video ref={video} autoPlay playsInline controls className="w-full rounded-xl bg-black" style={{display:conectando?"block":"none",maxHeight:"60dvh"}}/>
   {conectando&&<Chat sesion={sesion}/>}<strong role="status">{estado}</strong>
-  {!conectando?<><p>Vas a recibir el video directamente del dispositivo docente. Tu cámara y tu micrófono quedan apagados. La conexión directa puede mostrarle tu dirección IP al docente.</p><button className="goLive" onClick={entrar}>Ver clase en vivo</button></>:<button onClick={()=>{activo.current?.abort();set("Saliste de la clase.")}}>Salir de la clase</button>}
+  {!conectando?<><p>Tu cámara y tu micrófono quedan apagados.{!reparto&&" Vas a recibir el video directamente del dispositivo docente, que podría ver tu dirección IP."}</p><button className="goLive" onClick={entrar}>Ver clase en vivo</button></>:<button onClick={()=>{activo.current?.abort();set("Saliste de la clase.")}}>Salir de la clase</button>}
  </div>
 }
