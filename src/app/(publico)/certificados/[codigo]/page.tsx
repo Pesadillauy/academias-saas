@@ -25,7 +25,7 @@ export default async function Certificado({ params }: PageProps<"/certificados/[
           <p className="mt-2 font-display text-4xl font-semibold">{p.nombre}</p>
           <p className="mt-6 text-suave">completó y aprobó por mérito el curso</p>
           <p className="mt-2 text-2xl font-semibold">{cu.titulo}</p>
-          <p className="mt-8 text-sm">{a.nombre} · {new Date(c.emitido_en).toLocaleDateString("es-UY", { dateStyle: "long" })}</p>
+          <p className="mt-8 text-sm">{a.nombre} · {new Date(c.emitido_en).toLocaleDateString("es-UY", { dateStyle: "long", timeZone: "America/Montevideo" })}</p>
           <p className="mt-6 font-mono text-xs text-suave">Código de verificación: {c.codigo}</p>
         </div>
       </div>

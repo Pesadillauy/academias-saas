@@ -95,7 +95,7 @@ export default async function VivosPanel({ searchParams }: { searchParams: Promi
               <div>
                 <p className="font-medium">{s.titulo}</p>
                 <p className="text-sm text-suave">
-                  {new Date(s.inicia_en).toLocaleString("es-UY", { dateStyle: "medium", timeStyle: "short" })} · {s.duracion_min} min · {s.capacidad} lugares ·{" "}
+                  {new Date(s.inicia_en).toLocaleString("es-UY", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Montevideo" })} · {s.duracion_min} min · {s.capacidad} lugares ·{" "}
                   {s.cursos?.titulo}{s.modulos ? ` › ${s.modulos.titulo}` : ""}{s.grabar ? " · se graba" : ""}
                 </p>
               </div>
