@@ -58,3 +58,27 @@
 .actividad .que{flex:1;min-width:0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}.actividad .que p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.actividad time{color:var(--suave);white-space:nowrap}
 .actividad img{width:46px;height:46px;border-radius:9px;object-fit:cover}
 .boton-seguir{flex:none;min-height:36px;padding:0 16px;border-radius:18px;background:var(--electrico);color:var(--tinta);font-size:13px;font-weight:700}.boton-seguir[aria-pressed=true]{background:#2a303b;color:var(--texto)}
+
+/* Receta del look */
+.receta{margin:2px 16px 14px;border:1px solid var(--borde);border-radius:14px;background:#0f1216}
+.receta summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;cursor:pointer;list-style:none}.receta summary::-webkit-details-marker{display:none}
+.receta summary>svg:first-child{flex:none;color:var(--oro)}.receta summary>svg:last-child{flex:none;color:var(--suave);transition:rotate .15s}.receta[open] summary>svg:last-child{rotate:90deg}
+.receta summary span{flex:1;min-width:0}.receta summary strong,.receta summary small{display:block;line-height:1.35}.receta summary strong{font-size:15px}.receta small{font-size:13px;color:var(--suave)}
+.receta-cuerpo{display:grid;gap:18px;padding:6px 14px 14px}
+.receta h3{font-size:13px;font-weight:600;color:var(--oro);margin-bottom:4px}
+.receta li+li,.receta dl div+div{border-top:1px solid var(--borde)}
+.receta li label{display:flex;align-items:flex-start;gap:11px;min-height:44px;padding:10px 0;font-size:15px;line-height:1.45;cursor:pointer}
+.receta li input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:var(--electrico)}.receta li label:has(:checked)>:not(input){opacity:.5;text-decoration:line-through}
+.receta li span{flex:1;min-width:0}.receta li span small{display:block}.receta li b{max-width:45%;text-align:right;font-weight:600}
+.receta dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;font-size:15px;line-height:1.45}.receta dt{color:var(--suave)}.receta dd{text-align:right;font-weight:600}
+.receta-nota{white-space:pre-wrap;font-size:15px;line-height:1.5}.receta-repetida{font-size:13px;color:var(--suave)}
+.receta-acciones{display:flex;flex-wrap:wrap;gap:8px}.receta-acciones>*{flex:1 1 170px}.receta-acciones [aria-pressed=true]{color:var(--oro)}
+.receta-origen{padding:0 16px 10px;font-size:14px;color:var(--suave)}.receta-origen a{color:var(--electrico);font-weight:600}
+.editor-datos,.agregados .panel{grid-template-columns:minmax(0,1fr)}
+.receta-base{padding:0 14px 12px;font-size:13px;line-height:1.4;color:var(--suave)}
+.receta-campos{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}.receta-campos fieldset{min-width:0}.receta-campos>label{font-size:14px;font-weight:600}.receta-campos legend{font-size:14px;font-weight:600;margin-bottom:8px}
+.receta-campos :is(input,textarea){width:100%;min-width:0;background:#0f1216;color:var(--texto);border:1px solid #343b48;border-radius:12px;padding:11px 12px;font-size:16px;font-weight:400;line-height:1.4}.receta-campos>label :is(input,textarea){display:block;margin-top:8px}
+.receta-fila{display:grid;grid-template-columns:1fr 1fr 40px;gap:6px;margin-bottom:12px}.receta-fila .largo{grid-column:1/-1}.receta-fila.dato{grid-template-columns:1.25fr 1fr 40px;margin-bottom:6px}
+.receta-fila button{display:grid;place-items:center;min-height:44px;color:var(--suave)}
+.receta-sumar{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:14px;font-weight:600;color:var(--electrico)}
+.hoja-receta .receta-campos{padding:18px 20px}

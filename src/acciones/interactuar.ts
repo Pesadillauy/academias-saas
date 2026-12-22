@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { leerReceta } from "@/dominio/receta";
 import { rutasFotos, type Comentario, type Persona } from "@/lib/trabajos";
 import { despacharAvisos } from "@/servicios/avisos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
@@ -73,6 +74,14 @@ export async function editarTrabajo(id: string, texto: string): Promise<Respuest
   const limpio = String(texto).trim();
   if (!limpio || limpio.length > 800) return { error: "Escribí hasta 800 letras." };
   const { data, error } = await s.db.from("trabajos").update({ texto: limpio }).match({ id, autor: s.yo }).select("id");
+  return error || !data.length ? { error: REINTENTAR } : {};
+}
+
+/** `receta` es el JSON del editor; vacía, se quita. */
+export async function guardarReceta(id: string, receta: string): Promise<Respuesta> {
+  const s = await sesion(id);
+  if (s.error !== undefined) return s;
+  const { data, error } = await s.db.from("trabajos").update({ receta: leerReceta(receta) }).match({ id, autor: s.yo }).select("id");
   return error || !data.length ? { error: REINTENTAR } : {};
 }
 

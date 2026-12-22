@@ -2,9 +2,10 @@
  * Lo que la persona cambió desde que abrió la página. Al volver atrás, Next muestra la copia anterior
  * de la pantalla: sin esto un me gusta recién dado aparecería apagado.
  */
+import type { Receta } from "@/dominio/receta";
 import type { DatosComentario } from "./TarjetaTrabajo";
 
-interface Cambios { meGusta?: boolean; guardado?: boolean; texto?: string; fijado?: boolean; comentarios?: DatosComentario[]; sinComentarios?: string[] }
+interface Cambios { meGusta?: boolean; guardado?: boolean; texto?: string; fijado?: boolean; receta?: Receta | null; comentarios?: DatosComentario[]; sinComentarios?: string[] }
 const cambios = new Map<string, Cambios>();
 const seguidos = new Map<string, boolean>();
 

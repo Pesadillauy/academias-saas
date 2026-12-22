@@ -6,10 +6,12 @@ import { relacion } from "@/acciones/red";
 import { BotonPista } from "@/componentes/red/Musica";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { Icono } from "@/componentes/ui/Icono";
+import type { GuiaReceta, Receta } from "@/dominio/receta";
 import { Comentarios } from "./Comentarios";
 import { Compartir } from "./Compartir";
 import { Fotos } from "./Fotos";
 import { recordado, recordar, recordarSeguido, sigueA } from "./memoria";
+import { EditarReceta, VerReceta } from "./Receta";
 import { TextoRico } from "./TextoRico";
 
 export interface Yo { id: string; nombre: string; foto: string | null }
@@ -19,6 +21,9 @@ export interface DatosTrabajo {
   musica: string | null; lugar: string | null; rubro: { slug: string; nombre: string; corto: string; cursos: boolean } | null;
   /** Me gusta de otras personas, sin contar el propio. */
   gustos: number; meGusta: boolean; conocido: string | null; guardado: boolean; sigo: boolean; comentarios: DatosComentario[];
+  receta: Receta | null; /** De quién es la receta que se repitió. */ origen: { id: string; nombre: string } | null; repetida: number;
+  /** Qué sugerir al editar la receta. Solo en los trabajos propios. */
+  guia: GuiaReceta | null;
 }
 const MOTIVOS = ["Acoso", "Discriminación", "Contenido sexual", "Spam o fraude", "Otro"];
 
@@ -31,6 +36,8 @@ export function TarjetaTrabajo({ t, yo, prioridad, abierto, alBorrar }: { t: Dat
   const [ofrecerSeguir] = useState(!propio && !sigo);
   const [texto, setTexto] = useState(previo.texto ?? t.texto);
   const [fijado, setFijado] = useState(previo.fijado ?? t.fijado);
+  const [receta, setReceta] = useState(previo.receta !== undefined ? previo.receta : t.receta);
+  const [conReceta, setConReceta] = useState(false);
   const [editando, setEditando] = useState<string | null>(null);
   const [compartiendo, setCompartiendo] = useState(false);
   const [aviso, setAviso] = useState("");
@@ -84,6 +91,7 @@ export function TarjetaTrabajo({ t, yo, prioridad, abierto, alBorrar }: { t: Dat
           {propio
             ? <div className="menu-caja">
               <button type="button" onClick={() => { cerrarMenu(); setEditando(texto); }}>Editar texto</button>
+              <button type="button" onClick={() => { cerrarMenu(); setConReceta(true); }}>{receta ? "Editar receta" : "Sumar receta"}</button>
               <button type="button" onClick={() => { cerrarMenu(); void cambiar(ponerFijado, !fijado, () => fijarTrabajo(t.id, !fijado)); }}>{fijado ? "Quitar de arriba en mi perfil" : "Fijar arriba en mi perfil"}</button>
               <button type="button" className="peligro" onClick={borrar}>Eliminar trabajo</button>
             </div>
@@ -108,6 +116,9 @@ export function TarjetaTrabajo({ t, yo, prioridad, abierto, alBorrar }: { t: Dat
           <div><button type="button" className="boton-2" onClick={() => setEditando(null)}>Cancelar</button><button className="boton">Guardar</button></div>
         </form>
         : <TextoTrabajo texto={texto} entero={abierto} />}
+      {t.origen && <p className="receta-origen">Con la receta de <Link href={"/trabajo/" + t.origen.id}>{t.origen.nombre}</Link></p>}
+      {receta && <VerReceta trabajo={t.id} receta={receta} repetida={t.repetida} abierta={abierto} propio={propio} guardada={guardado} guardar={() => cambiar(ponerGuardado, !guardado, () => guardar(t.id, !guardado))} />}
+      {conReceta && t.guia && <EditarReceta trabajo={t.id} receta={receta} guia={t.guia} cerrar={() => setConReceta(false)} alGuardar={(r) => { setReceta(r); recordar(t.id, { receta: r }); }} />}
       {t.rubro?.cursos && !propio && <Link className="aprender" href={"/explorar?rubro=" + t.rubro.slug}>Cursos de {t.rubro.nombre.toLowerCase()}<Icono n="flecha" t={14} /></Link>}
       <Comentarios trabajo={t.id} moderar={propio} iniciales={t.comentarios} yo={yo} campo={campo} abierto={abierto} />
     </article>
