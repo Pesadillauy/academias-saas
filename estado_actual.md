@@ -31,9 +31,15 @@
 - Correos de compra, corrección y Founder Pass; recuperar contraseña; SEO (sitemap, robots, Open Graph, JSON-LD).
 - Prueba SQL: `supabase/tests/lanzamiento.sql`.
 
+## Publicidad
+- `/panel/publicidad`: el docente promociona un curso o su academia eligiendo monto por día y duración. Quien paga más por día aparece antes; varias compras de lo mismo se suman. Es ingreso de la plataforma, no toca la billetera.
+- Las primeras academias con Founder Pass entran gratis al publicar su primer curso. Reglas y precios en `/admin/publicidad` (tabla `publicidad_config`).
+- `<Destacados />` (`componentes/publicidad`) muestra la franja. Requiere `0015_publicidad.sql`; sin ella no dibuja nada.
+- Prueba SQL: `supabase/tests/publicidad.sql`.
+
 ## Publicación
 - Página: https://noxpory.com/academias. **Fusionar en `main` no publica**: el servicio `academias` de Railway se despliega con su CLI, `railway up` desde un clon actualizado de `main`, vinculado a ese servicio y a producción.
-- Al 2026-12-22 está publicado `1234d81` (PR 9). Falta publicar lo posterior: PR 10 (lanzamiento), PR 11 (estilo propio) y lo que se sume a `main`. Comprobación: `/academias/fundadores` tiene que abrir.
+- Al 2026-12-22 está publicado `1234d81` (PR 9). Falta publicar lo posterior: PR 10 (lanzamiento), PR 11 (estilo propio), PR 12 (publicidad) y lo que se sume a `main`. Comprobación: `/academias/fundadores` tiene que abrir.
 - Railway no logra conectarse a la base: `DATABASE_URL` tiene mal la contraseña. El despliegue sigue igual, pero las migraciones se pegan a mano en Supabase (`supabase/pegar/`).
 
 | Migración | En producción al 2026-12-22 |
@@ -43,16 +49,18 @@
 | `0009` | Sin confirmar: abrir `/historias` con una cuenta. "No se pudo abrir la bandeja" indica que falta |
 | `0010` | Aplicada; sin confirmar que figure en `schema_migrations` |
 | `0011` | No existe: el número quedó sin usar |
-| `0012`, `0013` | Aplicadas |
-| `0014`, `0015` | Reservadas para el inicio nuevo y la publicidad |
+| `0012` | Aplicada |
+| `0013` | Aplicada, sin anotar en `schema_migrations` |
+| `0014` | Reservada para el inicio nuevo |
+| `0015` | Sin confirmar |
 
 Antes de corregir `DATABASE_URL`, comprobar que todas las aplicadas figuren en `supabase_migrations.schema_migrations`. Si falta una, `scripts/migrar.mjs` la repite, puede fallar y frena la publicación. Los archivos de `supabase/pegar/` las anotan sin volver a aplicarlas.
 
 ## Pendiente
 **Ahora**
 - Publicar `main` en Railway y revisar la página.
-- Confirmar `0009` y el registro de las migraciones.
-- Probar con cuentas reales historias, mensajes, verificación, billetera, retiros y vivos.
+- Correr en Supabase los archivos de `supabase/pegar/` que falten. Repetir uno ya aplicado no cambia nada y lo deja anotado.
+- Probar con cuentas reales historias, mensajes, verificación, billetera, retiros, publicidad y vivos.
 
 **Más adelante**
 - Dominio `pulsolook.com`, correo (Resend y DNS), WhatsApp y datos legales. Los textos legales son borradores y los tiene que revisar un abogado. Ver `docs/06-lanzamiento.md`.

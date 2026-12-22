@@ -20,6 +20,7 @@ export default async function CheckoutDemo({ searchParams }: PageProps<"/checkou
         <p className="text-xs uppercase tracking-widest text-suave">Pasarela de prueba</p>
         <p className="mt-3 text-3xl font-semibold">{importe({ centavos: o.monto_centavos, moneda: o.moneda })}</p>
         {o.tipo==="curso"&&<div className="my-4 space-y-2 text-left"><strong>{(o.cursos as unknown as {titulo:string})?.titulo}</strong><p>Curso completo · Pago único · Sin renovación</p><p>Incluye todas las clases</p>{o.beneficios_compra?.map((b:string,i:number)=><p key={i}>✓ {b}</p>)}</div>}
+        {o.tipo==="promocion"&&<p className="mt-3 text-sm">Publicidad en PulsoLook · Pago único · Sin renovación</p>}
         <form action={pagarDemo} className="mt-6 grid gap-2">
           <input type="hidden" name="orden_id" value={o.id} />
           <Boton name="resultado" value="ok">Simular pago aprobado</Boton>
