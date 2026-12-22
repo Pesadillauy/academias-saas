@@ -15,7 +15,7 @@ interface Entrega {
 const SELECT =
   "id, intento, estado, comentario_alumno, archivos, feedback, calificacion, creado_en, revisado_en, perfiles!entregas_perfil_id_fkey(nombre), requisitos_modulo!inner(titulo, config, modulos!inner(titulo, cursos!inner(titulo, academia_id)))";
 
-const fecha = (iso: string) => new Date(iso).toLocaleString("es-UY", { dateStyle: "short", timeStyle: "short" });
+const fecha = (iso: string) => new Date(iso).toLocaleString("es-UY", { dateStyle: "short", timeStyle: "short", timeZone: "America/Montevideo" });
 
 interface CursoRevision {
   id: string; titulo: string; desbloqueo_secuencial: boolean;
@@ -70,7 +70,7 @@ export default async function EntregasPanel({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <Encabezado titulo="Entregas por revisar" subtitulo={`${pendientes.length} pendientes en ${academia.nombre}`} />
+      <Encabezado titulo="Entregas por revisar" subtitulo={`${pendientes.length} ${pendientes.length === 1 ? "pendiente" : "pendientes"} en ${academia.nombre}`} />
       <Avisos sp={sp} />
       {pendientes.length === 0 ? (
         <Vacio titulo="No hay entregas pendientes" texto="Cuando un alumno suba su práctica, aparece acá para que la apruebes o le pidas rehacerla." />

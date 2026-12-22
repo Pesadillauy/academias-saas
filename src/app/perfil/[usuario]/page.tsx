@@ -57,5 +57,5 @@ async function Lista({id,seguidores}:{id:string;seguidores:boolean}){
 async function Vivos({id}:{id:string}){
  const db=await crearClienteServidor();
  const {data}=await db.from("sesiones_vivo").select("id,curso_id,titulo,inicia_en,estado").eq("anfitrion_id",id).in("estado",["programada","en_curso"]).order("inicia_en");
- return data?.length?data.map(s=><Link className="panel-link" key={s.id} href={"/aula/"+s.curso_id+"/vivo/"+s.id}>{s.titulo} · {s.estado==="en_curso"?"En vivo":new Date(s.inicia_en).toLocaleDateString("es-UY")}</Link>):<p>Sin clases en vivo programadas.</p>
+ return data?.length?data.map(s=><Link className="panel-link" key={s.id} href={"/aula/"+s.curso_id+"/vivo/"+s.id}>{s.titulo} · {s.estado==="en_curso"?"En vivo":new Date(s.inicia_en).toLocaleDateString("es-UY", { timeZone: "America/Montevideo" })}</Link>):<p>Sin clases en vivo programadas.</p>
 }

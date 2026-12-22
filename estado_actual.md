@@ -56,7 +56,7 @@
 
 ## Pendiente
 **Ahora**
-- Probados en la página: ingreso, inscripción, quiz, publicar trabajo e historia (queda pendiente de revisión). Falta: entrega de práctica con foto y su corrección, videos, mensajes, verificación, compra, billetera, retiros, publicidad y vivos.
+- Probados en la página: ingreso, inscripción, quiz, publicar trabajo e historia (queda pendiente de revisión), entrega de práctica con foto y su corrección. Falta: videos, mensajes, verificación, compra, billetera, retiros, publicidad y vivos.
 
 **Más adelante**
 - Dominio `pulsolook.com`, correo (Resend y DNS), WhatsApp y datos legales. Los textos legales son borradores y los tiene que revisar un abogado. Ver `docs/06-lanzamiento.md`.
