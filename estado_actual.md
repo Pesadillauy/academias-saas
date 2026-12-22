@@ -21,6 +21,11 @@
 - Requiere `0013_perfiles_estilo.sql`. Sin ella las academias pueden editar su estilo, pero los perfiles personales no, y cada rubro parte solo de su color.
 - Prueba SQL: `supabase/tests/perfiles_estilo.sql`.
 
+## Redes y local
+- Academias (`/panel/academia/redes`) y personas (`/perfil/editar/redes`) cargan Instagram, Facebook, TikTok, WhatsApp, página propia y su local: hasta 4 fotos, dirección, horario y "Cómo llegar". El mismo formulario para las dos (`componentes/perfil`). Lo vacío no se muestra.
+- Trabajos de Instagram dentro del perfil con el código oficial de Meta para insertar: últimas publicaciones y hasta 3 elegidas. No usa claves ni permisos; la cuenta tiene que ser pública. Si Instagram no responde queda el enlace. Traer las fotos como propias pediría conectar cada cuenta y la aprobación de Meta.
+- Se valida en `dominio/redes.ts` y `dominio/ficha-local.ts`. Requiere `0021_redes_local.sql`, prueba `supabase/tests/redes_local.sql`. La página propia de las personas sigue en `perfiles.sitio_perfil`.
+
 ## Red social
 - Inicio con cuenta: círculos de historias, un solo editor (`componentes/red/Publicar.tsx`, se abre con `/?publicar=trabajo|historia|toma`), muro y "Tu día" según el rol (`componentes/inicio/TuDia.tsx`). Sin cuenta: `componentes/inicio/Bienvenida.tsx`.
 - Al crear una historia se abre la cámara dentro de la página (`componentes/red/Camara.tsx`): tocar saca foto, mantener graba hasta 60 s, y la galería queda al lado. Sin permiso o sin soporte ofrece la cámara del teléfono. Trabajos y tomas la tienen como botón. Probada con cámara simulada; falta un iPhone y un Android reales.

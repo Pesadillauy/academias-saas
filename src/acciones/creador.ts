@@ -8,7 +8,6 @@ import { z } from "zod";
 import { adaptadorVivo } from "@/adaptadores/vivo";
 import { estiloDeRubro, leerEstilo } from "@/dominio/estilo";
 import { leerFicha } from "@/dominio/ficha";
-import { normalizarRedes } from "@/dominio/redes";
 import { TIPOS_CUENTA } from "@/dominio/retiros";
 import { capacidadSala } from "@/dominio/planes/limites";
 import { contextoConAcademia, contextoCreador } from "@/componentes/creador/contexto";
@@ -17,6 +16,7 @@ import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { avisar } from "@/servicios/correo";
 import { subirImagen } from "@/servicios/imagenes";
+import { borrarFotos, leerFormularioRedes } from "@/servicios/perfil-publico";
 
 // ---------------------------------------------------------------------------
 // Utilidades
@@ -129,12 +129,6 @@ export async function guardarMarca(fd: FormData) {
   const tema = leerEstilo(fd);
   if (!tema.primario) fallar(ruta, "Elegí un color principal");
 
-  const escritas = { instagram: String(fd.get("instagram") ?? "").trim(), whatsapp: String(fd.get("whatsapp") ?? "").trim(), sitio: String(fd.get("sitio") ?? "").trim() };
-  const redes = normalizarRedes(escritas);
-  if (escritas.instagram && !redes.instagram) fallar(ruta, "Revisá el usuario de Instagram");
-  if (escritas.whatsapp && !redes.whatsapp) fallar(ruta, "Escribí el WhatsApp con código de país. Ejemplo: +598 99 123 456");
-  if (escritas.sitio && !redes.sitio) fallar(ruta, "El sitio web debe comenzar con https://");
-
   const fotos: { logo_url?: string; portada_url?: string } = {};
   for (const [campo, columna, medida] of [["logo", "logo_url", { ancho: 480, alto: 480, entera: true }], ["portada", "portada_url", { ancho: 1600, alto: 640 }]] as const) {
     const archivo = fd.get(campo);
@@ -143,10 +137,26 @@ export async function guardarMarca(fd: FormData) {
     if (!url) fallar(ruta, "No pudimos guardar la foto. Usá JPG, PNG o WebP de hasta 5 MB.");
     fotos[columna] = url;
   }
-  const { error } = await supabase.from("academias").update({ tema, redes, descripcion: d.descripcion, ...fotos }).eq("id", academia.id).select("id").single();
+  const { error } = await supabase.from("academias").update({ tema, descripcion: d.descripcion, ...fotos }).eq("id", academia.id).select("id").single();
   if (error) fallar(ruta, traducirError(error.message));
   revalidatePath("/", "layout");
   redirect(`${ruta}?ok=${encodeURIComponent("Estilo guardado. Ya se ve en tu vitrina.")}`);
+}
+
+export async function guardarRedesAcademia(fd: FormData) {
+  const { supabase, academia } = await contextoConAcademia(String(fd.get("academia_id") ?? ""));
+  if (academia.id !== fd.get("academia_id")) redirect("/panel");
+  const ruta = `/panel/academia/${academia.id}/redes`;
+  if (academia.rol !== "propietario") fallar(ruta, "Solo quien es propietario de la academia puede cambiar sus redes y su local");
+  const { data: antes, error: sinColumna } = await supabase.from("academias").select("local_fisico").eq("id", academia.id).single();
+  if (sinColumna) fallar(ruta, "Todavía no se puede guardar. Volvé a intentarlo en unos minutos.");
+  const r = await leerFormularioRedes(supabase, academia.id, fd, antes.local_fisico);
+  if ("error" in r) fallar(ruta, r.error);
+  const { error } = await supabase.from("academias").update({ redes: r.redes, local_fisico: r.local }).eq("id", academia.id).select("id").single();
+  if (error) fallar(ruta, traducirError(error.message));
+  await borrarFotos(supabase, academia.id, r.sobrantes);
+  revalidatePath("/", "layout");
+  redirect(`${ruta}?ok=${encodeURIComponent("Guardado. Ya se ve en tu vitrina.")}`);
 }
 
 // ---------------------------------------------------------------------------

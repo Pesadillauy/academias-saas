@@ -7,10 +7,10 @@ import Link from "next/link";
 export default async function Edicion({searchParams}:PageProps<"/perfil/editar">){
  const db=await crearClienteServidor(),{data:{user}}=await db.auth.getUser();
  if(!user)redirect("/ingresar?siguiente=/perfil/editar");
- const {data:p}=await db.from("perfiles").select("nombre,usuario,bio,ciudad,oficio,especialidades,experiencia,sitio_perfil,texto_sitio").eq("id",user.id).single();
+ const {data:p}=await db.from("perfiles").select("nombre,usuario,bio,ciudad,oficio,especialidades,experiencia").eq("id",user.id).single();
  const err=String((await searchParams).error||"");
- const errores:Record<string,string>={foto:"Revisá las fotos. Usá JPG, PNG o WebP.",enlace:"El enlace debe comenzar con https://",ocupado:"El usuario ya está ocupado.",usuario:"Usá de 3 a 30 letras, números, puntos o guiones bajos."};
- return <section className="vista"><Link href="/perfil">‹ Mi perfil</Link><h1 className="my-5">Editar perfil</h1><Link className="panel-link" href="/perfil/editar/estilo">Colores y estilo de tu perfil</Link>
+ const errores:Record<string,string>={foto:"Revisá las fotos. Usá JPG, PNG o WebP.",ocupado:"El usuario ya está ocupado.",usuario:"Usá de 3 a 30 letras, números, puntos o guiones bajos."};
+ return <section className="vista"><Link href="/perfil">‹ Mi perfil</Link><h1 className="my-5">Editar perfil</h1><Link className="panel-link" href="/perfil/editar/estilo">Colores y estilo de tu perfil</Link><Link className="panel-link" href="/perfil/editar/redes">Tus redes, tu página y tu local</Link>
  {!p?<p>La edición aún no está disponible. Volvé a intentarlo en unos minutos.</p>:<form action={editarPerfil} className="redForm">
  {err&&<p role="alert">{errores[err]||"No se pudieron guardar los cambios."}</p>}
  <FotosPerfil/>
@@ -22,8 +22,6 @@ export default async function Edicion({searchParams}:PageProps<"/perfil/editar">
  <label>Especialidades<input name="especialidades" maxLength={150} defaultValue={p.especialidades||""}/></label>
  <label>Ciudad<input name="ciudad" maxLength={70} defaultValue={p.ciudad||""}/></label>
  <label>Años de experiencia<input name="experiencia" type="number" min={0} max={90} defaultValue={p.experiencia??""}/></label>
- <label>Enlace profesional<input type="url" placeholder="https://" name="sitio" defaultValue={p.sitio_perfil||""}/></label>
- <label>Texto del enlace<input maxLength={48} name="etiqueta" defaultValue={p.texto_sitio||""}/></label>
  <BotonEnvio textoCargando="Guardando…">Guardar perfil</BotonEnvio></form>}</section>
 }
 
