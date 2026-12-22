@@ -1,4 +1,5 @@
 "use server";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { VERSION_ACEPTACION } from "@/lib/aceptacion";
 import { destinoSeguro } from "@/lib/destino";
@@ -19,5 +20,7 @@ export async function aceptarLegales(_: EstadoAceptar, f: FormData): Promise<Est
   });
   if (error) return { falta: "error" };
   if (data !== "listo") return { falta: data as "edad" | "tutor" | "chico" };
+  // El navegador ya tiene guardado que el inicio lleva a /aceptar: sin borrarlo, vuelve a esta pantalla.
+  revalidatePath("/", "layout");
   redirect(await trasIngresar(db, siguiente));
 }
