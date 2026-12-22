@@ -27,7 +27,7 @@ for (const archivo of fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort
   const [version, ...resto] = archivo.replace(/\.sql$/, "").split("_");
   if (hechas.has(version)) continue;
   console.log(`[migrar] Aplicando ${archivo}…`);
-  const sql = fs.readFileSync(path.join(dir, archivo), "utf8");
+  const sql = fs.readFileSync(path.join(dir, archivo), "utf8").replace(/^\uFEFF/, "");
   try {
     await cliente.query("begin");
     await cliente.query(sql);

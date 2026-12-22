@@ -31,9 +31,9 @@ export async function Sugerencias(){
     <Link className="panel-link" href="/planes">Planes y membresías</Link><a className="block mt-2 text-xs underline" target="_blank" rel="noreferrer" href="https://www.exchangerate-api.com">Cambio de referencia · ExchangeRate-API</a>
   </section>
 }
-export function Practicas(){
+export function Practicas({cuenta}:{cuenta?:string}){
   return <div className="practicas">{[["historia","Historia",""],["desafio","Desafío","barberia-1"],["tomas","Tomas","colorimetria"],["guardados","Guardados","unas"],["agenda","Agenda","estetica"]].map(([k,t,p])=>
-    <Link key={k} href={"/taller?abrir="+k}><span style={p?{backgroundImage:"url("+conBase(p==="barberia-1"?"/landing/cursos/barberia-1.jpg":"/landing/rubros/"+p+".jpg")+")"}:{}}>{p?"":"+"}</span>{t}</Link>)}</div>
+    <Link key={k} href={cuenta&&k==="historia"?"/historias?crear=1":cuenta&&k==="tomas"?"/historias?tipo=toma":cuenta&&k==="guardados"?"/perfil/"+cuenta+"?vista=guardados":"/taller?abrir="+k}><span style={p?{backgroundImage:"url("+conBase(p==="barberia-1"?"/landing/cursos/barberia-1.jpg":"/landing/rubros/"+p+".jpg")+")"}:{}}>{p?"":"+"}</span>{t}</Link>)}</div>
 }
 export function Muestra(){
   return <section className="muestra"><div className="linea"><h2>Prácticas de alumnos</h2><small>Ejemplos</small></div>
