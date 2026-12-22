@@ -15,7 +15,12 @@
 ## Marca
 - PulsoLook aplicada en toda la app (logo, paleta, splash, carga, cierre de vivo, promo de portada). Ver `docs/05-marca.md`.
 
+## Red social
+- Historias (24 h desde su aprobación) y tomas con editor, mensajes con permiso previo y verificación profesional. Necesitan `0009_publicaciones.sql`; sin esa migración el inicio y el muro siguen funcionando, pero `/historias` y `/mensajes` no.
+- Prueba SQL: `supabase/tests/flujo_red.sql`. Sin validar todavía con cuentas reales.
+
 ## Pendiente
+- Aplicar `0009_publicaciones.sql` en el Supabase de producción (no está confirmado).
 - Crear proyecto Supabase y aplicar `supabase/migrations/*` + `seed.sql`.
 - Probar en sandbox Mercado Pago / Stripe / Mux / Daily (adaptadores escritos, sin validar contra las APIs reales).
 - (hecho) Panel de admin: métricas, moderación de cursos, verificación/suspensión de academias y liquidaciones.

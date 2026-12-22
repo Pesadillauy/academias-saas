@@ -13,7 +13,7 @@ export default async function Inicio() {
       {!user&&<Presentacion/>}
       <Suspense fallback={<div className="retomar" aria-busy="true"/>}><Clases uid={user?.id}/></Suspense>
       <div className="linea"><h1>Tu <em>comunidad</em></h1><Link href="/taller">Taller de prueba</Link></div>
-      <Practicas/>
+      <Practicas cuenta={user?.id}/>
       {user?<Suspense fallback={<p>Buscando trabajos…</p>}><Muro sp={{}} compacto/></Suspense>:<Muestra/>}
     </div>
     <Suspense fallback={null}><Sugerencias/></Suspense>
