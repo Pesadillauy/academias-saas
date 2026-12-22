@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { borrarTrabajo, editarTrabajo, fijarTrabajo, guardar, gustar, seguir } from "@/acciones/interactuar";
-import { relacion } from "@/acciones/red";
+import { Denunciar } from "@/componentes/cuidado/Denunciar";
 import { BotonPista } from "@/componentes/red/Musica";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { Icono } from "@/componentes/ui/Icono";
@@ -19,6 +19,8 @@ export interface DatosComentario { id: string; autor: string; nombre: string; us
 export interface DatosTrabajo {
   id: string; autor: string; nombre: string; avatar: string | null; texto: string; hace: string; editado: boolean; fijado: boolean; fotos: string[];
   musica: string | null; lugar: string | null; rubro: { slug: string; nombre: string; corto: string; cursos: boolean } | null;
+  /** Lo que no está visible lo ve solo su autor. */
+  estado: "visible" | "revision" | "retirado";
   desafio: { id: string; titulo: string; gano: boolean } | null;
   /** Me gusta de otras personas, sin contar el propio. */
   gustos: number; meGusta: boolean; conocido: string | null; guardado: boolean; sigo: boolean; comentarios: DatosComentario[];
@@ -26,7 +28,6 @@ export interface DatosTrabajo {
   /** Qué sugerir al editar la receta. Solo en los trabajos propios. */
   guia: GuiaReceta | null;
 }
-const MOTIVOS = ["Acoso", "Discriminación", "Contenido sexual", "Spam o fraude", "Otro"];
 
 export function TarjetaTrabajo({ t, yo, prioridad, abierto, alBorrar }: { t: DatosTrabajo; yo: Yo; prioridad?: boolean; abierto?: boolean; alBorrar?: () => void }) {
   const previo = recordado(t.id);
@@ -96,9 +97,10 @@ export function TarjetaTrabajo({ t, yo, prioridad, abierto, alBorrar }: { t: Dat
               <button type="button" onClick={() => { cerrarMenu(); void cambiar(ponerFijado, !fijado, () => fijarTrabajo(t.id, !fijado)); }}>{fijado ? "Quitar de arriba en mi perfil" : "Fijar arriba en mi perfil"}</button>
               <button type="button" className="peligro" onClick={borrar}>Eliminar trabajo</button>
             </div>
-            : <form className="menu-caja" action={relacion}><input name="destino" type="hidden" value={t.autor} /><input name="trabajo" type="hidden" value={t.id} /><label>Motivo<select name="motivo">{MOTIVOS.map((m) => <option key={m}>{m}</option>)}</select></label><button name="accion" value="denunciar">Enviar denuncia</button></form>}
+            : <div className="menu-caja"><Denunciar tipo="trabajo" id={t.id} persona={{ id: t.autor, nombre: t.nombre }} /></div>}
         </details>
       </header>
+      {t.estado !== "visible" && <p className="solo-vos">{t.estado === "revision" ? "En revisión. Por ahora lo ves solo vos." : <>Lo retiramos y lo ves solo vos. El motivo está en <Link href="/ayuda/pedidos">Mis pedidos</Link>.</>}</p>}
       {t.desafio && <Link className="en-desafio" data-gano={t.desafio.gano || undefined} href={"/desafios/" + t.desafio.id}><Icono n="trofeo" t={16} />{t.desafio.gano ? "Ganó el desafío" : "Participa en"} «{t.desafio.titulo}»</Link>}
       <Fotos urls={t.fotos} alt={texto} prioridad={prioridad} alDobleToque={() => { if (!meGusta) void cambiar(ponerGusto, true, () => gustar(t.id, true)); }}>
         {t.musica && <BotonPista archivo={t.musica} />}

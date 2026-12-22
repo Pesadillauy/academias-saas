@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { relacion } from "@/acciones/red";
+import { Denunciar } from "@/componentes/cuidado/Denunciar";
 import { mensaje } from "@/acciones/social";
 import { ActivarAvisos } from "@/componentes/avisos/ActivarAvisos";
 import { Chat } from "@/componentes/mensajes/Chat";
@@ -76,7 +77,7 @@ async function Conversacion({ db, yo, con, error }: { db: Db; yo: string; con: s
         <details className="menu"><summary aria-label="Opciones"><Icono n="opciones" /></summary>
           <div className="menu-caja">
             {(entrada === "aceptado" || entrada === "rechazado") && <form action={mensaje}><input type="hidden" name="otro" value={con} /><button name="op" value={entrada === "aceptado" ? "rechazado" : "aceptado"}>{entrada === "aceptado" ? "No recibir más mensajes" : "Volver a recibir mensajes"}</button></form>}
-            <form action={relacion}><input type="hidden" name="destino" value={con} /><input type="hidden" name="motivo" value="Acoso en mensajes" /><button name="accion" value="denunciar">Denunciar acoso</button><button className="peligro" name="accion" value="bloquear">Bloquear</button></form>
+            <form action={relacion}><input type="hidden" name="destino" value={con} /><Denunciar texto="Denunciar mensajes" tipo="mensajes" id={con} persona={{ id: con, nombre }} /><button className="peligro" name="accion" value="bloquear">Bloquear</button></form>
           </div>
         </details>
       </header>

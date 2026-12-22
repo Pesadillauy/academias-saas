@@ -1,6 +1,7 @@
 export type DatosCorreo =
   | { tipo: "compra"; curso: string; monto: string; url: string }
   | { tipo: "entrega"; aprobada: boolean; practica: string; feedback: string | null; url: string }
+  | { tipo: "ayuda"; url: string }
   | { tipo: "fundador"; academia: string; hasta: string; url: string };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -13,6 +14,8 @@ function contenido(d: DatosCorreo): { asunto: string; titulo: string; parrafos: 
       return d.aprobada
         ? { asunto: `Aprobaron tu práctica: ${d.practica}`, titulo: "Práctica aprobada", parrafos: [d.practica, ...(d.feedback ? [`Tu docente escribió: ${d.feedback}`] : [])], boton: "Seguir el curso" }
         : { asunto: `Tu docente te pidió rehacer: ${d.practica}`, titulo: "Hay algo para mejorar", parrafos: [d.practica, ...(d.feedback ? [`Tu docente escribió: ${d.feedback}`] : []), "Cuando la tengas lista, subila de nuevo."], boton: "Volver a la práctica" };
+    case "ayuda":
+      return { asunto: "PulsoLook te escribió", titulo: "Tenés un mensaje de PulsoLook", parrafos: ["Entrá para leerlo y responder."], boton: "Ver el mensaje" };
     case "fundador":
       return { asunto: "Tu Founder Pass está activo", titulo: "Founder Pass activo", parrafos: [`${d.academia} no paga costo fijo hasta el ${d.hasta}.`, "El siguiente paso es crear tu primer curso y sus módulos."], boton: "Abrir mi panel" };
   }

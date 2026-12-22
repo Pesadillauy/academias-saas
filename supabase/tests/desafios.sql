@@ -117,7 +117,7 @@ do $$ begin
 end $$;
 
 -- Una denuncia sin resolver sobre el primero también espera; administración decide.
-insert into red_avisos (actor, destino, trabajo, motivo) values (pg_temp.id('b'), pg_temp.id('a'), pg_temp.t('1'), 'Otro');
+insert into red_avisos (actor, destino, tipo, elemento, motivo) values (pg_temp.id('b'), pg_temp.id('a'), 'trabajo', pg_temp.t('1'), 'Otro');
 update desafios set termina_en = now(), cierra_envios_en = now() where id = pg_temp.d(4);
 do $$ begin assert desafios_cerrar() = 0, 'cerró con una denuncia'; end $$;
 set local role authenticated;

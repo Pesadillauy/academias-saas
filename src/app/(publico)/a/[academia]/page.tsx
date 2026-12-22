@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache, type ReactNode } from "react";
 import { metadatosPublicos } from "@/lib/seo";
 import { GrillaCursos } from "@/componentes/catalogo/TarjetaCurso";
+import { Denunciar } from "@/componentes/cuidado/Denunciar";
 import { Instagram } from "@/componentes/perfil/Instagram";
 import { Local } from "@/componentes/perfil/Local";
 import { Redes } from "@/componentes/perfil/Redes";
@@ -110,6 +111,7 @@ export default async function Academia({ params }: PageProps<"/a/[academia]">) {
             <Instagram {...instagram} />
           </section>
         )}
+        <p className="mt-10 px-3 sm:px-6"><Denunciar className="enlace-denunciar" texto="Denunciar esta academia" tipo="academia" id={a.id} /></p>
       </div>
     </ProveedorTema>
   );
