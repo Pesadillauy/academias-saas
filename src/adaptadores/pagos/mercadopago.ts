@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { env } from "@/lib/env";
+import { cobrosDePrueba, env } from "@/lib/env";
 import { CUOTAS_MAXIMAS, type AdaptadorPagos, type EventoPago } from "./tipos";
 
 const API = "https://api.mercadopago.com";
@@ -47,7 +47,8 @@ export const pagosMercadoPago: AdaptadorPagos = {
       body: JSON.stringify({
         items: [{ id: item.ordenId, title: item.titulo, quantity: 1, unit_price: item.montoCentavos / 100, currency_id: item.moneda }],
         external_reference: item.ordenId,
-        payer: item.compradorEmail ? { email: item.compradorEmail } : undefined,
+        // Con credenciales de prueba el comprador también tiene que ser de prueba: no se manda el correo real.
+        payer: item.compradorEmail && !cobrosDePrueba ? { email: item.compradorEmail } : undefined,
         back_urls: { success: item.urlExito, failure: item.urlFallo, pending: item.urlExito },
         payment_methods: { installments: CUOTAS_MAXIMAS },
         auto_return: "approved",
