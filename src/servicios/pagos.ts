@@ -10,6 +10,7 @@ import { crearClienteAdmin } from "@/lib/supabase/admin";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { despacharAvisos } from "@/servicios/avisos";
 import { avisar } from "@/servicios/correo";
+import { normalizarVendedor } from "@/dominio/vendedor";
 import { procesarUnaVez } from "@/servicios/idempotencia";
 import { registroEventos } from "@/servicios/webhooks";
 
@@ -109,10 +110,11 @@ export async function procesarWebhookPagos(proveedor: ProveedorPago, req: Reques
 }
 
 async function avisarCompra(ordenId: string) {
-  const { data: o } = await crearClienteAdmin().from("ordenes").select("comprador_id, curso_id, moneda, monto_centavos, cursos(titulo)").eq("id", ordenId).single();
+  const { data: o } = await crearClienteAdmin().from("ordenes").select("comprador_id, curso_id, moneda, monto_centavos, cursos(titulo), academias(datos_vendedor)").eq("id", ordenId).single();
   if (!o) return;
   const curso = (o.cursos as unknown as { titulo: string } | null)?.titulo ?? "tu curso";
-  await avisar(o.comprador_id, `compra-${ordenId}`, { tipo: "compra", curso, monto: formatearMonto({ centavos: o.monto_centavos, moneda: o.moneda }), ruta: `/aula/${o.curso_id}` });
+  const v = normalizarVendedor((o.academias as unknown as { datos_vendedor: unknown } | null)?.datos_vendedor);
+  await avisar(o.comprador_id, `compra-${ordenId}`, { tipo: "compra", curso, monto: formatearMonto({ centavos: o.monto_centavos, moneda: o.moneda }), vende: v ? [v.razon, v.identificacion, v.domicilio, v.correo].join(", ") : undefined, ruta: `/aula/${o.curso_id}` });
 }
 
 async function avisarMentoria(ordenId: string) {

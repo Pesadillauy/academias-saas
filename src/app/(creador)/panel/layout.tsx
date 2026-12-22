@@ -16,6 +16,7 @@ const enlaces = [
   { href: "/guia-docente", texto: "Guía para enseñar" },
   { href: "/panel/academia/marca", texto: "Marca" },
   { href: "/panel/academia/redes", texto: "Redes y local" },
+  { href: "/panel/academia/vendedor", texto: "Datos de quien vende" },
 ];
 
 export default async function LayoutPanel({ children }: { children: ReactNode }) {

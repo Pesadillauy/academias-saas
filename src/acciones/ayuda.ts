@@ -39,6 +39,42 @@ export async function pedirAyuda(_: EstadoAyuda, f: FormData): Promise<EstadoAyu
   return { enviado: true };
 }
 
+export type EstadoArrepentimiento = { error?: string; recibido?: string };
+/** Botón de arrepentimiento: cancela sin pedir motivo. Con cuenta queda en Mis pedidos; sin cuenta, la constancia es la pantalla. */
+export async function arrepentirse(_: EstadoArrepentimiento, f: FormData): Promise<EstadoArrepentimiento> {
+  const db = await crearClienteServidor();
+  const { data: { user } } = await db.auth.getUser();
+  if (user) {
+    const orden = z.uuid().safeParse(f.get("orden"));
+    if (!orden.success) return { error: "Elegí la compra." };
+    // Una mentoría que todavía no pasó se cancela entera: libera el horario y le avisa al docente.
+    const { data: reserva } = await db.from("mentoria_reservas").select("id").eq("orden_id", orden.data).eq("alumno_id", user.id).maybeSingle();
+    if (reserva) {
+      const { error } = await db.rpc("mentoria_cancelar", { p_reserva: reserva.id, p_motivo: null });
+      if (!error) {
+        despacharAvisos();
+        revalidatePath("/mentorias", "layout");
+        redirect(`/mentorias/${reserva.id}?ok=${encodeURIComponent("Cancelada. Vamos a devolverte el dinero por el mismo medio de pago")}`);
+      }
+    }
+    const { data, error } = await db.rpc("ayuda_pedir", { p_tema: "devolucion", p_texto: "Me arrepentí de esta compra y la cancelo (Botón de arrepentimiento).", p_orden: orden.data, p_enlace: null });
+    if (error?.code === "23505") return { error: "Ya tenés un pedido abierto por esa compra. Seguilo en Mis pedidos." };
+    if (error) return { error: error.code === "PL001" ? MUCHOS() : "No pudimos enviarlo. Probá de nuevo." };
+    despacharAvisos();
+    revalidatePath("/ayuda", "layout");
+    redirect(`/ayuda/pedidos/${data}?ok=1`);
+  }
+  const correo = z.email().max(200).safeParse(String(f.get("correo") ?? "").trim()), texto = String(f.get("texto") ?? "").trim().slice(0, 1500);
+  if (!correo.success) return { error: "Revisá tu correo: te respondemos ahí." };
+  if (texto.length < 5) return { error: "Contanos qué compraste, así encontramos la compra." };
+  const recibido = new Date().toLocaleString("es-UY", { dateStyle: "short", timeStyle: "short", timeZone: "America/Montevideo" });
+  if (f.get("sitio")) return { recibido };
+  const { error } = await crearClienteAdmin().rpc("ayuda_pedir_sin_cuenta", { p_correo: correo.data, p_tema: "devolucion", p_texto: "Botón de arrepentimiento. " + texto, p_enlace: "" });
+  if (error) return { error: error.code === "PL001" ? "Ya recibimos varios pedidos con ese correo. Te vamos a responder ahí." : "No pudimos enviarlo. Probá de nuevo." };
+  despacharAvisos();
+  return { recibido };
+}
+
 export async function responderPedido(f: FormData) {
   const db = await crearClienteServidor();
   const { data: { user } } = await db.auth.getUser();

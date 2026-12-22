@@ -26,13 +26,10 @@ describe("permiso de imagen", () => {
 });
 
 describe("plazo de arrepentimiento", () => {
-  it("cuenta 5 días hábiles", () => {
-    // Martes 22: miércoles, jueves, viernes, lunes y martes 29.
-    expect(ultimoDiaArrepentimiento("2026-12-22T15:00:00Z").toISOString()).toBe("2026-12-30T02:59:59.999Z");
-    // Sábado: el lunes es el primero, vence el viernes.
-    expect(ultimoDiaArrepentimiento("2026-12-19T15:00:00Z").toISOString()).toBe("2026-12-26T02:59:59.999Z");
+  it("cuenta 10 días corridos hasta el final del último", () => {
+    expect(ultimoDiaArrepentimiento("2026-12-22T15:00:00Z").toISOString()).toBe("2027-01-02T02:59:59.999Z");
   });
   it("usa el día de Montevideo", () => {
-    expect(ultimoDiaArrepentimiento("2026-12-23T01:00:00Z").toISOString()).toBe("2026-12-30T02:59:59.999Z");
+    expect(ultimoDiaArrepentimiento("2026-12-23T01:00:00Z").toISOString()).toBe("2027-01-02T02:59:59.999Z");
   });
 });

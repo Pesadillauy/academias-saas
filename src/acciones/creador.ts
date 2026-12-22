@@ -10,6 +10,7 @@ import { estiloDeRubro, leerEstilo } from "@/dominio/estilo";
 import { leerFicha } from "@/dominio/ficha";
 import { TIPOS_CUENTA } from "@/dominio/retiros";
 import { slugificar } from "@/dominio/slug";
+import { normalizarVendedor } from "@/dominio/vendedor";
 import { capacidadSala } from "@/dominio/planes/limites";
 import { contextoConAcademia, contextoCreador } from "@/componentes/creador/contexto";
 import { env } from "@/lib/env";
@@ -148,6 +149,19 @@ export async function guardarRedesAcademia(fd: FormData) {
   await borrarFotos(supabase, academia.id, r.sobrantes);
   revalidatePath("/", "layout");
   redirect(`${ruta}?ok=${encodeURIComponent("Guardado. Ya se ve en tu vitrina.")}`);
+}
+
+export async function guardarVendedor(fd: FormData) {
+  const { supabase, academia } = await contextoConAcademia(String(fd.get("academia_id") ?? ""));
+  if (academia.id !== fd.get("academia_id")) redirect("/panel");
+  const ruta = `/panel/academia/${academia.id}/vendedor`;
+  if (academia.rol !== "propietario") fallar(ruta, "Solo quien es propietario de la academia puede cambiar estos datos");
+  const datos = normalizarVendedor(Object.fromEntries(fd));
+  if (!datos) fallar(ruta, "Revisá los datos: hacen falta los cuatro, con un correo válido");
+  const { error } = await supabase.from("academias").update({ datos_vendedor: datos }).eq("id", academia.id).select("id").single();
+  if (error) fallar(ruta, "No pudimos guardar los datos. Volvé a intentarlo en unos minutos.");
+  revalidatePath("/", "layout");
+  redirect(`${ruta}?ok=${encodeURIComponent("Guardado. Ya se ve en tus cursos y mentorías.")}`);
 }
 
 // ---------------------------------------------------------------------------

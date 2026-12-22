@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { COOKIE_GUSTOS, leerGustos, rubrosDe } from "@/dominio/gustos";
 import { idiomaActual } from "@/idiomas/idioma";
+import { faltaAceptar } from "@/lib/aceptacion";
 import { anotarInvitacion } from "@/lib/invitaciones";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
@@ -21,10 +22,11 @@ export async function faltaElegir(db: Awaited<ReturnType<typeof crearClienteServ
   return !!data && data.intereses_en === null;
 }
 
-/** Después de ingresar: anota quién invitó, en qué idioma escribirle y, si falta, primero elige sus intereses. No interrumpe a quien viene por un curso o a cambiar su clave. */
+/** Después de ingresar: anota quién invitó y en qué idioma escribirle. Si falta, primero acepta los textos legales y elige sus intereses. No interrumpe a quien viene por un curso o a cambiar su clave. */
 export async function trasIngresar(db: Awaited<ReturnType<typeof crearClienteServidor>>, siguiente: string): Promise<string> {
   const { data: { user } } = await db.auth.getUser();
   if (user) await Promise.all([anotarInvitacion(db, user), db.from("idiomas_perfil").upsert({ perfil_id: user.id, idioma: idiomaActual() })]);
+  if (user && !siguiente.startsWith("/clave-nueva") && (await faltaAceptar(db, user.id))) return `/aceptar?siguiente=${encodeURIComponent(siguiente)}`;
   if (/^\/(a|aula|checkout|clave-nueva|intereses|panel|admin)(\/|\?|$)/.test(siguiente)) return siguiente;
   return user && (await faltaElegir(db, user.id)) ? `/intereses?siguiente=${encodeURIComponent(siguiente)}` : siguiente;
 }

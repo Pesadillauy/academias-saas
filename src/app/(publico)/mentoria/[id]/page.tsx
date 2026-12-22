@@ -6,6 +6,7 @@ import { reservarMentoria } from "@/acciones/mentoria";
 import { CUOTAS_MAXIMAS, proveedorParaMoneda } from "@/adaptadores/pagos";
 import { Avisos } from "@/componentes/creador/Avisos";
 import { BotonEnvio } from "@/componentes/creador/BotonEnvio";
+import { QuienVende } from "@/componentes/curso/QuienVende";
 import { ElegirHorario } from "@/componentes/mentoria/ElegirHorario";
 import "@/componentes/mentoria/mentoria.css";
 import { Avatar } from "@/componentes/ui/Avatar";
@@ -54,7 +55,7 @@ export default async function Mentoria({ params, searchParams }: PageProps<"/men
               <li key={t} className="flex gap-3"><b className="w-5 flex-none text-secundario">{i + 1}</b><span>{t}</span></li>
             ))}
           </ol>
-          <p className="text-sm text-suave">Podés cambiar el horario o cancelar con devolución hasta 24 horas antes. Si el docente cancela o no entra, elegís otro horario o recuperás tu dinero.</p>
+          <p className="text-sm text-suave">Podés cambiar el horario hasta 24 horas antes, y arrepentirte y cancelar con devolución total hasta que empiece. Si el docente cancela o no entra, elegís otro horario o recuperás tu dinero.</p>
         </div>
 
         <Tarjeta className="min-w-0 self-start p-5">
@@ -77,6 +78,7 @@ export default async function Mentoria({ params, searchParams }: PageProps<"/men
                 </form>
               )}
           </div>
+          <div className="mt-3"><QuienVende datos={o.academias!.datos_vendedor} academia={o.academias!.nombre} /></div>
           {cobrosDePrueba && <p className="mt-3 text-sm font-medium">Modo de prueba: no se cobra dinero real.</p>}
         </Tarjeta>
       </div>

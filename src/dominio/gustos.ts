@@ -3,6 +3,8 @@
  * Con cuenta los puntos viven en la base (0017_gustos.sql); sin cuenta, en una cookie del navegador.
  */
 export const COOKIE_GUSTOS = "pulso_gustos";
+/** Sin cuenta, si aceptó que se recuerden: "si" o "no". Sin respuesta no se guarda nada. */
+export const COOKIE_PERMISO_GUSTOS = "pulso_permiso_gustos";
 /** Uno de cada tantos lugares es de otro rubro, para descubrir. Igual que trabajos_para_mi en la base. */
 export const CADA = 5;
 const MAX_RUBROS = 8, MAX_PUNTOS = 50;

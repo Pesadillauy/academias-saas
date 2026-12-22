@@ -1,6 +1,6 @@
 import { enPortugues } from "@/idiomas/idioma";
 export type DatosCorreo =
-  | { tipo: "compra"; curso: string; monto: string; url: string }
+  | { tipo: "compra"; curso: string; monto: string; /** Nombre, RUT, domicilio y correo de quien vende. */ vende?: string; url: string }
   | { tipo: "mentoria"; para: "alumno" | "docente"; confirmada: boolean; con: string; cuando: string; url: string }
   | { tipo: "entrega"; aprobada: boolean; practica: string; feedback: string | null; url: string }
   | { tipo: "pedido"; que: "pagado" | "enviado" | "devolucion" | "reembolsado"; para: "comprador" | "vendedor"; numero: number; tienda: string; vende: string; items: string[]; total: string; seguimiento: string | null; motivo: string | null; url: string }
@@ -9,14 +9,17 @@ export type DatosCorreo =
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+/** Hay que informarlo por escrito: si no, el plazo no corre (Ley 17.250, artículo 16). */
+const DERECHO = () => "Tenés 10 días corridos desde la compra para arrepentirte y recuperar tu dinero, con el Botón de arrepentimiento que está al pie de la página. Si ya usaste una parte, esa parte se puede descontar.";
+
 function contenido(d: DatosCorreo): { asunto: string; titulo: string; parrafos: string[]; boton: string } {
   switch (d.tipo) {
     case "compra":
-      return { asunto: `Ya tenés acceso a ${d.curso}`, titulo: "Tu compra está confirmada", parrafos: [`Curso: ${d.curso}`, `Total: ${d.monto}`, "Podés empezar cuando quieras."], boton: "Ir al curso" };
+      return { asunto: `Ya tenés acceso a ${d.curso}`, titulo: "Tu compra está confirmada", parrafos: [`Curso: ${d.curso}`, `Total: ${d.monto}`, "Podés empezar cuando quieras.", ...(d.vende ? [`Vende: ${d.vende}`] : []), DERECHO()], boton: "Ir al curso" };
     case "mentoria":
       if (!d.confirmada) return { asunto: `Elegí otro horario para tu mentoría con ${d.con}`, titulo: "Tu pago está confirmado", parrafos: ["El horario que habías elegido se ocupó antes de que entrara el pago.", "Elegí otro o pedí la devolución de tu dinero."], boton: "Elegir horario" };
       return d.para === "alumno"
-        ? { asunto: `Tu mentoría con ${d.con} está confirmada`, titulo: "Mentoría confirmada", parrafos: [`Con ${d.con}`, d.cuando, "Subí fotos o un video de tu trabajo antes de la videollamada, así lo ven juntos."], boton: "Mandar mi trabajo" }
+        ? { asunto: `Tu mentoría con ${d.con} está confirmada`, titulo: "Mentoría confirmada", parrafos: [`Con ${d.con}`, d.cuando, "Subí fotos o un video de tu trabajo antes de la videollamada, así lo ven juntos.", DERECHO()], boton: "Mandar mi trabajo" }
         : { asunto: `${d.con} reservó una mentoría con vos`, titulo: "Nueva mentoría", parrafos: [`Con ${d.con}`, d.cuando], boton: "Ver la reserva" };
     case "entrega":
       return d.aprobada

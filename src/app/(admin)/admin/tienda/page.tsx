@@ -129,7 +129,7 @@ export default async function TiendaAdmin({ searchParams }: PageProps<"/admin/ti
       <Tarjeta className="mb-4 p-5">
         <form action={cambiarCompraDirecta} className="tienda space-y-4">
           <div className="opciones-entrega">{MODOS.map(([v, t, d]) => <label key={v}><input type="radio" name="modo" value={v} defaultChecked={reglas.compra_directa === v} disabled={v === "abierta" && cobrosDePrueba} /><span><strong>{t}</strong>{d}</span></label>)}</div>
-          {!adaptadorCobros().listo && <p className="text-sm text-suave">Falta cargar en Railway los datos de la aplicación de Mercado Pago. Los pasos están en docs/11-tienda-cobros.md.</p>}
+          {!adaptadorCobros().listo && <p className="text-sm text-suave">Falta cargar en Railway los datos de la aplicación de Mercado Pago. Los pasos están en docs/12-tienda-cobros.md.</p>}
           {cobrosDePrueba && <p className="text-sm text-suave">Mercado Pago está en modo de prueba, por eso todavía no se puede abrir.</p>}
           <BotonEnvio>Guardar</BotonEnvio>
         </form>
