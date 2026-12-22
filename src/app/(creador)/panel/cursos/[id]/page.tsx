@@ -163,7 +163,7 @@ export default async function EditarCurso({
                   <Campo etiqueta="Título"><Input name="titulo" required maxLength={120} defaultValue={m.titulo} /></Campo>
                   <Campo etiqueta="Descripción"><Input name="descripcion" maxLength={2000} defaultValue={m.descripcion ?? ""} /></Campo>
                   <Campo etiqueta="Contenido"><AreaTexto name="contenido_md" defaultValue={m.contenido_md ?? ""} /></Campo>
-                  <Campo etiqueta="URL de un video nuevo (opcional)" ayuda="Si lo dejás vacío, se mantiene el video actual."><Input name="video_url" type="url" placeholder="https://…/clase-1.mp4" /></Campo>
+                  <Campo etiqueta="URL de un video nuevo (opcional)" ayuda="Pegá un enlace de YouTube, de Vimeo o de un archivo .mp4. Si lo dejás vacío, se mantiene el video actual."><Input name="video_url" type="url" placeholder="https://youtu.be/…" /></Campo>
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="es_vista_previa" defaultChecked={m.es_vista_previa} /> Vista previa gratis (se ve sin comprar)</label>
                   <BotonEnvio>Guardar módulo</BotonEnvio>
                 </form>
@@ -261,8 +261,8 @@ export default async function EditarCurso({
               <Campo etiqueta="Descripción">
                 <Input name="descripcion" maxLength={2000} />
               </Campo>
-              <Campo etiqueta="URL del video" ayuda={subidas ? "Pegá un link a un .mp4 o dejalo vacío: después de agregar el módulo podés subir el archivo." : "Pegá un link a un .mp4."}>
-                <Input name="video_url" type="url" placeholder="https://…/clase-1.mp4" />
+              <Campo etiqueta="URL del video" ayuda={subidas ? "Pegá un enlace de YouTube, de Vimeo o de un archivo .mp4, o dejalo vacío: después de agregar el módulo podés subir el archivo." : "Pegá un enlace de YouTube, de Vimeo o de un archivo .mp4. En YouTube, subilo como “No listado”."}>
+                <Input name="video_url" type="url" placeholder="https://youtu.be/…" />
               </Campo>
               <Campo etiqueta="Contenido (Markdown)">
                 <AreaTexto name="contenido_md" placeholder="Notas, materiales, pasos…" />

@@ -10,6 +10,10 @@
 - Cuotas: hasta 12 en compras únicas por Mercado Pago; el interés lo paga quien compra. Falta conectar la cuenta real (`docs/06-lanzamiento.md`, sección 7).
 - Billetera del docente (`/panel/ingresos`) y retiros en `/admin/liquidaciones`: cuentas de cobro verificadas, mínimo, frecuencia por plan, liquidación en lote y comprobantes. Requiere la migración `0010`.
 
+## Página para sumar docentes
+- `/fundadores` es la presentación que se manda a docentes y academias: videos, pantallas reales (`public/ensenar/`), cómo funciona y en qué estamos. El aviso de cobros en prueba se va solo con `cobrosDePrueba`.
+- Los módulos aceptan enlaces de YouTube y Vimeo además de `.mp4` (`dominio/video-enlace.ts`). Son para arrancar: cualquiera con el enlace los puede ver, así que los cursos pagos necesitan Mux.
+
 ## Modo demo
 `PROVEEDOR_PAGOS=demo`, `PROVEEDOR_VIDEO=demo`, `PROVEEDOR_VIVO=demo`: pasarela simulada en `/checkout/demo`, video de muestra y salas Jitsi públicas. Las cuentas `@demo.com` tienen una clave al azar desde el 2026-12-22. Para entrar con ellas, cargar `DEMO_CLAVE` en Railway y publicar; nunca escribirla en el repo.
 
