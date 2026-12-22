@@ -13,6 +13,7 @@ import {Redes} from "@/componentes/perfil/Redes";
 import {normalizarLocal} from "@/dominio/ficha-local";
 import {enlacesRedes,vitrinaInstagram} from "@/dominio/redes";
 import {Avatar} from "@/componentes/ui/Avatar";
+import {DesafiosGanados} from "@/componentes/desafios/DesafioInicio";
 import {Destacadas} from "@/componentes/red/Historias";
 import {Muro} from "@/componentes/comun/Muro";
 import {CuadriculaTomas,CuadriculaTrabajos} from "@/componentes/comun/CuadriculaPerfil";
@@ -51,6 +52,7 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  <p>{[p.oficio,p.especialidades,p.ciudad,p.pais,p.experiencia!=null?p.experiencia+" años de experiencia":""].filter(Boolean).join(" · ")}</p>
  {p.bio&&<p>{p.bio}</p>}
  {lugares?.some(l=>l.academias)&&<ul className="perfil-lugares" aria-label="Academias">{lugares.map(({academias:a})=>a&&<li key={a.slug}><Link href={"/a/"+a.slug}><Avatar nombre={a.nombre} foto={foto(a.logo_url)}/>{a.nombre}</Link></li>)}</ul>}
+ <DesafiosGanados db={db} persona={p.id}/>
  <Redes enlaces={enlaces} verLocal={local&&ruta+"?vista=local"}/>
  <div className="perfil-cuentas">{secciones.includes("trabajos")&&<Link href={ruta+"?vista=trabajos"}><b>{trabajos.count??0}</b>trabajos</Link>}<Link href={ruta+"?vista=seguidores"}><b>{seguidores.count??0}</b>seguidores</Link><Link href={ruta+"?vista=seguidos"}><b>{seguidos.count??0}</b>seguidos</Link></div>
  {mio?<div className="perfil-acciones"><Link href="/perfil/editar">Editar perfil</Link><Link href="/perfil/editar/estilo">Cambiar estilo</Link><Link href="/perfil/editar/redes">Redes y local</Link><Link href={ruta+"?vista=guardados"}>Guardados</Link></div>:<form action={relacion} className="perfil-acciones">

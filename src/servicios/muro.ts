@@ -9,6 +9,13 @@ import { firmarFotos, SELECT_TRABAJO, type Trabajo } from "@/lib/trabajos";
 export interface FiltroMuro { tag?: string; rubro?: string; siguiendo?: boolean; perfil?: string; guardados?: boolean; trabajo?: string }
 export interface PaginaMuro { trabajos: DatosTrabajo[]; hayMas: boolean; error: boolean }
 
+interface EnDesafio { trabajo: string; puesto: number | null; votos: number | null; desafios: { id: string; titulo: string; estado: string } | null }
+/** Mientras dura se muestra que participa; después, solo si ganó. */
+function enDesafio(p?: EnDesafio): DatosTrabajo["desafio"] {
+  const gano = p?.puesto === 1 && !!p.votos;
+  return p?.desafios && (gano || p.desafios.estado === "programado") ? { id: p.desafios.id, titulo: p.desafios.titulo, gano } : null;
+}
+
 const POR_PAGINA = 10;
 const NADIE = ["00000000-0000-0000-0000-000000000000"];
 
@@ -43,9 +50,10 @@ export async function paginaMuro(db: SupabaseClient, yo: string, f: FiltroMuro, 
   const lista = ordenados.slice(0, POR_PAGINA);
 
   // Rubros con cursos publicados: desde cada trabajo se llega a aprender esa técnica.
-  const [fotos, { data: cursos }] = await Promise.all([
+  const [fotos, { data: cursos }, { data: desafios }] = await Promise.all([
     firmarFotos(db, lista),
     db.from("cursos").select("rubro_id").eq("estado", "publicado").in("rubro_id", lista.flatMap((t) => t.rubro_id ?? [])),
+    db.from("desafio_participaciones").select("trabajo,puesto,votos,desafios(id,titulo,estado)").in("trabajo", lista.map((t) => t.id)).eq("descalificada", false).returns<EnDesafio[]>(),
   ]);
   const conCursos = new Set((cursos ?? []).map((c) => c.rubro_id));
   const ahora = Date.now();
@@ -59,6 +67,7 @@ export async function paginaMuro(db: SupabaseClient, yo: string, f: FiltroMuro, 
         id: t.id, autor: t.autor, nombre: t.perfiles.nombre || "Miembro", avatar: t.perfiles.avatar_url, texto: t.texto,
         hace: haceCuanto(t.creado, ahora), editado: !!t.editado, fijado: !!t.fijado, fotos: fotos[t.id], musica: t.musica, lugar: t.lugar,
         rubro: suRubro ? { slug: suRubro.slug, nombre: suRubro.nombre, corto: suRubro.nombre_corto || suRubro.nombre, cursos: conCursos.has(suRubro.id) } : null,
+        desafio: enDesafio(desafios?.find((p) => p.trabajo === t.id)),
         gustos: otros.length, meGusta: otros.length < t.aplausos.length, conocido: (otros.find((a) => sigo.has(a.autor)) ?? otros[0])?.perfiles?.nombre || null,
         guardado: guardados.includes(t.id), sigo: sigo.has(t.autor),
         comentarios: t.respuestas.map((r) => ({ id: r.id, autor: r.autor, nombre: r.perfiles.nombre || "Miembro", usuario: r.perfiles.usuario ?? null, avatar: r.perfiles.avatar_url, texto: r.texto, padre: r.padre, hace: haceCuanto(r.creado, ahora) })),

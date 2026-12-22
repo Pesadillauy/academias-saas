@@ -25,6 +25,7 @@ export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendien
     case "comentario": return { ...conTexto("comentó tu trabajo"), ...deTrabajo };
     case "respuesta": return { ...conTexto("respondió tu comentario"), ...deTrabajo };
     case "mencion": return { ...conTexto("te mencionó"), ...deTrabajo };
+    case "desafio": return { titulo: "¡Ganaste el desafío!", cuerpo: "Tu trabajo fue el más votado.", ...deTrabajo };
     case "gusta": return { titulo: "PulsoLook", cuerpo: `A ${quien} le gusta tu trabajo`, ...deTrabajo };
     case "reaccion": return { titulo: "PulsoLook", cuerpo: `${quien} reaccionó ${texto ?? ""} a tu historia`.replace("  ", " "), ruta: "/actividad", tema: "reaccion-" + actor };
     case "seguidor": return { titulo: "PulsoLook", cuerpo: `${quien} empezó a seguirte`, ruta: "/perfil/" + actor, tema: "seguidor-" + actor };

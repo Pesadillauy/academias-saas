@@ -1,8 +1,9 @@
 import Link from "next/link";
+import { DesafioInicio } from "@/componentes/desafios/DesafioInicio";
+import { Clase } from "@/componentes/inicio/Clase";
 import { Icono } from "@/componentes/ui/Icono";
 import { formatearMonto } from "@/dominio/dinero";
 import { buscarCursos } from "@/lib/catalogo";
-import { conBase } from "@/lib/rutas";
 import { faltaElegir } from "@/lib/gustos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 import { pendientesAdmin } from "@/servicios/pendientes";
@@ -28,6 +29,7 @@ export async function TuDia({ uid }: { uid: string }) {
       {admin && <Administrar db={db} />}
       {academias.length > 0 && <Ensenar db={db} academia={academias[0]} />}
       <Aprender db={db} uid={uid} sugerir={!admin && !academias.length} />
+      <DesafioInicio db={db} uid={uid} />
     </section>
   );
 }
@@ -100,14 +102,5 @@ async function Aprender({ db, uid, sugerir }: { db: Db; uid: string; sugerir: bo
         {rehacer && <Fila href={`/aula/${rehacer.modulos.curso_id}/${rehacer.modulo_id}`} titulo={`Devolución en ${rehacer.modulos.titulo}`} valor="Rehacer" />}
       </div>}
     </>
-  );
-}
-
-function Clase({ href, foto, titulo, detalle, avance, accion }: { href: string; foto?: string | null; titulo: string; detalle: string; avance?: number; accion: string }) {
-  return (
-    <Link className="clase" href={href} style={foto ? { backgroundImage: `linear-gradient(transparent 25%,#0b0c0ee8 82%),url(${JSON.stringify(conBase(foto))})` } : undefined}>
-      <span><strong>{titulo}</strong><small>{detalle}</small>{avance !== undefined && <i><b style={{ width: `${avance * 100}%` }} /></i>}</span>
-      <em>{accion}</em>
-    </Link>
   );
 }
