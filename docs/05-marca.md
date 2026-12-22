@@ -20,7 +20,7 @@ Prohibido: ondas de electrocardiograma, brillos exagerados y pinceles de pintura
 - `Splash`: primera apertura de cada pestaña (`layout.tsx`).
 - `Carga`: `app/loading.tsx`.
 - `CierreVivo`: sala del alumno cuando la clase termina. Si la clase se graba, muestra el procesamiento y después "Ver replay"; si no se graba, solo la salida.
-- `Presentacion`: promo de la portada para quien no ingresó. El video (`public/marca/promo.mp4`) omite las escenas con academias y cifras de ejemplo.
+- `Presentacion`: promo de la portada para quien no ingresó. El video (`public/marca/promo.mp4`) omite las escenas con academias y cifras de ejemplo. En portugués se ve `promo-pt.mp4`, que se rehace con `marca/fuente/portada-pt.mjs`.
 
 Las animaciones respetan `prefers-reduced-motion`. 
 
