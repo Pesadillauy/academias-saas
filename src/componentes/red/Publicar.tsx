@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { limiteVideo, prepararVideo, publicarMedio, publicarTrabajo, type Resultado } from "@/acciones/publicar";
 import { achicarFoto, subirVideo } from "@/componentes/red/archivos";
+import { Camara } from "@/componentes/red/Camara";
 import { SelectorMusica } from "@/componentes/red/Musica";
 import { Avatar } from "@/componentes/ui/Avatar";
 import { Icono } from "@/componentes/ui/Icono";
@@ -40,6 +41,8 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
   const [error, setError] = useState("");
   const [listo, setListo] = useState("");
   const [encima, setEncima] = useState(false);
+  /** "directa": se abrió sin pasar por el editor, así que al cerrarla se cierra todo. */
+  const [camara, setCamara] = useState<"" | "directa" | "editor">("");
   const [lugares, setLugares] = useState<string[]>([]);
 
   const cambiar = (k: keyof typeof VACIO) => (v: string) => setD((x) => ({ ...x, [k]: v }));
@@ -48,10 +51,13 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
   const conExtras = formato !== "trabajo" || extras;
 
   useEffect(() => () => { if (vista) URL.revokeObjectURL(vista); }, [vista]);
+  const conArchivo = useRef(false);
+  useEffect(() => { conArchivo.current = !!archivo; }, [archivo]);
   useEffect(() => {
     if (!abrir || dialogo.current?.open) return;
     setFormato(abrir === "historia" || abrir === "toma" ? abrir : "trabajo");
     dialogo.current?.showModal();
+    if (abrir === "historia" && !conArchivo.current) setCamara("directa");
   }, [abrir]);
   useEffect(() => {
     if (panel !== "lugar" || d.lugar.trim().length < 2) return;
@@ -70,9 +76,21 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
     setError("");
     setListo("");
     dialogo.current?.showModal();
-    if (elegir && !archivo) selector.current?.click();
+    if (!elegir || archivo) return;
+    if (f === "historia") setCamara("directa");
+    else selector.current?.click();
+  }
+  function cerrarCamara() {
+    if (camara === "directa") dialogo.current?.close();
+    else setCamara("");
+  }
+  function otra() {
+    limpiar();
+    setListo("");
+    if (formato === "historia") setCamara("directa");
   }
   function alCerrar() {
+    setCamara("");
     if (abrir) router.replace(path, { scroll: false });
     if (listo) { setListo(""); limpiar(); }
   }
@@ -82,6 +100,7 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
 
   async function recibir(f?: File | null) {
     if (!f) return;
+    setCamara("");
     setError("");
     setEstado("abriendo");
     try {
@@ -109,6 +128,7 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
     setError("");
     // La foto no sirve para una toma ni el video para un trabajo.
     if ((f === "toma" && archivo && !video) || (f === "trabajo" && video)) { setArchivo(null); setVista(""); }
+    if (f === "historia" && !archivo) setCamara("editor");
   }
 
   async function enviar(e: React.FormEvent) {
@@ -159,7 +179,7 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
             <div className="editor-listo" role="status">
               {vista && (video ? <video src={vista} muted playsInline /> : <img src={vista} alt="" />)}
               <p>{listo}</p>
-              <div><button type="button" className="boton" onClick={() => dialogo.current?.close()}>Ver la comunidad</button><button type="button" className="boton-2" onClick={() => { limpiar(); setListo(""); }}>Publicar otra</button></div>
+              <div><button type="button" className="boton" onClick={() => dialogo.current?.close()}>Ver la comunidad</button><button type="button" className="boton-2" onClick={otra}>Publicar otra</button></div>
             </div>
           ) : (
             <form onSubmit={enviar}>
@@ -177,8 +197,8 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
                   {vista && (video
                     ? <video key={vista} src={vista} autoPlay loop muted playsInline />
                     : <img src={vista} alt="Vista previa" />)}
-                  {vista ? <span className="cambiar">Cambiar</span> : (
-                    <span className="elegir"><Icono n={formato === "toma" ? "video" : "foto"} t={34} /><strong>{estado === "abriendo" ? "Abriendo…" : formato === "toma" ? "Elegí un video" : formato === "historia" ? "Elegí una foto o un video" : "Elegí una foto"}</strong><small>Desde tu galería o tu cámara</small></span>
+                  {!vista && (
+                    <span className="elegir"><Icono n={formato === "toma" ? "video" : "foto"} t={34} /><strong>{estado === "abriendo" ? "Abriendo…" : formato === "toma" ? "Elegí un video" : formato === "historia" ? "Elegí una foto o un video" : "Elegí una foto"}</strong><small>Tocá para abrir tu galería</small></span>
                   )}
                   {vista && conExtras && (pista || d.lugar || (formato !== "trabajo" && (d.texto || d.enlace))) && (
                     <span className="encimado">
@@ -189,6 +209,10 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
                     </span>
                   )}
                 </label>
+                <div className="origen">
+                  <button type="button" className="boton-2" onClick={() => setCamara("editor")}><Icono n="foto" />{vista ? "Volver a la cámara" : "Abrir la cámara"}</button>
+                  <button type="button" className="boton-2" onClick={() => selector.current?.click()}><Icono n="galeria" />Galería</button>
+                </div>
               </div>
               <div className="editor-datos">
                 <label className="rotulo">Contá tu trabajo
@@ -227,6 +251,7 @@ export function Publicar({ nombre, foto, rubros, rubro = "", extras, abrir, barr
             </form>
           )}
         </div>
+        {camara && <Camara permite={formato === "historia" ? "todo" : formato === "toma" ? "video" : "foto"} alCapturar={(f) => void recibir(f)} galeria={() => selector.current?.click()} cerrar={cerrarCamara} />}
       </dialog>
     </>
   );
