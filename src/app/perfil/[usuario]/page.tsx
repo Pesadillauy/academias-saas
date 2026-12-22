@@ -18,6 +18,7 @@ import {TarjetaMentoria} from "@/componentes/mentoria/TarjetaMentoria";
 import "@/componentes/mentoria/mentoria.css";
 import {ofertasMentoria} from "@/lib/mentorias";
 import {Muro} from "@/componentes/comun/Muro";
+import {Insignias} from "@/componentes/invitar/Insignias";
 import {CuadriculaTomas,CuadriculaTrabajos} from "@/componentes/comun/CuadriculaPerfil";
 export default async function PerfilSocial({params,searchParams}:PageProps<"/perfil/[usuario]">){
  const {usuario}=await params,sp=await searchParams;
@@ -54,6 +55,7 @@ export default async function PerfilSocial({params,searchParams}:PageProps<"/per
  <CabeceraPerfil persona estilo={estilo} nombre={p.nombre||"Miembro"} logo={foto(p.avatar_url)} portada={foto(p.portada_perfil)} detalle={[p.usuario&&"@"+p.usuario,insignia&&"✓ "+insignia+" · Perfil verificado"].filter(Boolean).join(" · ")}/>
  <p>{[p.oficio,p.especialidades,p.ciudad,p.pais,p.experiencia!=null?p.experiencia+" años de experiencia":""].filter(Boolean).join(" · ")}</p>
  {p.bio&&<p>{p.bio}</p>}
+ <Insignias perfil={p.id}/>
  {lugares?.some(l=>l.academias)&&<ul className="perfil-lugares" aria-label="Academias">{lugares.map(({academias:a})=>a&&<li key={a.slug}><Link href={"/a/"+a.slug}><Avatar nombre={a.nombre} foto={foto(a.logo_url)}/>{a.nombre}</Link></li>)}</ul>}
  <Redes enlaces={enlaces} verLocal={local&&ruta+"?vista=local"}/>
  <div className="perfil-cuentas">{secciones.includes("trabajos")&&<Link href={ruta+"?vista=trabajos"}><b>{trabajos.count??0}</b>trabajos</Link>}<Link href={ruta+"?vista=seguidores"}><b>{seguidores.count??0}</b>seguidores</Link><Link href={ruta+"?vista=seguidos"}><b>{seguidos.count??0}</b>seguidos</Link></div>

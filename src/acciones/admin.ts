@@ -37,6 +37,13 @@ export async function moderarCurso(formData: FormData) {
   volver("/admin/cursos", error?.message);
 }
 
+export async function anularInvitacion(formData: FormData) {
+  const supabase = await clienteAdmin();
+  const { error } = await supabase.rpc("anular_invitacion", { p_invitado: String(formData.get("invitado")) });
+  revalidatePath("/admin/invitaciones");
+  volver("/admin/invitaciones", error?.message);
+}
+
 const RETIROS = "/admin/liquidaciones";
 function volverRetiros(error?: string): never {
   revalidatePath(RETIROS);

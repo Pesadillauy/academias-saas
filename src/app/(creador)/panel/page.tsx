@@ -146,6 +146,13 @@ export default async function PanelResumen({ searchParams }: { searchParams: Pro
           )}
         </Tarjeta>
       </div>
+      <Tarjeta className="mt-6 flex flex-wrap items-center justify-between gap-4 p-5">
+        <div>
+          <p className="font-semibold">Invitá alumnos y colegas</p>
+          <p className="mt-1 text-sm text-suave">Con tu enlace sumás puntos y aparecés entre las personas recomendadas.</p>
+        </div>
+        <BotonLink variante="secundario" href="/invitar">Ver mi enlace</BotonLink>
+      </Tarjeta>
     </>
   );
 }
