@@ -37,7 +37,7 @@ export async function Bienvenida({ rubro }: { rubro?: string }) {
 export function Rubros({ rubros }: { rubros: Awaited<ReturnType<typeof listarRubros>> }) {
   return (
     <nav className="rubros" aria-label="Explorar cursos por rubro">
-      {rubros.map((r) => <Link key={r.slug} href={"/explorar?rubro=" + r.slug} style={r.imagen_url ? { backgroundImage: `linear-gradient(transparent 45%,#0b0c0ed9),url(${JSON.stringify(conBase(r.imagen_url))})` } : undefined}>{r.nombre_corto || r.nombre}</Link>)}
+      {rubros.map((r) => <Link key={r.slug} href={"/rubros/" + r.slug} style={r.imagen_url ? { backgroundImage: `linear-gradient(transparent 45%,#0b0c0ed9),url(${JSON.stringify(conBase(r.imagen_url))})` } : undefined}>{r.nombre_corto || r.nombre}</Link>)}
     </nav>
   );
 }

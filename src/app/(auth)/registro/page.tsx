@@ -1,7 +1,8 @@
+import { metadatosPublicos } from "@/lib/seo";
 import { registrarse } from "@/acciones/auth";
 import { FormAuth } from "@/componentes/comun/FormAuth";
 
-export const metadata = { title: "Crear cuenta" };
+export const metadata = metadatosPublicos({ titulo: "Crear cuenta gratis", descripcion: "Sumate a PulsoLook: mostrá tus trabajos, aprendé de quienes viven del oficio y seguí a colegas de tu rubro.", ruta: "/registro" });
 
 export default async function Pagina({ searchParams }: PageProps<"/registro">) {
   const sp = await searchParams;

@@ -16,4 +16,4 @@ SaaS multi-academia y multi-rubro (LATAM). Next.js App Router + TypeScript + Tai
 - Probar SQL: aplicar en orden `supabase/migrations/*.sql` sobre una base de prueba y correr cada `supabase/tests/*.sql`
 
 ## Docs
-- `docs/01-arquitectura.md` · `docs/02-supuestos-criticos.md` · `docs/05-marca.md` · `docs/06-lanzamiento.md` · `docs/07-definiciones.md` (decisiones cerradas) · `estado_actual.md`
+- `docs/01-arquitectura.md` · `docs/02-supuestos-criticos.md` · `docs/05-marca.md` · `docs/06-lanzamiento.md` · `docs/07-definiciones.md` (decisiones cerradas) · `docs/08-contenido.md` · `estado_actual.md`

@@ -11,8 +11,8 @@ import { usuarioActual } from "@/lib/supabase/servidor";
 export async function generateMetadata({ searchParams }: PageProps<"/explorar">): Promise<Metadata> {
   const { rubro } = await searchParams;
   const r = (await listarRubros()).find((x) => x.slug === rubro);
-  // Los demás filtros son variantes de la misma página.
-  return metadatosPublicos({ titulo: r ? `Cursos de ${r.nombre.toLowerCase()}` : "Explorar cursos", descripcion: `Cursos ${r ? `de ${r.nombre.toLowerCase()} ` : "de barbería, peluquería, color, uñas y estética "}con práctica corregida por docentes y clases en vivo.`, ruta: r ? `/explorar?rubro=${r.slug}` : "/explorar" });
+  // Para buscadores, un rubro vive en /rubros; los demás filtros son variantes de la misma página.
+  return metadatosPublicos({ titulo: r ? `Cursos de ${r.nombre.toLowerCase()}` : "Explorar cursos", descripcion: `Cursos ${r ? `de ${r.nombre.toLowerCase()} ` : "de barbería, peluquería, color, uñas y estética "}con práctica corregida por docentes y clases en vivo.`, ruta: r ? `/rubros/${r.slug}` : "/explorar" });
 }
 
 export default async function Explorar({ searchParams }: PageProps<"/explorar">) {

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { renovarAvisos } from "@/componentes/avisos/suscripcion";
 import { Icono } from "@/componentes/ui/Icono";
 import { conBase } from "@/lib/rutas";
 
@@ -28,6 +29,13 @@ export function Avisos() {
     document.addEventListener("visibilitychange", pedir);
     return () => { corte.abort(); clearInterval(cada); window.removeEventListener(CAMBIO, pedir); document.removeEventListener("visibilitychange", pedir); };
   }, [path]);
+  useEffect(() => {
+    void renovarAvisos();
+    // El service worker avisa que llegó algo mientras la página está abierta.
+    const llego = (e: MessageEvent) => { if (e.data === CAMBIO) avisosCambiaron(); };
+    navigator.serviceWorker?.addEventListener("message", llego);
+    return () => navigator.serviceWorker?.removeEventListener("message", llego);
+  }, []);
   const acceso = (href: string, icono: "corazon" | "enviar", nombre: string, cantidad: number) => (
     <Link className="campana" href={href} aria-label={cantidad ? `${nombre}: ${cantidad} sin ver` : nombre} aria-current={path === href ? "page" : undefined}>
       <Icono n={icono} t={25} />{cantidad > 0 && <b aria-hidden>{cantidad > 9 ? "9+" : cantidad}</b>}

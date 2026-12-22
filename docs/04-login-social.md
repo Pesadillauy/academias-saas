@@ -6,7 +6,7 @@ Un mismo botón crea la cuenta si no existe o ingresa si ya existe. Si el correo
 | Cuenta | Estado |
 |---|---|
 | Google | En uso |
-| Facebook | Código listo, falta crear la app en Meta (sección 3) |
+| Facebook | App creada en Meta (id 1173682935651429); falta la clave en Supabase y publicarla (sección 3) |
 | Apple | Descartado por costo; el código lo soporta |
 | Instagram | No se puede: Meta solo permite cuentas profesionales y Supabase no lo ofrece |
 
@@ -39,7 +39,7 @@ URL de callback de Supabase (la que piden todos):
 5. Copiar identificador y clave secreta › Supabase › Authentication › Sign In / Providers › Facebook › activar y pegar. Nunca guardarlos en el repo.
 6. Publicar la app. Mientras esté en desarrollo solo entran quienes tengan un rol en ella, así que conviene activar Supabase recién al publicarla.
 
-`email` y `public_profile` no pasan por la revisión de Meta. Quien tenga Facebook solo con teléfono no comparte correo: la página le pide registrarse con email.
+Al 2026-12-22 Meta no habilita Publicar: para `email` pide verificación de la empresa y las preguntas de tratamiento de datos, aunque su documentación diga que ese permiso no requiere revisión. Quien tenga Facebook solo con teléfono no comparte correo: la página le pide registrarse con email.
 
 ## 4. Apple (descartado por ahora; requiere Apple Developer Program, USD 99/año)
 1. https://developer.apple.com/account › Certificates, IDs & Profiles.

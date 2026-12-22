@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Muestra } from "@/componentes/landing/InicioAcademia";
+import { metadatosPublicos } from "@/lib/seo";
 import { usuarioActual } from "@/lib/supabase/servidor";
+
+export const metadata = metadatosPublicos({ titulo: "Comunidad", descripcion: "Trabajos, consultas y consejos entre colegas de barbería, peluquería, color, uñas, estética y maquillaje.", ruta: "/muro" });
 
 export default async function MuroPublico({ searchParams }: PageProps<"/muro">) {
   if (await usuarioActual()) redirect("/comunidad");

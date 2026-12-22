@@ -30,6 +30,12 @@ const esquema = z.object({
   /** Con código de país y solo dígitos. Sin número, el botón de WhatsApp no aparece. */
   WHATSAPP_NUMERO: z.string().regex(/^\d{8,15}$/).optional().catch(undefined),
   FOUNDER_PASS: z.enum(["0", "1"]).default("1"),
+  /** Código de la etiqueta HTML que da Search Console para probar que el sitio es nuestro. */
+  GOOGLE_VERIFICACION: z.string().optional(),
+  /** Página de Facebook e Instagram de PulsoLook, para publicar solo. Ver docs/08-contenido.md. */
+  META_PAGINA_ID: z.string().optional(),
+  META_PAGINA_TOKEN: z.string().optional(),
+  INSTAGRAM_ID: z.string().optional(),
 });
 
 export const env = esquema.parse({
@@ -60,6 +66,10 @@ export const env = esquema.parse({
   CORREO_RESPUESTA: process.env.CORREO_RESPUESTA || undefined,
   WHATSAPP_NUMERO: process.env.WHATSAPP_NUMERO?.replace(/[\s+()-]/g, "") || undefined,
   FOUNDER_PASS: process.env.FOUNDER_PASS || undefined,
+  GOOGLE_VERIFICACION: process.env.GOOGLE_VERIFICACION || undefined,
+  META_PAGINA_ID: process.env.META_PAGINA_ID || undefined,
+  META_PAGINA_TOKEN: process.env.META_PAGINA_TOKEN || undefined,
+  INSTAGRAM_ID: process.env.INSTAGRAM_ID || undefined,
 });
 
 export const supabaseConfigurado = Boolean(env.NEXT_PUBLIC_SUPABASE_URL && env.NEXT_PUBLIC_SUPABASE_ANON_KEY);

@@ -6,6 +6,7 @@ import { Sugerencias } from "@/componentes/landing/InicioAcademia";
 import { Destacados } from "@/componentes/publicidad/Destacados";
 import { env } from "@/lib/env";
 import { urlSitio } from "@/lib/rutas";
+import { jsonLd, organizacion } from "@/lib/seo";
 import { usuarioActual } from "@/lib/supabase/servidor";
 
 export const metadata = { alternates: { canonical: urlSitio("", env.NEXT_PUBLIC_SITIO_URL) } };
@@ -13,7 +14,12 @@ export const metadata = { alternates: { canonical: urlSitio("", env.NEXT_PUBLIC_
 export default async function Inicio({ searchParams }: PageProps<"/">) {
   const sp = await searchParams;
   const user = await usuarioActual();
-  if (!user) return <Bienvenida rubro={typeof sp.rubro === "string" ? sp.rubro : undefined} />;
+  if (!user) return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@graph": [organizacion(), { "@type": "WebSite", name: "PulsoLook", url: urlSitio("", env.NEXT_PUBLIC_SITIO_URL), inLanguage: "es" }] }) }} />
+      <Bienvenida rubro={typeof sp.rubro === "string" ? sp.rubro : undefined} />
+    </>
+  );
   return (
     <div className="inicio">
       <Suspense fallback={<div className="dia feed-carga" aria-busy="true"><i /></div>}><TuDia uid={user.id} /></Suspense>

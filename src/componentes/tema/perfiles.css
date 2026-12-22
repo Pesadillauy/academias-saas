@@ -27,7 +27,8 @@ main .tema-propio .bg-primario.relative{background:var(--tarjeta)}
 .perfil-datos .detalle{margin-top:4px;font-size:14px;font-weight:600;color:var(--color-secundario)}
 
 /* Perfil personal: contadores, acciones, pestañas y cuadrícula. */
-.perfil-enlace{font-weight:600;color:var(--color-secundario)}
+.perfil-lugares{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px}
+.perfil-lugares a{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:600}
 .perfil-cuentas{display:flex;gap:28px;margin:18px 0}
 .perfil-cuentas a{display:flex;gap:6px;min-height:44px;align-items:center;font-size:14px;color:var(--suave)}
 .perfil-cuentas b{font:700 18px/1 var(--font-jakarta),system-ui;color:var(--texto)}
@@ -39,8 +40,9 @@ main .tema-propio .bg-primario.relative{background:var(--tarjeta)}
 .perfil-acciones summary::-webkit-details-marker{display:none}
 .perfil-acciones details div{position:absolute;right:0;z-index:5;margin-top:6px;width:190px;border:1px solid var(--borde);border-radius:14px;background:var(--tarjeta);overflow:hidden}
 .perfil-acciones details button{display:block;width:100%;min-height:44px;padding:8px 16px;text-align:left;font-size:14px}
-.perfil-tabs{display:flex;border-bottom:1px solid var(--borde);margin-bottom:4px}
-.perfil-tabs a{flex:1;display:grid;place-items:center;min-height:48px;font-size:14px;font-weight:600;color:var(--suave)}
+.perfil-tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--borde);margin-bottom:4px}
+.perfil-tabs a{flex:1 0 auto;padding-inline:12px;display:grid;place-items:center;min-height:48px;font-size:14px;font-weight:600;color:var(--suave)}
+@media(max-width:480px){.perfil-tabs a{padding-inline:5px;font-size:13px}}
 .perfil-tabs a[aria-current]{color:var(--texto);box-shadow:inset 0 -3px var(--color-primario)}
 .perfil-tabs~*{margin-top:16px}
 .perfil-grilla{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}

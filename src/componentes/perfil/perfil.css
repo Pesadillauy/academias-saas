@@ -1,0 +1,37 @@
+/* Redes, local y trabajos de Instagram en perfiles y academias. Toma los colores del estilo propio. */
+.redes{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.redes a{display:flex;align-items:center;gap:10px;min-height:48px;max-width:100%;padding:7px 16px 7px 13px;border:1px solid var(--borde);border-radius:var(--radio-boton,14px);background:var(--tarjeta);font-size:14px;font-weight:600;line-height:1.25}
+.redes a:hover{border-color:var(--color-secundario)}
+.redes li{min-width:0;max-width:100%}
+.redes span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.redes svg{flex:none;color:var(--color-secundario)}
+.redes small{display:block;font-size:12px;font-weight:400;color:var(--suave)}
+
+.local{overflow:hidden;border:1px solid var(--borde);border-radius:var(--radio,22px);background:var(--tarjeta)}
+.local-fotos{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}
+.local-fotos a{display:block;aspect-ratio:4/3;overflow:hidden}
+.local-fotos[data-cantidad="1"] a{grid-column:1/-1;aspect-ratio:16/9}
+.local-fotos[data-cantidad="3"] a:first-child{grid-column:1/-1;aspect-ratio:16/9}
+.local-fotos img{width:100%;height:100%;object-fit:cover}
+.local-datos{display:grid;gap:12px;padding:20px}
+.local-datos h3{font:700 19px/1.25 var(--font-jakarta),system-ui}
+.local-datos p{display:flex;gap:10px;line-height:1.45;overflow-wrap:anywhere}
+.local-datos svg{flex:none;margin-top:1px;color:var(--color-secundario)}
+.local-mapa{display:inline-flex;align-items:center;justify-content:center;justify-self:start;min-height:44px;padding:8px 20px;border-radius:var(--radio-boton,14px);background:var(--color-primario);color:var(--sobre-primario,#111216);font-size:14px;font-weight:700}
+@media(min-width:700px){.local-fotos:not([data-cantidad="1"]){grid-template-columns:repeat(4,1fr)}.local-fotos[data-cantidad="2"] a{grid-column:span 2}.local-fotos[data-cantidad="3"]{grid-template-columns:repeat(3,1fr)}.local-fotos[data-cantidad="3"] a:first-child{grid-column:auto;aspect-ratio:4/3}}
+
+.instagram{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px}
+.instagram>div{flex:1 1 300px;min-width:0;max-width:540px}
+.instagram .instagram-media{min-width:0!important;width:100%!important;margin:0!important}
+.instagram blockquote{padding:22px;border:1px solid var(--borde);border-radius:var(--radio,22px);background:var(--tarjeta);font-weight:600;text-align:center}
+.instagram blockquote a{color:var(--color-secundario);text-decoration:underline}
+
+/* Formulario */
+.fotos-local{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.fotos-local>div,.fotos-local>label{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden}
+.fotos-local img{width:100%;height:100%;object-fit:cover}
+.fotos-local>label{display:grid;place-items:center;align-content:center;gap:6px;border:1px dashed var(--borde);font-size:14px;font-weight:600;cursor:pointer}
+.fotos-local>label:focus-within{outline:2px solid var(--color-secundario)}
+.fotos-local button{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:44px;height:44px;color:#fff}
+.fotos-local button svg{box-sizing:content-box;padding:6px;border-radius:50%;background:rgb(11 12 14/.8)}
+.fotos-local p{grid-column:1/-1;font-size:14px}
