@@ -5,7 +5,7 @@ import { paginaMuro, type FiltroMuro, type PaginaMuro } from "@/servicios/muro";
 
 const filtro = z.object({
   tag: z.string().regex(/^[\p{L}\d]{1,60}$/u).optional(), rubro: z.string().max(80).optional(), siguiendo: z.boolean().optional(),
-  perfil: z.uuid().optional(), guardados: z.boolean().optional(), trabajo: z.uuid().optional(),
+  perfil: z.uuid().optional(), guardados: z.boolean().optional(), recetas: z.boolean().optional(), trabajo: z.uuid().optional(),
 });
 
 /** Sigue el muro al llegar al final. */

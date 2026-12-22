@@ -20,7 +20,7 @@ const INICIO: Destino = ["inicio", "Inicio", "/", /^\/$/];
 const CURSOS: Destino = ["cursos", "Cursos", "/explorar", /^\/(explorar|a\/|rubros|guias|planes)/];
 const PERFIL: Destino = ["perfil", "Mi perfil", "/perfil", /^\/(perfil|mensajes|actividad)/];
 const VISITA: Destino[] = [INICIO, CURSOS, ["aprender", "Aprender", "/aprender", /^\/(aprender|certificados)/], ["comunidad", "Comunidad", "/muro", /^\/(muro|taller)/], PERFIL];
-const CUENTA: Destino[] = [INICIO, ["descubrir", "Explorar", "/descubrir", /^\/(descubrir|comunidad|historias|trabajo)/], CURSOS, ["aprender", "Aprender", "/mi-aprendizaje", /^\/(aula|mi-aprendizaje|certificados)/], PERFIL];
+const CUENTA: Destino[] = [INICIO, ["descubrir", "Explorar", "/descubrir", /^\/(descubrir|comunidad|historias|trabajo|recetario)/], CURSOS, ["aprender", "Aprender", "/mi-aprendizaje", /^\/(aula|mi-aprendizaje|certificados)/], PERFIL];
 
 export function Navegacion({cuenta}:{cuenta?:{nombre:string;foto:string|null;admin:boolean;docente:boolean}}) {
   const sesion=!!cuenta;
