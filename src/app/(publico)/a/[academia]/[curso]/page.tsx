@@ -30,7 +30,7 @@ const cargar = cache(async (academia: string, slug: string) => {
   const supabase = await crearClienteServidor();
   return (await supabase
     .from("cursos")
-    .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, emite_certificado, estado, ficha, academias!inner(slug, nombre, tema, verificada, redes), rubros(*), perfiles:instructor_id(id, nombre, usuario, avatar_url, bio, oficio, experiencia, puntos_reputacion)")
+    .select("id, titulo, subtitulo, descripcion, portada_url, nivel, modelo_acceso, precio_centavos, moneda, beneficios_compra, desbloqueo_secuencial, emite_certificado, estado, ficha, academias!inner(slug, nombre, tema, verificada, redes, ejemplo), rubros(*), perfiles:instructor_id(id, nombre, usuario, avatar_url, bio, oficio, experiencia, puntos_reputacion)")
     .eq("slug", slug)
     .eq("academias.slug", academia)
     .maybeSingle()).data;
@@ -40,8 +40,8 @@ export async function generateMetadata({ params }: PageProps<"/a/[academia]/[cur
   const { academia, curso } = await params;
   const c = await cargar(academia, curso);
   if (!c) return {};
-  const nombre = (c.academias as unknown as { nombre: string }).nombre;
-  return { ...metadatosPublicos({ titulo: `${c.titulo}, con ${nombre}`, descripcion: c.subtitulo || c.descripcion || `Curso de ${nombre} en PulsoLook.`, ruta: `/a/${academia}/${curso}`, imagen: c.portada_url }), ...(c.estado !== "publicado" ? { robots: { index: false } } : {}) };
+  const { nombre, ejemplo } = c.academias as unknown as { nombre: string; ejemplo: boolean };
+  return { ...metadatosPublicos({ titulo: `${c.titulo}, con ${nombre}`, descripcion: c.subtitulo || c.descripcion || `Curso de ${nombre} en PulsoLook.`, ruta: `/a/${academia}/${curso}`, imagen: c.portada_url }), ...(c.estado !== "publicado" || ejemplo ? { robots: { index: false } } : {}) };
 }
 
 export default async function FichaCurso({ params, searchParams }: PageProps<"/a/[academia]/[curso]">) {
