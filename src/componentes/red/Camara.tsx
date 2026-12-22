@@ -4,8 +4,10 @@ import { Icono } from "@/componentes/ui/Icono";
 
 const MAXIMO = 60;
 const ESPERA_VIDEO = 300;
+/** Si la grabación se corta sola antes de esto, falló el formato y no quien graba. */
+const CORTE_FALLIDO = 3000;
 // H.264 primero: es lo que se ve en cualquier celular.
-const FORMATOS = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+const FORMATOS = ["video/mp4;codecs=avc1.42E028,mp4a.40.2", "video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4;codecs=avc1", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
 
 async function pedir(lado: "environment" | "user", conAudio: boolean): Promise<MediaStream> {
   const video = { facingMode: { ideal: lado }, width: { ideal: 1920 }, height: { ideal: 1080 }, aspectRatio: { ideal: 16 / 9 } };
@@ -23,6 +25,9 @@ export function Camara({ permite, alCapturar, galeria, cerrar }: {
   const grabador = useRef<MediaRecorder | null>(null);
   const espera = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const apretado = useRef(false);
+  const disparador = useRef<HTMLButtonElement>(null);
+  const pedido = useRef(false);
+  const inicio = useRef(0);
   const [lado, setLado] = useState<"environment" | "user">("environment");
   const [modo, setModo] = useState<"foto" | "video">(permite === "video" ? "video" : "foto");
   const [intento, setIntento] = useState(0);
@@ -30,6 +35,8 @@ export function Camara({ permite, alCapturar, galeria, cerrar }: {
   const [varias, setVarias] = useState(false);
   const [mudo, setMudo] = useState(false);
   const [grabando, setGrabando] = useState(false);
+  /** Sigue grabando sin el dedo: el teléfono interrumpió el gesto. */
+  const [suelto, setSuelto] = useState(false);
   const [segundos, setSegundos] = useState(0);
   const [falla, setFalla] = useState<"" | "permiso" | "camara">("");
 
@@ -64,7 +71,7 @@ export function Camara({ permite, alCapturar, galeria, cerrar }: {
   useEffect(() => {
     // Al salir de la app se corta la grabación; al volver, el teléfono puede haber apagado la cámara.
     const cambio = () => {
-      if (document.hidden) { if (grabador.current?.state === "recording") grabador.current.stop(); }
+      if (document.hidden) parar();
       else if (flujo.current?.getVideoTracks().some((t) => t.readyState === "ended")) reabrir();
     };
     document.addEventListener("visibilitychange", cambio);
@@ -73,14 +80,22 @@ export function Camara({ permite, alCapturar, galeria, cerrar }: {
 
   useEffect(() => {
     if (!grabando) return;
-    const inicio = Date.now();
     const id = setInterval(() => {
-      const s = (Date.now() - inicio) / 1000;
+      const s = (Date.now() - inicio.current) / 1000;
       setSegundos(s);
-      if (s >= MAXIMO && grabador.current?.state === "recording") grabador.current.stop();
+      if (s >= MAXIMO) parar();
     }, 200);
     return () => clearInterval(id);
   }, [grabando]);
+
+  useEffect(() => {
+    // Sin esto, mantener apretado abre el menú del teléfono y corta el gesto.
+    const b = disparador.current;
+    if (!b || modo !== "foto") return;
+    const evitar = (e: TouchEvent) => e.preventDefault();
+    b.addEventListener("touchstart", evitar, { passive: false });
+    return () => b.removeEventListener("touchstart", evitar);
+  }, [modo, falla]);
 
   function reabrir() { setListo(false); setFalla(""); setIntento((n) => n + 1); }
   function girar() { setListo(false); setLado(lado === "user" ? "environment" : "user"); }
@@ -98,11 +113,11 @@ export function Camara({ permite, alCapturar, galeria, cerrar }: {
     lienzo.toBlob((b) => { if (b) alCapturar(new File([b], "foto.jpg", { type: "image/jpeg" })); }, "image/jpeg", 0.92);
   }
 
-  function grabar() {
+  function grabar(formatos = FORMATOS.filter((t) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(t))) {
     const s = flujo.current;
     if (!s || grabador.current) return;
+    const [mimeType, ...otros] = formatos;
     try {
-      const mimeType = FORMATOS.find((t) => MediaRecorder.isTypeSupported(t));
       const g = new MediaRecorder(s, { mimeType, videoBitsPerSecond: 4000000, audioBitsPerSecond: 128000 });
       const partes: Blob[] = [];
       g.ondataavailable = (e) => { if (e.data.size) partes.push(e.data); };
@@ -110,38 +125,55 @@ export function Camara({ permite, alCapturar, galeria, cerrar }: {
         // Si se cerró la cámara, lo grabado se descarta.
         if (grabador.current !== g) return;
         grabador.current = null;
+        if (!pedido.current && Date.now() - inicio.current < CORTE_FALLIDO) {
+          if (otros.length && s.getVideoTracks().some((t) => t.readyState === "live")) return grabar(otros);
+          setGrabando(false);
+          return setFalla("camara");
+        }
         setGrabando(false);
         const tipo = (g.mimeType || mimeType || "").startsWith("video/webm") ? "video/webm" : "video/mp4";
         if (partes.length) alCapturar(new File(partes, tipo === "video/webm" ? "video.webm" : "video.mp4", { type: tipo }));
       };
       g.start();
       grabador.current = g;
+      pedido.current = false;
+      inicio.current = Date.now();
       setSegundos(0);
       setGrabando(true);
     } catch {
       grabador.current = null;
+      if (otros.length) return grabar(otros);
+      setGrabando(false);
       setFalla("camara");
     }
   }
-  const parar = () => { if (grabador.current?.state === "recording") grabador.current.stop(); };
+  function parar() {
+    if (grabador.current?.state !== "recording") return;
+    pedido.current = true;
+    grabador.current.stop();
+  }
 
   function apretar(e: React.PointerEvent<HTMLButtonElement>) {
     if (modo !== "foto" || !e.isPrimary || e.button !== 0) return;
+    if (grabador.current) return parar();
+    setSuelto(false);
     e.currentTarget.setPointerCapture(e.pointerId);
     apretado.current = true;
-    if (permite === "todo") espera.current = setTimeout(grabar, ESPERA_VIDEO);
+    if (permite === "todo") espera.current = setTimeout(() => grabar(), ESPERA_VIDEO);
   }
   function soltar(cancelado: boolean) {
     if (!apretado.current) return;
     apretado.current = false;
     clearTimeout(espera.current);
+    // Solo levantar el dedo termina el video. Si el teléfono cortó el gesto, se sigue grabando hasta el próximo toque.
+    if (cancelado) return setSuelto(!!grabador.current);
     if (grabador.current) parar();
-    else if (!cancelado) foto();
+    else foto();
   }
   // En modo foto el dedo ya lo resuelve soltar(); el clic queda para el teclado y para el modo video.
   function clic(e: React.MouseEvent) {
     if (modo === "video") { if (grabando) parar(); else grabar(); }
-    else if (e.detail === 0) foto();
+    else if (e.detail === 0) { if (grabando) parar(); else foto(); }
   }
 
   const nativa = (tipo: "image" | "video", nombre: string) => (
@@ -171,9 +203,10 @@ export function Camara({ permite, alCapturar, galeria, cerrar }: {
         ) : (
           <footer>
             {!grabando && permite === "todo" && <p>{modo === "foto" ? "Tocá para una foto, mantené para grabar" : "Tocá para empezar a grabar"}</p>}
+            {grabando && <p>{modo === "video" || suelto ? "Tocá para terminar" : "Soltá para terminar"}</p>}
             <div className="camara-mandos">
               <button type="button" className="camara-lado" hidden={grabando} onClick={galeria}><i><Icono n="galeria" t={24} /></i>Galería</button>
-              <button type="button" className="disparador" data-modo={modo} data-grabando={grabando || undefined} disabled={!listo}
+              <button ref={disparador} type="button" className="disparador" data-modo={modo} data-grabando={grabando || undefined} disabled={!listo}
                 aria-label={grabando ? "Terminar de grabar" : modo === "foto" ? "Sacar foto" : "Grabar video"}
                 style={{ "--avance": `${(segundos / MAXIMO) * 360}deg` } as React.CSSProperties}
                 onPointerDown={apretar} onPointerUp={() => soltar(false)} onPointerCancel={() => soltar(true)} onContextMenu={(e) => e.preventDefault()} onClick={clic}><i /></button>
