@@ -1,4 +1,4 @@
-import type { TipoAviso } from "./actividad";
+import { rutaTurno, type TipoAviso } from "./actividad";
 import { PUNTOS_ACADEMIA, PUNTOS_PERSONA } from "./invitaciones";
 
 export type TipoAvisoCelular = TipoAviso | "mensaje" | "solicitud" | "aceptada";
@@ -12,6 +12,7 @@ export const GRUPOS_AVISOS = [
   ["comentarios", "Comentarios, respuestas y menciones"],
   ["gusta", "Me gusta y reacciones a tus historias"],
   ["seguidores", "Personas que empiezan a seguirte o llegan por tu invitación"],
+  ["turnos", "Turnos: reservas, cambios y recordatorios"],
 ] as const;
 
 export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendiente): AvisoCelular {
@@ -19,6 +20,8 @@ export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendien
   const chat = { ruta: "/mensajes?con=" + actor, tema: "chat-" + actor };
   const deTrabajo = { ruta: trabajo ? "/trabajo/" + trabajo : "/actividad", tema: `${tipo}-${trabajo ?? actor}` };
   const conTexto = (accion: string) => ({ titulo: `${quien} ${accion}`, cuerpo: texto ?? "" });
+  // Cada aviso de turno se queda en pantalla: no reemplaza a otro.
+  const deTurno = (accion: string) => ({ titulo: accion, cuerpo: texto ?? "", ruta: rutaTurno(tipo), tema: `${tipo}-${actor}-${texto}` });
   switch (tipo) {
     case "mensaje": return { titulo: quien, cuerpo: texto ?? (trabajo ? "Te compartió un trabajo" : "Te escribió"), ...chat };
     case "solicitud": return { titulo: quien, cuerpo: "Quiere escribirte", ...chat };
@@ -28,6 +31,12 @@ export function armarAviso({ tipo, actor, nombre, trabajo, texto }: AvisoPendien
     case "mencion": return { ...conTexto("te mencionó"), ...deTrabajo };
     case "gusta": return { titulo: "PulsoLook", cuerpo: `A ${quien} le gusta tu trabajo`, ...deTrabajo };
     case "reaccion": return { titulo: "PulsoLook", cuerpo: `${quien} reaccionó ${texto ?? ""} a tu historia`.replace("  ", " "), ruta: "/actividad", tema: "reaccion-" + actor };
+    case "turno_nuevo": return deTurno(`${quien} reservó un turno`);
+    case "turno_pedido": return deTurno(`${quien} pidió un turno`);
+    case "turno_liberado": return deTurno(`${quien} canceló su turno`);
+    case "turno_confirmado": return deTurno(`${quien} confirmó tu turno`);
+    case "turno_cancelado": return deTurno(`${quien} canceló tu turno`);
+    case "turno_recordatorio": return deTurno(`Recordatorio de tu turno con ${quien}`);
     case "seguidor": return { titulo: "PulsoLook", cuerpo: `${quien} empezó a seguirte`, ruta: "/perfil/" + actor, tema: "seguidor-" + actor };
     case "invitado": return { titulo: `Sumaste ${PUNTOS_PERSONA} puntos`, cuerpo: `${quien} llegó por tu invitación y ya está participando`, ruta: "/invitar", tema: "invitado-" + actor };
     case "invitado_academia": return { titulo: `Sumaste ${PUNTOS_ACADEMIA} puntos`, cuerpo: `La academia de ${quien} publicó su primer curso`, ruta: "/invitar", tema: "invitado-" + actor };
