@@ -9,7 +9,7 @@ export const metadata = metadatosPublicos({ titulo: "Ayuda", descripcion: "Pregu
 export default function Ayuda() {
   const whatsapp = enlaceWhatsapp("Hola, necesito ayuda con PulsoLook.");
   return (
-    <section className="vista ayuda">
+    <section className="vista centro-ayuda">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: PREGUNTAS.flatMap((g) => g.preguntas).map(({ p, r }) => ({ "@type": "Question", name: p, acceptedAnswer: { "@type": "Answer", text: sinEnlaces(r) } })) }) }} />
       <h1>¿En qué te ayudamos?</h1>
       <nav className="ayuda-accesos" aria-label="Accesos">

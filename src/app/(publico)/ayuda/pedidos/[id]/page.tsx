@@ -19,7 +19,7 @@ export default async function MiPedido({ params, searchParams }: PageProps<"/ayu
   if (!p) notFound();
   if (!p.leido) await db.rpc("ayuda_leer", { p_pedido: id });
   return (
-    <section className="vista ayuda">
+    <section className="vista centro-ayuda">
       <Link className="text-sm text-suave" href="/ayuda/pedidos">‹ Mis pedidos</Link>
       <h1 className="mt-4">{nombreTema(p.tema)}</h1>
       {p.ordenes?.cursos && <p>{p.ordenes.cursos.titulo}</p>}

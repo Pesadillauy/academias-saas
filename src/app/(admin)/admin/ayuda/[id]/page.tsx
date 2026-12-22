@@ -23,7 +23,7 @@ export default async function PedidoAdmin({ params, searchParams }: PageProps<"/
   if (!p) notFound();
   const o = p.ordenes, persona = p.perfiles?.nombre || p.correo || "Miembro";
   return (
-    <div className="ayuda max-w-2xl">
+    <div className="centro-ayuda max-w-2xl">
       <Link className="text-sm text-suave" href="/admin/ayuda">‹ Ayuda y reclamos</Link>
       <div className="mt-3"><Encabezado titulo={nombreTema(p.tema)} subtitulo={persona} /></div>
       {typeof sp.error === "string" && <p role="alert" className="pedido-error">{sp.error}</p>}

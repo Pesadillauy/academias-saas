@@ -21,7 +21,7 @@ export default async function Pedidos() {
   const ahora = new Date().getTime();
   const mias = (denuncias ?? []) as MiDenuncia[];
   return (
-    <section className="vista ayuda">
+    <section className="vista centro-ayuda">
       <Link className="text-sm text-suave" href="/ayuda">‹ Ayuda</Link>
       <h1 className="mt-4">Mis pedidos</h1>
       {suspension && <p className="solo-vos mt-4">Tu cuenta no puede publicar, comentar ni escribir{Date.parse(suspension.hasta) - ahora < 3650 * 86400000 && ` hasta el ${fechaCorta(suspension.hasta)}`}. {suspension.motivo.replace(/\.$/, "")}. Tus cursos y tus compras siguen disponibles.</p>}

@@ -17,7 +17,7 @@ export default async function Pedir({ searchParams }: PageProps<"/ayuda/pedir">)
   const compras = (ordenes ?? []).map((o) => ({ id: o.id, nombre: `${o.cursos?.titulo ?? (o.tipo === "promocion" ? "Publicidad" : "Suscripción")} · ${formatearMonto({ centavos: o.monto_centavos, moneda: o.moneda })} · ${fechaCorta(o.creado_en)}` }));
   const ingresar = "/ingresar?siguiente=" + encodeURIComponent("/ayuda/pedir" + (tema ? "?tema=" + tema : ""));
   return (
-    <section className="vista ayuda">
+    <section className="vista centro-ayuda">
       <Link className="text-sm text-suave" href="/ayuda">‹ Ayuda</Link>
       <h1 className="mt-4">{tema === "devolucion" ? "Pedir una devolución" : "Escribinos"}</h1>
       {!user && tema === "devolucion" ? <><p>Ingresá a tu cuenta para que veamos la compra.</p><Link className="primary-link inline-flex items-center" href={ingresar}>Ingresar</Link></> : <>

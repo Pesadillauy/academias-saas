@@ -4,14 +4,17 @@ import { ActivarAvisos } from "@/componentes/avisos/ActivarAvisos";
 import { BotonSeguir } from "@/componentes/trabajo/BotonSeguir";
 import { Leida } from "@/componentes/trabajo/Leida";
 import { Avatar } from "@/componentes/ui/Avatar";
-import { agruparAvisos, quienes, tramo, type Aviso, type GrupoAvisos } from "@/dominio/actividad";
+import { agruparAvisos, quienes, rutaTurno, tramo, type Aviso, type GrupoAvisos } from "@/dominio/actividad";
 import { PUNTOS_ACADEMIA, PUNTOS_PERSONA } from "@/dominio/invitaciones";
 import { haceCuanto } from "@/dominio/fecha";
+import { diaDe, horaDe, nombreDia } from "@/dominio/turnos";
 import { crearClienteServidor } from "@/lib/supabase/servidor";
 
 export const metadata = { title: "Actividad" };
 
-type Fila = { id: string; tipo: Aviso["tipo"]; actor: string; trabajo: string | null; creado: string; leido: boolean; perfiles: { nombre: string; avatar_url: string | null } | null; trabajos: { autor: string } | null; respuestas: { texto: string } | null; reaccion: string | null };
+type Fila = { id: string; tipo: Aviso["tipo"]; actor: string; trabajo: string | null; creado: string; leido: boolean; perfiles: { nombre: string; avatar_url: string | null } | null; trabajos: { autor: string } | null; respuestas: { texto: string } | null; reaccion: string | null; turnos: { servicio: string; inicia: string; turnos_agendas: { zona: string } | null } | null };
+
+const detalleTurno = (t: NonNullable<Fila["turnos"]>) => { const zona = t.turnos_agendas?.zona ?? "America/Montevideo"; return `${t.servicio}, ${nombreDia(diaDe(t.inicia, zona), true)} a las ${horaDe(t.inicia, zona)}`; };
 
 function frase(g: GrupoAvisos) {
   const texto = g.texto && `: ${g.texto}`;
@@ -21,6 +24,12 @@ function frase(g: GrupoAvisos) {
     case "respuesta": return <> respondió tu comentario{texto}</>;
     case "mencion": return <> te mencionó{texto || " en su trabajo."}</>;
     case "seguidor": return " empezó a seguirte.";
+    case "turno_nuevo": return <> reservó un turno{texto}</>;
+    case "turno_pedido": return <> pidió un turno{texto}</>;
+    case "turno_liberado": return <> canceló su turno{texto}</>;
+    case "turno_confirmado": return <> confirmó tu turno{texto}</>;
+    case "turno_cancelado": return <> canceló tu turno{texto}</>;
+    case "turno_recordatorio": return <> te espera{texto}</>;
     case "reaccion": return <> reaccionó {g.texto} a tu historia.</>;
     case "invitado": return ` llegó por tu invitación y ya está participando. Sumaste ${PUNTOS_PERSONA} puntos.`;
     case "invitado_academia": return ` publicó el primer curso de su academia. Sumaste ${PUNTOS_ACADEMIA} puntos por tu invitación.`;
@@ -32,10 +41,10 @@ export default async function Actividad() {
   const { data: { user } } = await db.auth.getUser();
   if (!user) redirect("/ingresar?siguiente=/actividad");
   const { data, error } = await db.from("red_actividad")
-    .select("id,tipo,actor,trabajo,creado,leido,perfiles!red_actividad_actor_fkey(nombre,avatar_url),trabajos(autor),respuestas(texto),reaccion")
+    .select("id,tipo,actor,trabajo,creado,leido,perfiles!red_actividad_actor_fkey(nombre,avatar_url),trabajos(autor),respuestas(texto),reaccion,turnos(servicio,inicia,turnos_agendas(zona))")
     .order("creado", { ascending: false }).limit(100).returns<Fila[]>();
   const filas = data ?? [];
-  const grupos = agruparAvisos(filas.map((f) => ({ ...f, nombre: f.perfiles?.nombre || "Miembro", foto: f.perfiles?.avatar_url ?? null, texto: f.respuestas?.texto ?? f.reaccion })));
+  const grupos = agruparAvisos(filas.map((f) => ({ ...f, nombre: f.perfiles?.nombre || "Miembro", foto: f.perfiles?.avatar_url ?? null, texto: f.turnos ? detalleTurno(f.turnos) : (f.respuestas?.texto ?? f.reaccion) })));
   const autores = new Map(filas.flatMap((f) => (f.trabajo && f.trabajos ? [[f.trabajo, f.trabajos.autor] as const] : [])));
   const trabajos = [...autores];
   const [{ data: urls }, { data: sigo }, { count: ayuda }] = await Promise.all([
@@ -64,7 +73,7 @@ export default async function Actividad() {
               return (
                 <li key={g.id} data-nueva={!g.leido || undefined}>
                   <Link className="quien" href={"/perfil/" + g.actor} aria-label={"Perfil de " + g.nombre}><Avatar nombre={g.nombre} foto={g.foto} t={44} /></Link>
-                  <Link className="que" href={g.trabajo ? "/trabajo/" + g.trabajo : g.tipo.startsWith("invitado") ? "/invitar" : "/perfil/" + g.actor}><p><strong>{quienes(g)}</strong>{frase(g)} <time dateTime={g.creado}>{haceCuanto(g.creado, ahora)}</time></p></Link>
+                  <Link className="que" href={g.tipo.startsWith("turno") ? rutaTurno(g.tipo) : g.trabajo ? "/trabajo/" + g.trabajo : g.tipo.startsWith("invitado") ? "/invitar" : "/perfil/" + g.actor}><p><strong>{quienes(g)}</strong>{frase(g)} <time dateTime={g.creado}>{haceCuanto(g.creado, ahora)}</time></p></Link>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {foto ? <Link href={"/trabajo/" + g.trabajo} tabIndex={-1} aria-hidden><img src={foto} alt="" loading="lazy" /></Link>
                     : g.tipo === "seguidor" && <BotonSeguir destino={g.actor} sigo={seguidos.has(g.actor)} />}

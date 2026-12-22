@@ -16,7 +16,7 @@ export default async function AyudaAdmin({ searchParams }: PageProps<"/admin/ayu
   const { data } = await consulta.limit(100).returns<Fila[]>();
   const ahora = new Date().getTime();
   return (
-    <div className="ayuda">
+    <div className="centro-ayuda">
       <Encabezado titulo="Ayuda y reclamos" subtitulo="Consultas, devoluciones y respuestas a lo que retiraste." accion={<Link className="boton-2" href={todos ? "/admin/ayuda" : "/admin/ayuda?ver=todos"}>{todos ? "Ver los que esperan" : "Ver todos"}</Link>} />
       {!data?.length ? <Vacio titulo={todos ? "Todavía no hay pedidos" : "No hay pedidos esperando respuesta"} /> : (
         <ul className="pedidos">{data.map((p) => (
